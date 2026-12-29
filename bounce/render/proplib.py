@@ -639,6 +639,50 @@ def booth_door(k):
     k.box((0.3, 0.5, 1.3), (1.35, 0.3, 4.6), "#f2b632", rough=0.35, bevel=0.05)
 
 
+def _toy(style, sc):
+    def f(k):
+        """A small toy version of a giant (render/toy_giants.py), standing up."""
+        import toy_giants
+        toy_giants.make(k, style, [])
+        import bpy
+        for o in list(k.root.children):
+            o.location = [v * sc for v in o.location]
+            o.scale = [v * sc for v in o.scale]
+    return f
+
+
+teddy_small, rubber_duck, doll_small = _toy("teddy", 0.2), _toy("duck", 0.3), _toy("doll", 0.2)
+
+
+def trash_can(k):
+    k.cyl(1.15, 2.9, (0, 0, 1.45), "#8a939c", r2=1.3, rough=0.35)
+    k.cyl(1.12, 0.06, (0, 0, 2.89), "#14161c")
+    k.torus(1.3, 0.1, (0, 0, 2.9), "#b9c1c9", rough=0.3)
+    for z in (0.9, 1.8):
+        k.torus(1.22, 0.07, (0, 0, z), "#6d757d", rough=0.3)
+
+
+def wall_chunk(k):
+    k.box((2.2, 0.7, 1.7), (0, 0, 0.85), "#5b7fb8", rough=0.9, bevel=0.08)
+    k.box((1.2, 0.72, 0.8), (0.7, 0.05, 1.9), "#a5533f", rot=(0, 22, 0), rough=0.9, bevel=0.06)
+
+
+def dollhouse(k):
+    """Open-fronted pink dollhouse, a person fits inside (floor at 0.3, 9 wide, 7 tall inside)."""
+    p, q, w = "#ff8fc4", "#ffd9ec", "#ffffff"
+    k.box((10, 7, 0.3), (0, 0, 0.15), w)
+    k.box((10, 0.3, 7.6), (0, -3.4, 4.1), q)
+    for sx in (-1, 1):
+        k.box((0.35, 7, 7.6), (sx * 4.9, 0, 4.1), p)
+        k.box((7.2, 7.6, 0.4), (sx * 2.7, 0, 10.0), "#b0408a", rot=(0, sx * 38, 0))
+        k.box((1.6, 0.1, 1.8), (sx * 2.7, -3.2, 5.2), "#8fd3ff", emit=0.6)
+        k.box((0.5, 0.3, 7.6), (sx * 4.75, 3.4, 4.1), w)
+    k.box((10, 7, 0.3), (0, 0, 7.9), p)
+    k.box((1.8, 1.8, 0.25), (-2.9, -1.0, 1.9), w)
+    k.cyl(0.25, 1.6, (-2.9, -1.0, 1.1), w)
+    k.cyl(0.3, 0.4, (-2.9, -1.0, 2.2), "#ffd23f")
+
+
 def banana_peel(k):
     for r in (0, 72, 144, 216, 288):
         a = math.radians(r)
@@ -678,7 +722,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon lever_box lever "
-    "glowing_brick booth_door banana_peel lone_shoe fake_aura medal").split()}
+    "glowing_brick booth_door banana_peel lone_shoe fake_aura medal teddy_small rubber_duck doll_small trash_can wall_chunk dollhouse").split()}
 
 
 def build(name, parent=None):

@@ -71,6 +71,13 @@ PROPS = {
     "map_pile":     dict(size=(3.0, 2.0, 0.4)),
     "pizza_box_open": dict(size=(2.4, 2.4, 2.6), hand=True),
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
+    # giant toys
+    "teddy_small":  dict(size=(1.1, 0.8, 1.9), hand=True),
+    "rubber_duck":  dict(size=(1.1, 1.6, 1.5), hand=True),
+    "doll_small":   dict(size=(0.9, 0.7, 1.8), hand=True),
+    "trash_can":    dict(size=(2.6, 2.6, 3.0)),
+    "wall_chunk":   dict(size=(2.4, 0.8, 2.4)),
+    "dollhouse":    dict(size=(1.0, 1.0, 0.2)),
     # aura battles
     "banana_peel":  dict(size=(2.2, 2.2, 0.7)),
     "lone_shoe":    dict(size=(0.75, 1.5, 0.9)),

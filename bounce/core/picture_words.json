@@ -200,7 +200,7 @@
     "prop:door",
     "verb:open_door",
     "set:school_hall",
-    "set:bedroom",
+    "set:bedroom", "set:night_room", "set:night_room_broken",
     "set:maze_deadend",
     "set:maze_exit",
     "prop:door_leaf"
@@ -256,7 +256,7 @@
     "desk"
    ],
    "need": [
-    "set:bedroom",
+    "set:bedroom", "set:night_room", "set:night_room_broken",
     "prop:desk"
    ]
   },
@@ -265,7 +265,7 @@
     "bed"
    ],
    "need": [
-    "set:bedroom"
+    "set:bedroom", "set:night_room", "set:night_room_broken"
    ]
   },
   {
@@ -273,7 +273,7 @@
     "mirror"
    ],
    "need": [
-    "set:bedroom",
+    "set:bedroom", "set:night_room", "set:night_room_broken",
     "prop:mirror"
    ]
   },
@@ -389,7 +389,7 @@
     "room"
    ],
    "need": [
-    "set:bedroom"
+    "set:bedroom", "set:night_room", "set:night_room_broken"
    ]
   },
   {
@@ -422,7 +422,7 @@
    ],
    "need": [
     "set:driveway",
-    "set:bedroom",
+    "set:bedroom", "set:night_room", "set:night_room_broken",
     "set:dining_room"
    ]
   },
@@ -946,7 +946,7 @@
     "set:maze_deadend",
     "set:maze_exit",
     "set:maze_aerial",
-    "prop:maze_slab"
+    "prop:maze_slab", "set:night_room_broken"
    ]
   },
   {

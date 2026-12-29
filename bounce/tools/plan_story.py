@@ -822,6 +822,9 @@ def build_beat(plan, i):
                             size=sg.get("size", 1.0), name="sign"))
         S.effect(show, "sfx", name=sg.get("sfx", "ding"), gain=0.5)
     for pr in b.get("props", []):
+        if pr.get("prop") == "bus":                  # a parked school bus: {"prop": "bus", "pos": [x, y], "yaw": 0}
+            S.props.append(dict(kind="bus", pos=(pr["pos"][0], pr["pos"][1], 0.06), yaw=pr.get("yaw", 0), name="bus"))
+            continue
         if pr.get("prop"):                           # prop library: {"prop": "cookie_jar", "on": "dining_table", "x"}
             if pr.get("on"):
                 px, py, pz = propinfo.place_on(b.get("set", "baseplate"), pr["on"], pr.get("x"), pr.get("y"))

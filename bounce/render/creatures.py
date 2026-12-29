@@ -15,8 +15,9 @@ Used through the turkey/creature system: plan beat "turkeys": [{"id": "q", "styl
 import math
 
 import proplib
+import toy_giants
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "pigeonino")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "pigeonino") + toy_giants.STYLES
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -257,6 +258,8 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     elif style == "gatekeeper":                      # "gatekeeper", "gatekeeper:reach", "gatekeeper:wide:red"
         opts = arg.split(":") if arg else []
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)
+    elif style in toy_giants.STYLES:                 # giant toys and the thing under the bed: "teddy:up", "underbed:tall"
+        toy_giants.make(k, style, arg.split(":"))
     elif style == "pigeonino":                       # "pigeonino", "pigeonino:open" (beak wide open)
         pigeonino(k, mouth="open" in arg)
     else:
