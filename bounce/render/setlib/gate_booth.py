@@ -15,11 +15,14 @@ WX0, WX1, WZ0, WZ1 = -2.5, 4.5, 1.6, 7.6          # window opening
 DX0, DX1, DH = 6.0, 10.0, 7.4                     # doorway
 
 
-def build(rng, lk):
-    night = lk.get("name") != "day"
-    plane("gb_ground", -300, -300, 300, 300, 0.0, S.grass_mat("gb_grass"))
+def build(rng, lk, outside=None):
+    """outside: None = the dark road below, or a function (rng, lk) that builds another view (see sky_gate.py)."""
+    night = lk.get("name") not in ("day", "dusk")
+    if outside is None:
+        plane("gb_ground", -300, -300, 300, 300, 0.0, S.grass_mat("gb_grass"))
     G = Batch("gb_road")
-    G.box((3.0, -40.0, 0.03), (16.0, 80.0, 0.06), S.concrete_mat("gb_dirt", "#6d6458" if night else "#c9b590"))
+    if outside is None:
+        G.box((3.0, -40.0, 0.03), (16.0, 80.0, 0.06), S.concrete_mat("gb_dirt", "#6d6458" if night else "#c9b590"))
     G.box((0, 20.0, 0.05), (X1 - X0 + 40, 40.0, 0.1), mat("gb_floor", "#7c6a58", 0.6))
     for i in range(-9, 22):
         G.box((X0 + i * 2.0, 20.0, 0.11), (0.08, 40.0, 0.02), mat("gb_seam", "#54463a", 0.8))
@@ -83,6 +86,10 @@ def build(rng, lk):
     C.box((0, 6.0, H - 0.1), (5.0, 1.2, 0.2), emit_mat("gb_tube", "#ffeecb", 2.0))
     cutaway(C.build(shadows=False), (0, 0, H), (0, 0, -1))
 
+    K.area_light((0, 6.5, H - 0.4), (7.0, 5.0), 420.0 if night else 520.0, "#ffe7bf", shadow=True, square=True)
+    S.point((-3.0, 7.0, 6.5), "#ffe9c8", 90.0, 1.0)
+    if outside is not None:
+        return outside(rng, lk)
     O = Batch("gb_out")                                                         # outside
     wood = mat("gb_fence", "#5a4632", 0.9)
     for sx in (-1, 1):
@@ -107,8 +114,6 @@ def build(rng, lk):
                 O.box((x + dx * s, y, z), (0.42 * s, 0.1, 0.22 * s), eyes)
     O.build()
 
-    K.area_light((0, 6.5, H - 0.4), (7.0, 5.0), 420.0 if night else 520.0, "#ffe7bf", shadow=True, square=True)
-    S.point((-3.0, 7.0, 6.5), "#ffe9c8", 90.0, 1.0)
     if night:
         S.point((1.5, -6.5, 7.5), "#bcd0ff", 420.0, 0.8)                        # cold light on whoever waits outside
         S.point((-2.6, 0.9, 6.8), "#ffe2b8", 330.0, 0.9)                        # keeps the face at the lever readable

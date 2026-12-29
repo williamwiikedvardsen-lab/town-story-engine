@@ -1,0 +1,15 @@
+{
+ "use": "town on floating islands up in the sky, living in the clouds; gap to jump at x -3..3",
+ "look": "day",
+ "surface": "grass",
+ "ambience": null,
+ "stage": [
+  -18,
+  -4,
+  18,
+  6
+ ],
+ "lanes": [],
+ "spots": [],
+ "regions": []
+}

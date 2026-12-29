@@ -1,0 +1,3375 @@
+{
+ "cast": {
+  "grandpa": "teacher",
+  "kid": "theo",
+  "mayor": "mayor",
+  "jax": "jax",
+  "tess": "tess",
+  "skye": "skye",
+  "ben": "ben",
+  "dad": "dad",
+  "rosa": "rosa",
+  "kai": "kai",
+  "ivy": "ivy",
+  "mia": "mia",
+  "lily": "lily"
+ },
+ "beats": [
+  {
+   "text": "In this world, we live up in the sky,",
+   "set": "sky_town",
+   "place": {
+    "kid": [
+     9,
+     3.0,
+     40
+    ],
+    "mia": [
+     -11.5,
+     2.0,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "kid",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "kid",
+     "do": "jump",
+     "at": 0,
+     "dx": -14.0,
+     "height": 5.0
+    },
+    {
+     "who": "mia",
+     "do": "wave",
+     "at": "w3"
+    },
+    {
+     "who": "kid",
+     "do": "turn",
+     "at": "w5",
+     "yaw": 0
+    },
+    {
+     "who": "kid",
+     "do": "pose",
+     "at": "w6",
+     "pose": "both_arms_up",
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "kid",
+     "size": "wide",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "follow": true
+    },
+    {
+     "on": [
+      "kid",
+      "mia"
+     ],
+     "size": "medium",
+     "at": "w4",
+     "az": 10,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "props": [],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w0",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "because monsters have taken over the world down there.",
+   "set": "driveway",
+   "place": {
+    "dad": [
+     -1.6,
+     -2.5,
+     0
+    ],
+    "rosa": [
+     2.4,
+     -4.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "dad",
+     "do": "run",
+     "at": "w0",
+     "to": [
+      -1.6,
+      7.5
+     ]
+    },
+    {
+     "who": "rosa",
+     "do": "run",
+     "at": "w0",
+     "to": [
+      2.4,
+      6.0
+     ]
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "rosa",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "dad",
+      "rosa"
+     ],
+     "size": "wide",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "follow": true,
+     "world_az": true
+    },
+    {
+     "on": "rosa",
+     "size": "medium",
+     "at": "w4",
+     "az": -10,
+     "height": "chest",
+     "follow": true
+    }
+   ],
+   "props": [],
+   "life": [
+    0,
+    0
+   ],
+   "look": "night",
+   "turkeys": [
+    {
+     "id": "g1",
+     "at": [
+      5,
+      -13,
+      8
+     ],
+     "style": "gatekeeper:red",
+     "scale": 1.1,
+     "walk": [
+      [
+       0,
+       2.5,
+       -3
+      ]
+     ],
+     "speed": 5
+    },
+    {
+     "id": "g2",
+     "at": [
+      -7,
+      -13,
+      -10
+     ],
+     "style": "gatekeeper:reach:red",
+     "scale": 1.0,
+     "walk": [
+      [
+       0,
+       -4.5,
+       -4
+      ]
+     ],
+     "speed": 4.5
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w1",
+     0.8
+    ],
+    [
+     "thud",
+     "w3",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "Every day survivors try to get up to the sky,",
+   "set": "sky_ladder",
+   "place": {
+    "ben": [
+     1.0,
+     0.6,
+     35
+    ],
+    "lily": [
+     -1.0,
+     0.6,
+     -35
+    ]
+   },
+   "do": [
+    {
+     "who": "ben",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "arms.swing": [
+       165,
+       165
+      ],
+      "arms.raise": [
+       -6,
+       -6
+      ],
+      "head.nod": -14
+     },
+     "face": "worried",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "arms.swing": [
+       165,
+       165
+      ],
+      "arms.raise": [
+       -6,
+       -6
+      ],
+      "head.nod": -14
+     },
+     "face": "worried",
+     "keep": true
+    },
+    {
+     "who": "ben",
+     "do": "fly",
+     "at": 0,
+     "h": 11,
+     "dur": 3.4
+    },
+    {
+     "who": "lily",
+     "do": "fly",
+     "at": 0,
+     "h": 6.5,
+     "dur": 3.4
+    }
+   ],
+   "shots": [
+    {
+     "on": "ben",
+     "size": "wide",
+     "at": 0,
+     "az": -30,
+     "height": "chest"
+    },
+    {
+     "on": "ben",
+     "size": "medium",
+     "at": "w4",
+     "az": -20,
+     "height": "chest"
+    }
+   ],
+   "props": [],
+   "life": [
+    0,
+    0
+   ],
+   "flying": {
+    "ben": 7.5,
+    "lily": 2.8
+   }
+  },
+  {
+   "text": "but there's a twist: monsters also try to get up there.",
+   "set": "sky_ladder",
+   "place": {
+    "ben": [
+     0.9,
+     0.6,
+     30
+    ],
+    "jax": [
+     -0.6,
+     0.8,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "ben",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "arms.swing": [
+       165,
+       165
+      ],
+      "arms.raise": [
+       -6,
+       -6
+      ],
+      "head.nod": -14
+     },
+     "face": "worried",
+     "keep": true
+    },
+    {
+     "who": "jax",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "arms.swing": [
+       165,
+       165
+      ],
+      "arms.raise": [
+       -6,
+       -6
+      ],
+      "head.nod": -14
+     },
+     "face": "evil",
+     "keep": true
+    },
+    {
+     "who": "jax",
+     "do": "bug",
+     "at": "w4",
+     "to": 2,
+     "dur": 0.3
+    },
+    {
+     "who": "jax",
+     "do": "fly",
+     "at": "w4",
+     "h": 6.2,
+     "dur": 2.4
+    },
+    {
+     "who": "ben",
+     "do": "face",
+     "at": "w4",
+     "face": "terror"
+    },
+    {
+     "who": "ben",
+     "do": "fly",
+     "at": "w4",
+     "h": 13,
+     "dur": 2.4
+    }
+   ],
+   "shots": [
+    {
+     "on": "ben",
+     "size": "medium",
+     "at": 0,
+     "az": -15,
+     "height": "chest"
+    },
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": "w4",
+     "az": 20,
+     "height": "chest",
+     "punch": "w4"
+    },
+    {
+     "on": [
+      "jax",
+      "ben"
+     ],
+     "size": "wide",
+     "at": "w7",
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "props": [],
+   "life": [
+    0,
+    0
+   ],
+   "flying": {
+    "ben": 11,
+    "jax": 4.2
+   }
+  },
+  {
+   "text": "So every day, a person has to stand by the entry and decide who to let in,",
+   "set": "sky_gate",
+   "place": {
+    "grandpa": [
+     -3.6,
+     3.6,
+     210
+    ],
+    "ivy": [
+     1.2,
+     -1.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "rarm.swing": 78,
+      "rarm.raise": -4
+     },
+     "face": "sus",
+     "keep": true
+    },
+    {
+     "who": "ivy",
+     "do": "wave",
+     "at": "w7"
+    },
+    {
+     "who": "ivy",
+     "do": "face",
+     "at": "w11",
+     "face": "worried"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "grandpa",
+      "prop:lever"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 20,
+     "height": "chest"
+    },
+    {
+     "on": "ivy",
+     "size": "medium",
+     "at": "w7",
+     "az": 0,
+     "height": "chest"
+    },
+    {
+     "on": "grandpa",
+     "size": "close",
+     "at": "w11",
+     "az": -8,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "because the monsters make themselves look like humans.",
+   "set": "driveway",
+   "place": {
+    "tess": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "tess",
+     "do": "unturkey",
+     "at": "w3",
+     "id": "gk"
+    },
+    {
+     "who": "tess",
+     "do": "face",
+     "at": "w4",
+     "face": "happy"
+    },
+    {
+     "who": "tess",
+     "do": "wave",
+     "at": "w5"
+    },
+    {
+     "who": "tess",
+     "do": "face",
+     "at": "w6",
+     "face": "evil"
+    }
+   ],
+   "shots": [
+    {
+     "on": {
+      "x": 0,
+      "y": 1.5,
+      "yaw": 0
+     },
+     "size": "wide",
+     "height": "chest",
+     "az": 12,
+     "at": 0
+    },
+    {
+     "on": "tess",
+     "size": "medium",
+     "at": "w4",
+     "az": -8,
+     "height": "chest"
+    },
+    {
+     "on": "tess",
+     "size": "close",
+     "at": "w6",
+     "az": 0,
+     "height": "chest",
+     "punch": "w6"
+    }
+   ],
+   "props": [],
+   "life": [
+    0,
+    0
+   ],
+   "look": "night",
+   "turkeys": [
+    {
+     "id": "gk",
+     "at": [
+      0,
+      1.5,
+      0
+     ],
+     "style": "gatekeeper:red",
+     "scale": 1.1
+    }
+   ]
+  },
+  {
+   "text": "This year, I'm the one guarding the door.",
+   "set": "sky_gate",
+   "place": {
+    "kid": [
+     4.4,
+     4.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kid",
+     "do": "pose",
+     "at": "w1",
+     "pose": "hips",
+     "face": "smug",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "kid",
+     "size": "medium",
+     "at": 0,
+     "az": -8,
+     "height": "chest"
+    },
+    {
+     "on": [
+      "kid",
+      "prop:door"
+     ],
+     "size": "medium",
+     "at": "w5",
+     "az": 0,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "All the other years it was my grandpa,",
+   "set": "sky_gate",
+   "place": {
+    "grandpa": [
+     -3.0,
+     4.2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "wave",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandpa",
+     "size": "medium",
+     "at": 0,
+     "az": -14,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "until one day he accidentally let in a monster",
+   "set": "sky_gate",
+   "place": {
+    "grandpa": [
+     -1.6,
+     4.4,
+     -40
+    ],
+    "tess": [
+     8,
+     -3.2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "tess",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "tess",
+     "do": "walk",
+     "at": "w2",
+     "to": [
+      4.6,
+      4.6
+     ]
+    },
+    {
+     "who": "tess",
+     "do": "face",
+     "at": "w7",
+     "face": "evil"
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "at": "w7",
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandpa",
+     "size": "medium",
+     "at": 0,
+     "az": 10,
+     "height": "chest"
+    },
+    {
+     "on": "tess",
+     "size": "wide",
+     "at": "w2",
+     "az": 0,
+     "height": "chest"
+    },
+    {
+     "on": [
+      "grandpa",
+      "tess"
+     ],
+     "size": "medium",
+     "at": "w6",
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ],
+     "path": [
+      [
+       0,
+       8,
+       0,
+       0,
+       0.1
+      ],
+      [
+       0,
+       8,
+       0,
+       0,
+       0.1
+      ],
+      [
+       "w2",
+       8,
+       0,
+       0,
+       6.6
+      ],
+      [
+       9,
+       8,
+       0,
+       0,
+       6.6
+      ]
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "metal_heavy",
+     "w0",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "and it ate him.",
+   "set": "sky_gate",
+   "place": {
+    "grandpa": [
+     -1.6,
+     5.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "shock",
+     "at": 0
+    },
+    {
+     "who": "grandpa",
+     "do": "vanish",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandpa",
+     "size": "medium",
+     "at": 0,
+     "az": 8,
+     "height": "chest",
+     "punch": "w2"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "gk",
+     "at": [
+      -1.6,
+      2.2,
+      0
+     ],
+     "style": "gatekeeper:reach:red",
+     "scale": 1.0,
+     "pecks": [
+      "w2"
+     ]
+    }
+   ],
+   "not_shown": {
+    "ate": "kept kid-friendly: the monster looms over him and he disappears in a poof"
+   },
+   "sfx": [
+    [
+     "thud",
+     "w2",
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "The way to tell them apart is that monsters always lie,",
+   "set": "sky_gate",
+   "place": {
+    "jax": [
+     1,
+     -1.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "jax",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "jax",
+     "do": "wave",
+     "at": "w1"
+    },
+    {
+     "who": "jax",
+     "do": "bug",
+     "at": "w7",
+     "to": 2,
+     "dur": 0.3
+    },
+    {
+     "who": "jax",
+     "do": "face",
+     "at": "w8",
+     "face": "evil"
+    }
+   ],
+   "shots": [
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": 0,
+     "az": 8,
+     "height": "chest"
+    },
+    {
+     "on": "jax",
+     "size": "close",
+     "at": "w6",
+     "az": -10,
+     "height": "chest",
+     "punch": "w7"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "so you get one question each.",
+   "set": "sky_gate",
+   "place": {
+    "kid": [
+     -3.0,
+     4.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kid",
+     "do": "pose",
+     "at": "w3",
+     "pose": {
+      "rarm.swing": 168,
+      "rarm.raise": -8
+     },
+     "face": "neutral",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "kid",
+     "size": "medium",
+     "at": 0,
+     "az": 10,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "signs": [
+    {
+     "text": "?",
+     "over": "kid",
+     "show": "w4",
+     "z": 7.0
+    }
+   ]
+  },
+  {
+   "text": "I thought it would be easy.",
+   "set": "sky_gate",
+   "place": {
+    "kid": [
+     -3.0,
+     4.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kid",
+     "do": "pose",
+     "at": 0.1,
+     "pose": "arms_crossed",
+     "face": "smug",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "kid",
+     "size": "close",
+     "at": 0,
+     "az": -14,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "\"Am I a human?\"",
+   "set": "sky_gate",
+   "place": {
+    "kid": [
+     -3.4,
+     4.4,
+     -35
+    ],
+    "jax": [
+     1,
+     -1.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kid",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "rarm.swing": 95,
+      "rarm.twist": 55
+     },
+     "face": "talk",
+     "keep": true
+    },
+    {
+     "who": "jax",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "kid",
+     "size": "medium",
+     "at": 0,
+     "az": 10,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "\"Is the sky blue?\"",
+   "set": "sky_gate",
+   "place": {
+    "jax": [
+     1,
+     -1.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "jax",
+     "do": "face",
+     "at": 0,
+     "face": "sus"
+    },
+    {
+     "who": "jax",
+     "do": "look",
+     "at": 0,
+     "turn": 30
+    },
+    {
+     "who": "jax",
+     "do": "look",
+     "at": 0.35,
+     "turn": -30
+    },
+    {
+     "who": "jax",
+     "do": "look",
+     "at": 0.7,
+     "turn": 20
+    },
+    {
+     "who": "jax",
+     "do": "bug",
+     "at": "w2",
+     "to": 2,
+     "dur": 0.25
+    }
+   ],
+   "shots": [
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "punch": "w2"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "ui_error",
+     "w2",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "Everything seemed easy until the last person came...",
+   "set": "sky_gate",
+   "place": {
+    "kid": [
+     -6.5,
+     4.6,
+     0
+    ],
+    "grandpa": [
+     2.0,
+     -15,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kid",
+     "do": "face",
+     "at": 0,
+     "face": "smug"
+    },
+    {
+     "who": "grandpa",
+     "do": "walk",
+     "at": "w3",
+     "to": [
+      1.2,
+      -6.5
+     ]
+    },
+    {
+     "who": "kid",
+     "do": "face",
+     "at": "w4",
+     "face": "sus"
+    }
+   ],
+   "shots": [
+    {
+     "on": "kid",
+     "size": "medium",
+     "at": 0,
+     "az": -10,
+     "height": "chest"
+    },
+    {
+     "on": "grandpa",
+     "size": "wide",
+     "at": "w4",
+     "az": 0,
+     "height": "chest",
+     "follow": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk",
+   "sfx": [
+    [
+     "wood_knock",
+     "w5",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "It was my grandpa!!!",
+   "set": "sky_gate",
+   "place": {
+    "grandpa": [
+     1,
+     -1.9,
+     0
+    ],
+    "kid": [
+     -3.6,
+     3.6,
+     175
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "face",
+     "at": 0,
+     "face": "teary"
+    },
+    {
+     "who": "grandpa",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "torso.pitch": 13,
+      "head.nod": 10,
+      "arms.swing": [
+       125,
+       125
+      ]
+     },
+     "face": "teary",
+     "keep": true
+    },
+    {
+     "who": "kid",
+     "do": "shock",
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandpa",
+     "size": "close",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "punch": "w1"
+    },
+    {
+     "on": "kid",
+     "size": "close",
+     "at": "w3+0.2",
+     "az": 0,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk",
+   "sfx": [
+    [
+     "hit_soft",
+     "w0",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "I was fiddling with my phone,",
+   "set": "sky_gate",
+   "place": {
+    "kid": [
+     -3.0,
+     4.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kid",
+     "do": "hold",
+     "at": 0,
+     "item": "phone"
+    },
+    {
+     "who": "kid",
+     "do": "pose",
+     "at": 0.05,
+     "pose": {
+      "rarm.swing": 80,
+      "larm.swing": 70,
+      "head.nod": 14
+     },
+     "face": "neutral",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "kid",
+     "size": "medium",
+     "at": 0,
+     "az": 14,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk"
+  },
+  {
+   "text": "and before I could stop myself I blurted out, \"What am I holding right now?\"",
+   "set": "sky_gate",
+   "place": {
+    "kid": [
+     -3.0,
+     4.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kid",
+     "do": "hold",
+     "at": 0,
+     "item": "phone"
+    },
+    {
+     "who": "kid",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "kid",
+     "do": "pose",
+     "at": "w8",
+     "pose": {
+      "rarm.swing": 160,
+      "rarm.raise": -10,
+      "larm.swing": 0
+     },
+     "face": "talk",
+     "keep": true
+    },
+    {
+     "who": "kid",
+     "do": "face",
+     "at": "w12",
+     "face": "worried"
+    }
+   ],
+   "shots": [
+    {
+     "on": "kid",
+     "size": "close",
+     "at": 0,
+     "az": -8,
+     "height": "chest"
+    },
+    {
+     "on": "kid",
+     "size": "medium",
+     "at": "w8",
+     "az": 10,
+     "height": "chest",
+     "punch": "w8"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk"
+  },
+  {
+   "text": "He squinted through the foggy glass.",
+   "set": "sky_gate",
+   "place": {
+    "grandpa": [
+     1,
+     -1.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "torso.pitch": 13,
+      "head.nod": 10
+     },
+     "face": "sus",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandpa",
+     "size": "medium",
+     "at": 0,
+     "az": 8,
+     "height": "chest"
+    },
+    {
+     "on": "grandpa",
+     "size": "close",
+     "at": "w4",
+     "az": -8,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk"
+  },
+  {
+   "text": "\"I don't know,\" he said.",
+   "set": "sky_gate",
+   "place": {
+    "grandpa": [
+     1,
+     -1.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "pose",
+     "at": 0.1,
+     "pose": "shrug",
+     "face": "sad",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandpa",
+     "size": "medium",
+     "at": 0,
+     "az": -10,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk"
+  },
+  {
+   "text": "Was that a lie?",
+   "set": "sky_gate",
+   "place": {
+    "kid": [
+     -3.0,
+     4.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kid",
+     "do": "pose",
+     "at": 0,
+     "pose": "think",
+     "face": "sus",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "kid",
+     "size": "close",
+     "at": 0,
+     "az": 12,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk",
+   "signs": [
+    {
+     "text": "LIE?",
+     "over": "kid",
+     "show": "w3",
+     "z": 6.9,
+     "size": 0.5,
+     "color": "#ef4444"
+    }
+   ]
+  },
+  {
+   "text": "Or did he really not know?",
+   "set": "sky_gate",
+   "place": {
+    "grandpa": [
+     1,
+     -1.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "torso.pitch": 13,
+      "head.nod": 10
+     },
+     "face": "worried",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandpa",
+     "size": "close",
+     "at": 0,
+     "az": 10,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk"
+  },
+  {
+   "text": "\"It was never about them always lying,\" he said.",
+   "set": "sky_gate",
+   "place": {
+    "grandpa": [
+     1,
+     -1.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "torso.pitch": 13,
+      "head.nod": 10
+     },
+     "face": "sad",
+     "keep": true
+    },
+    {
+     "who": "grandpa",
+     "do": "look",
+     "at": "w2",
+     "turn": 20
+    },
+    {
+     "who": "grandpa",
+     "do": "look",
+     "at": "w4",
+     "turn": -20
+    },
+    {
+     "who": "grandpa",
+     "do": "look",
+     "at": "w6",
+     "turn": 0
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandpa",
+     "size": "medium",
+     "at": 0,
+     "az": 16,
+     "height": "chest"
+    },
+    {
+     "on": "grandpa",
+     "size": "close",
+     "at": "w5",
+     "az": -14,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk"
+  },
+  {
+   "text": "\"We just asked stupid questions, and the monsters we caught were stupid ones.",
+   "set": "sky_gate",
+   "place": {
+    "grandpa": [
+     -3.4,
+     3.8,
+     -45
+    ],
+    "jax": [
+     2.0,
+     3.8,
+     30
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "point",
+     "at": "w2",
+     "xy": [
+      2,
+      3.8
+     ],
+     "face": "sus"
+    },
+    {
+     "who": "jax",
+     "do": "face",
+     "at": 0,
+     "face": "grin"
+    },
+    {
+     "who": "jax",
+     "do": "bug",
+     "at": "w6",
+     "to": 1,
+     "dur": 0.4
+    },
+    {
+     "who": "jax",
+     "do": "bug",
+     "at": "w8",
+     "to": 2
+    },
+    {
+     "who": "jax",
+     "do": "shock",
+     "at": "w9"
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "at": "w9",
+     "face": "angry"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "grandpa",
+      "jax"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": "w5",
+     "az": -25,
+     "height": "chest",
+     "punch": "w8"
+    },
+    {
+     "on": [
+      "grandpa",
+      "jax"
+     ],
+     "size": "medium",
+     "at": "w10",
+     "az": 8,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "ui_error",
+     "w8",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "Please, let me in, kiddo.\"",
+   "set": "sky_gate",
+   "place": {
+    "grandpa": [
+     1,
+     -1.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "torso.pitch": 13,
+      "head.nod": 10,
+      "arms.swing": [
+       125,
+       125
+      ]
+     },
+     "face": "teary",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandpa",
+     "size": "medium",
+     "at": 0,
+     "az": -10,
+     "height": "chest"
+    },
+    {
+     "on": "grandpa",
+     "size": "close",
+     "at": "w3",
+     "az": 8,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk"
+  },
+  {
+   "text": "My hand was on the lever.",
+   "set": "sky_gate",
+   "place": {
+    "kid": [
+     -3.6,
+     3.6,
+     210
+    ]
+   },
+   "do": [
+    {
+     "who": "kid",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "rarm.swing": 78,
+      "rarm.raise": -4
+     },
+     "face": "teary",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "kid",
+      "prop:lever"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": -20,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       "w3",
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       "w5",
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       5
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       5
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk",
+   "sfx": [
+    [
+     "metal_heavy",
+     "w3",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "Only Grandpa calls me kiddo.",
+   "set": "sky_town",
+   "place": {
+    "kid": [
+     8.4,
+     1.5,
+     -50
+    ],
+    "grandpa": [
+     11.6,
+     1.5,
+     50
+    ]
+   },
+   "do": [
+    {
+     "who": "kid",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "grandpa",
+     "do": "hug",
+     "at": "w0",
+     "to": "kid"
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "kid",
+      "grandpa"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "props": [],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w0",
+     0.4
+    ]
+   ]
+  },
+  {
+   "text": "But then I remembered what the mayor said:",
+   "set": "sky_gate",
+   "place": {
+    "mayor": [
+     1.4,
+     4.4,
+     0
+    ],
+    "kid": [
+     -3.0,
+     4.6,
+     -40
+    ]
+   },
+   "do": [
+    {
+     "who": "kid",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "mayor",
+     "do": "face",
+     "at": 0,
+     "face": "sus"
+    },
+    {
+     "who": "mayor",
+     "do": "point",
+     "at": "w4",
+     "xy": [
+      -1,
+      14
+     ],
+     "face": "angry"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "kid",
+      "mayor"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "mayor",
+     "size": "close",
+     "at": "w5",
+     "az": 0,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "if a monster eats you, it gets all your memories.",
+   "set": "driveway",
+   "place": {
+    "ivy": [
+     0,
+     2.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ivy",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "ivy",
+     "do": "shock",
+     "at": "w1"
+    },
+    {
+     "who": "ivy",
+     "do": "vanish",
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "on": "ivy",
+     "size": "medium",
+     "at": 0,
+     "az": -20,
+     "height": "chest"
+    },
+    {
+     "on": {
+      "x": 0,
+      "y": -1.0,
+      "yaw": 0
+     },
+     "size": "wide",
+     "height": "chest",
+     "az": 12,
+     "at": "w3"
+    },
+    {
+     "on": {
+      "x": 0,
+      "y": -1.0,
+      "yaw": 0
+     },
+     "size": "medium",
+     "height": "chest",
+     "az": -12,
+     "at": "w6"
+    }
+   ],
+   "props": [],
+   "life": [
+    0,
+    0
+   ],
+   "look": "night",
+   "turkeys": [
+    {
+     "id": "gk",
+     "at": [
+      0,
+      -9,
+      0
+     ],
+     "style": "gatekeeper:red",
+     "scale": 1.0,
+     "walk": [
+      [
+       0,
+       0,
+       -2.6
+      ]
+     ],
+     "speed": 7,
+     "pecks": [
+      "w4",
+      "w7"
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w4",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "So is it really him...",
+   "set": "sky_gate",
+   "place": {
+    "grandpa": [
+     1,
+     -1.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "torso.pitch": 13,
+      "head.nod": 10
+     },
+     "face": "teary",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandpa",
+     "size": "close",
+     "at": 0,
+     "az": 8,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk"
+  },
+  {
+   "text": "or the thing that ate him?",
+   "set": "sky_gate",
+   "place": {
+    "grandpa": [
+     1,
+     -1.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "torso.pitch": 13,
+      "head.nod": 10
+     },
+     "face": "evil",
+     "keep": true
+    },
+    {
+     "who": "grandpa",
+     "do": "bug",
+     "at": "w2",
+     "to": 2,
+     "dur": 0.25
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandpa",
+     "size": "close",
+     "at": 0,
+     "az": -6,
+     "height": "chest",
+     "punch": "w2"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk",
+   "turkeys": [
+    {
+     "id": "gk",
+     "at": [
+      3.0,
+      -8,
+      8
+     ],
+     "style": "gatekeeper:red",
+     "scale": 1.2
+    }
+   ],
+   "not_shown": {
+    "ate": "kid-friendly: his face turns evil with the monster behind him"
+   },
+   "sfx": [
+    [
+     "thud",
+     "w2",
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "Comment what you think I should do!",
+   "set": "sky_gate",
+   "place": {
+    "kid": [
+     -3.0,
+     5.0,
+     0
+    ],
+    "grandpa": [
+     1,
+     -1.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "torso.pitch": 13,
+      "head.nod": 10
+     },
+     "face": "teary",
+     "keep": true
+    },
+    {
+     "who": "kid",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "kid",
+     "do": "point",
+     "at": "w1",
+     "xy": [
+      -3,
+      14
+     ]
+    },
+    {
+     "who": "kid",
+     "do": "pose",
+     "at": "w5",
+     "pose": "shrug",
+     "face": "teary",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "kid",
+     "size": "medium",
+     "at": 0,
+     "az": -12,
+     "height": "chest"
+    },
+    {
+     "on": "kid",
+     "size": "close",
+     "at": "w5",
+     "az": 8,
+     "height": "chest"
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever_box",
+     "name": "post",
+     "pos": [
+      -3.9,
+      0.95,
+      0.1
+     ]
+    },
+    {
+     "prop": "lever",
+     "name": "lever",
+     "pos": [
+      -3.9,
+      0.95,
+      2.6
+     ],
+     "path": [
+      [
+       0,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ],
+      [
+       9,
+       -3.9,
+       0.95,
+       0,
+       2.6,
+       25
+      ]
+     ]
+    },
+    {
+     "prop": "booth_door",
+     "name": "door",
+     "pos": [
+      8,
+      0,
+      0.1
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk"
+  }
+ ]
+}
