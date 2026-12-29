@@ -1243,12 +1243,13 @@
      "who": "leo",
      "do": "hop",
      "at": "w7",
-     "face": "shock"
+     "face": "scream"
     },
     {
      "who": "leo",
      "do": "hop",
-     "at": "w8"
+     "at": "w8",
+     "face": "scream"
     },
     {
      "who": "leo",
@@ -1330,7 +1331,7 @@
     "leo": [
      2.4,
      -1.5,
-     75
+     50
     ]
    },
    "do": [
@@ -1352,9 +1353,9 @@
       "leo",
       "prop:window"
      ],
-     "size": "wide",
+     "size": "medium",
      "at": 0,
-     "az": 14,
+     "az": -6,
      "height": "chest",
      "world_az": true
     },
@@ -1543,6 +1544,12 @@
      "do": "turn",
      "at": "w5",
      "yaw": 0
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w5",
+     "face": "worried"
     },
     {
      "who": "leo",

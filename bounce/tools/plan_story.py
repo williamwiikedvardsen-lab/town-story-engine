@@ -540,6 +540,8 @@ def build_beat(plan, i):
             J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), height=d.get("height"), scene=S)
         elif verb == "hop":
             J.hop(a, t, scene=S)
+            if d.get("face"):  # hop is a happy move by itself (joy face): let the plan override it
+                a.face(t - J.F + 1e-4, d["face"])
         elif verb == "pose":
             A.pose(a, t, d["pose"], face=d.get("face"))
             reactions.append((t, a))
