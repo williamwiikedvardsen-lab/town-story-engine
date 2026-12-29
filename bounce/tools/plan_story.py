@@ -54,6 +54,7 @@ import crowd  # noqa: E402
 import setinfo  # noqa: E402
 import propinfo  # noqa: E402
 import use as U  # noqa: E402
+import dance as DN  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -87,9 +88,13 @@ class Plan:
             times = [[i / 2.6, (i + 1) / 2.6] for i in range(len(words))]
             dur = len(words) / 2.6 + 0.5
         k = 0
+        gaps = list((self.tm or {}).get("gaps", []))
         for b in beats:
             bw = _words(b["text"])
             b["_wt"] = []
+            if b.get("gap"):                         # a silent dance break (tools/vo_gaps.py): no words
+                b["_wt"] = [gaps.pop(0)[0] if gaps else (times[k - 1][1] if k else 0.0)]
+                continue
             for w in bw:
                 # tolerate small mismatches: search forward a few words for the same word
                 j = k
@@ -615,6 +620,10 @@ def build_beat(plan, i):
                 S.effect(t + 0.1, "sparkle", pos=(tg.value("root.x", t), tg.value("root.y", t), 4.5), n=1)
                 S.effect(t + 0.1, "sfx", name="rise", gain=0.4)
             reactions.append((t, a))
+        elif verb == "dance":                        # {"kind": "floss", "until", "phase"}: moves/dance.py, 120 bpm
+            if d.get("kind") == "spin":
+                S.spins = getattr(S, "spins", []) + [(a.name, t, at(d["until"]) if "until" in d else dur)]
+            DN.dance(a, t, at(d["until"]) if "until" in d else dur, d.get("kind", "floss"), phase=d.get("phase", 0.0))
         elif verb == "loop":                         # repeated arm motion: scrub / stir / sharpen
             A.loop(a, t, at(d["until"]) if "until" in d else dur, kind=d.get("kind", "scrub"))
         elif verb == "sit":                          # {"on": "chair2" | "bench1" | "bed" | "swing1" | "floor", "h"}
@@ -789,6 +798,16 @@ def build_beat(plan, i):
         _contact(S, actors[na], actors[nb], at(c0), at(c1) if c1 != "end" else dur)
     for fr in b.get("frames", []):                   # invisible framing box for "prop:<name>" shots (aerials):
         S.props.append(dict(kind="frame", name=fr["name"], pos=tuple(fr["pos"]), size=tuple(fr["size"]), yaw=0))
+    for name, keys in (b.get("aura") or {}).items():  # "aura": {"theo": [[0, "3"], ["w4", "1", "#ef4444"]]}: a number
+        o = actors[name]                             # floating over the head; it follows the body and pops on changes
+        ks = [(at(k[0]), str(k[1]), k[2] if len(k) > 2 else "#facc15") for k in keys]
+        off = next((t for t, on in o.visible if not on and t > 0), None) if getattr(o, "visible", None) else None
+        n_ = int(round(dur * FPS)) + 1
+        S.props.append(dict(kind="aura", name="aura", pos=(0, 0, 0), keys=ks, off=off,
+                            track=[[round(o.value("root.x", j / FPS), 3), round(o.value("root.y", j / FPS), 3),
+                                   round(o.value("root.z", j / FPS), 3)] for j in range(n_)]))
+        for (t_, _x, _c) in ks[1:]:
+            S.effect(t_, "sfx", name="ui_pop", gain=0.4)
     for sg in b.get("signs", []):                    # floating sign: {"text": "3 DAYS", "over": "lily" | "pos": [x,y,z],
         show = at(sg.get("show", 0.0))               #   "show": "w0", "hide": "w5", "color": "#facc15", "size": 1.0}
         if sg.get("over") in actors:

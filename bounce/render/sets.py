@@ -1238,7 +1238,42 @@ def _sign(p, fps):
     return root
 
 
+def _aura(p, fps):
+    """Aura number over a head (plan "aura"): glowing text on a dark pill, turned to the camera, following the body."""
+    import sets_school
+    keys, path = p["keys"], p["track"]
+    for i, (t0, txt, col) in enumerate(keys):
+        t1 = keys[i + 1][0] if i + 1 < len(keys) else 1e9
+        if p.get("off") is not None:
+            t1 = min(t1, p["off"])
+        root = bpy.data.objects.new("aura", None)
+        bpy.context.scene.collection.objects.link(root)
+        w = 0.44 * len(txt) - 0.24 * txt.count(",") + 0.55
+        parts = [box("aura_rim", (0, -0.04, 0), (w + 0.2, 0.1, 1.2), emit_mat("aura_rim", col, 1.4), bevel=0.05),
+                 box("aura_pan", (0, 0, 0), (w, 0.14, 1.0), emit_mat("aura_pan", "#0b1020", 1.0), bevel=0.05),
+                 sets_school.text(txt, (0, 0.12, -0.03), 0.72, col, emit=2.2)]
+        for o in parts:
+            o.parent = root
+            o.visible_shadow = False
+        c = root.constraints.new("LOCKED_TRACK")
+        c.target, c.track_axis, c.lock_axis = bpy.context.scene.camera, "TRACK_Y", "LOCK_Z"
+        f0, f1 = int(round(t0 * fps)), int(round(min(t1, len(path) / fps) * fps))
+        for f in range(max(0, f0), max(f0 + 1, f1)):
+            x, y, z = path[min(f, len(path) - 1)]
+            u = (f - f0) / fps
+            s = (1.0 if i == 0 else 1.0 + 0.45 * max(0.0, 1 - u / 0.22))
+            root.location, root.scale = (x, y, z + 6.75), (s, s, s)
+            root.keyframe_insert("location", frame=f + 1)
+            root.keyframe_insert("scale", frame=f + 1)
+        for o in parts:
+            for f, hid in ((0, True), (f0 + 1, False), (f1 + 1, True)):
+                o.hide_render = hid
+                o.keyframe_insert("hide_render", frame=f)
+
+
 def prop(p, fps=24):
+    if p.get("kind") == "aura":
+        return _aura(p, fps)
     if p.get("kind") == "sign":
         r = _sign(p, fps)
         obs = _all_children(r)

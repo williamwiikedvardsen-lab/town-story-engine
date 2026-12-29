@@ -156,7 +156,8 @@ def _shot_problems(S, t, cam, subj, others):
         f = [-math.sin(yaw), math.cos(yaw)]
         v = _norm([p[0] - head[0], p[1] - head[1], 0.0])
         ang = math.degrees(math.acos(max(-1, min(1, f[0] * v[0] + f[1] * v[1]))))
-        if ang > 70:                      # 70+ deg: a profile of a Roblox head reads as the back of it
+        spinning = any(n == subj.name and c0 <= t <= c1 for (n, c0, c1) in getattr(S, "spins", []))   # a dance spin turns on purpose
+        if ang > 70 and not spinning:     # 70+ deg: a profile of a Roblox head reads as the back of it
             out.append("BACK: %s faces %d deg away from the lens (side/back of the head)" % (subj.name, ang))
     for o in others:
         if not o.visible_at(t):

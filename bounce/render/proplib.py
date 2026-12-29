@@ -639,13 +639,46 @@ def booth_door(k):
     k.box((0.3, 0.5, 1.3), (1.35, 0.3, 4.6), "#f2b632", rough=0.35, bevel=0.05)
 
 
+def banana_peel(k):
+    for r in (0, 72, 144, 216, 288):
+        a = math.radians(r)
+        k.box((0.4, 1.1, 0.1), (math.sin(a) * -0.55, math.cos(a) * 0.55, 0.12), "#ffe14d", rot=(-12, 0, r), bevel=0.04)
+    k.cyl(0.22, 0.45, (0, 0, 0.35), "#f2c91f", r2=0.1)
+    k.box((0.12, 0.12, 0.16), (0, 0, 0.62), "#6b4a1c", bevel=0.02)
+
+
+def lone_shoe(k):
+    """The one sneaker that is left over."""
+    k.box((0.75, 1.5, 0.2), (0, 0, 0.1), "#ffffff", bevel=0.05)
+    k.box((0.68, 1.4, 0.36), (0, 0, 0.36), "#3b82f6", bevel=0.1)
+    k.box((0.66, 0.7, 0.45), (0, -0.33, 0.68), "#3b82f6", bevel=0.08)
+    for y in (0.1, 0.3):
+        k.box((0.45, 0.08, 0.06), (0, y, 0.57), "#ffffff", bevel=0.0)
+
+
+def fake_aura(k):
+    """A piece of cardboard with 9,000,000 painted on it, held up by strips of tape."""
+    import sets_school
+    k.box((4.4, 0.12, 1.25), (0, 0, 0.62), "#c69a63", rough=0.95, bevel=0.02)
+    k.box((3.7, 0.06, 0.95), (0, 0.07, 0.62), "#11131f", rough=0.9, bevel=0.0)
+    t = sets_school.text("9,000,000", (0, 0.13, 0.6), 0.68, "#facc15", emit=1.0)
+    t.parent = k.root
+    for x, r in ((-1.9, 24), (1.9, -20)):
+        k.box((0.4, 0.05, 1.0), (x, 0.1, 1.05), "#dfe7ee", rot=(0, r, 0), rough=0.3, bevel=0.0)
+
+
+def medal(k):
+    k.cyl(0.5, 0.14, (0, 0, 0.5), "#ffcf33", rot=(90, 0, 0), rough=0.2, emit=0.3)
+    k.box((0.3, 0.06, 0.9), (0, 0, 1.3), "#ef4444", bevel=0.0)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon lever_box lever "
-    "glowing_brick booth_door").split()}
+    "glowing_brick booth_door banana_peel lone_shoe fake_aura medal").split()}
 
 
 def build(name, parent=None):

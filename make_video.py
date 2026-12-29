@@ -83,6 +83,8 @@ def cmd_voice(a):
         make_voice(d)
     subprocess.run([sys.executable, os.path.join(B, "tools", "vo_prep.py"), d, os.path.join(d, "script.txt"),
                     str(a.target)], check=True)
+    if os.path.exists(os.path.join(d, "plan.json")):       # silent dance breaks ("gap" beats)
+        subprocess.run([sys.executable, os.path.join(B, "tools", "vo_gaps.py"), d, "--redo"], check=True)
 
 
 def cmd_dub(a):
