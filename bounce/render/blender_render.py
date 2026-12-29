@@ -635,6 +635,21 @@ for ob in list(bpy.data.objects) + [cam.data]:
                             for kp in fc.keyframe_points:
                                 kp.interpolation = "LINEAR"
 
+# a hard cut must not smear: blur runs forward from each frame, and the camera holds still on a shot's last frame
+scene.render.motion_blur_position = "START"
+CUT_LAST = {i for i in range(1, len(frames)) if frames[i].get("cut", 0) != frames[i - 1].get("cut", 0)}
+for ob in (cam, cam.data):
+    ad = getattr(ob, "animation_data", None)
+    if ad and ad.action:
+        try:
+            curves = list(ad.action.fcurves)
+        except AttributeError:      # Blender 5 layered actions
+            curves = [fc for la in ad.action.layers for st in la.strips for bag in st.channelbags for fc in bag.fcurves]
+        for fc in curves:
+            for kp in fc.keyframe_points:
+                if round(kp.co[0]) in CUT_LAST:
+                    kp.interpolation = "CONSTANT"
+
 os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
 scene.render.use_file_extension = True

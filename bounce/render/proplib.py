@@ -606,12 +606,46 @@ def finish_ribbon(k):
         k.box((0.45, 0.22, 0.45), (x * 1.1, 0.02, 4.3), "#111827" if x % 2 else "#ffffff", rough=0.6, bevel=0.0)
 
 
+def lever_box(k):
+    """The post a big gate lever sits on (pair with "lever" at the same spot, z 2.5)."""
+    k.box((1.5, 1.1, 0.3), (0, 0, 0.15), "#2f3a45", rough=0.6)
+    k.box((1.0, 0.8, 2.4), (0, 0, 1.4), "#f2b632", rough=0.5)
+    for z in (0.8, 1.5, 2.2):
+        k.box((1.02, 0.82, 0.22), (0, 0, z), "#22272d", rough=0.6, bevel=0.0)
+    k.box((1.3, 1.0, 0.25), (0, 0, 2.6), "#5b6670", rough=0.4)
+
+
+def lever(k):
+    """The lever's arm: pivots at its base (path pitch: 25 = up / shut, -35 = pulled)."""
+    k.cyl(0.26, 0.8, (0, 0, 0), "#3a444d", rot=(0, 90, 0), rough=0.35)
+    k.cyl(0.13, 1.7, (0, 0, 0.85), "#c9d0d6", rough=0.3)
+    k.sphere(0.36, (0, 0, 1.8), "#e5322d", rough=0.3)
+
+
+def glowing_brick(k):
+    """A small brick that glows orange."""
+    k.box((1.3, 0.75, 0.65), (0, 0, 0.33), "#ff8a2a", rough=0.5, emit=2.2, bevel=0.07)
+    k.box((1.34, 0.2, 0.1), (0, 0, 0.33), "#ffd27a", rough=0.5, emit=3.5, bevel=0.0)
+
+
+def booth_door(k):
+    """The guard booth's heavy metal door, 4 wide x 7.4 tall, centred."""
+    k.box((3.9, 0.35, 7.3), (0, 0, 3.65), "#8f2f2a", rough=0.45, bevel=0.06)
+    for z in (0.5, 3.6, 6.8):
+        k.box((4.0, 0.5, 0.45), (0, 0, z), "#59636d", rough=0.4, bevel=0.05)
+    for x in (-1.6, 1.6):
+        for z in (0.5, 3.6, 6.8):
+            k.sphere(0.13, (x, 0.27, z), "#c9d0d6", rough=0.3)
+    k.box((0.3, 0.5, 1.3), (1.35, 0.3, 4.6), "#f2b632", rough=0.35, bevel=0.05)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon lever_box lever "
+    "glowing_brick booth_door").split()}
 
 
 def build(name, parent=None):

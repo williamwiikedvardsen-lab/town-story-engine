@@ -1,0 +1,10 @@
+{
+  "use": "night guard's booth at the town gate: window, lever, door, letting people (or monsters) in; look night / day",
+  "look": "night",
+  "surface": "wood",
+  "ambience": null,
+  "stage": [-10, -10, 10, 12],
+  "regions": [[[-300, -300, 300, 0], "concrete"]],
+  "lanes": [],
+  "spots": []
+}
