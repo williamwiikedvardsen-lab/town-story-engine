@@ -90,6 +90,7 @@ LOOKS["room"] = dict(          # bedroom: warm lamp + window daylight
     dof=((16.0, 0.0), (10.0, 3.0), (5.5, 5.5)),
     sun=dict(energy=0.0, elev=40.0, az=-30.0, color="#fff1dc", angle=4.0, shadow=False),
     ambient=dict(color="#f6ecf0", strength=0.6), lights=1.0)
+LOOKS["high_sky"] = dict(LOOKS["nice_day"], sun=dict(LOOKS["nice_day"]["sun"], shadow=False))
 LOOKS["toy_room"] = dict(LOOKS["room"], exposure=0.1, sun=dict(energy=2.2, elev=48.0, az=-32.0, color="#ffe6c4", angle=5.0), ambient=dict(color="#d8cdea", strength=0.55),
                          dof=((18.0, 0.0), (10.0, 1.0), (5.5, 3.0)))
 LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long shadows (the maze gates closing)
@@ -1240,7 +1241,7 @@ def _sign(p, fps):
     rim = box("sign_rim", (0, -0.03, 0), (w + 0.3, 0.2, 1.7 * sz + 0.3), emit_mat("sign_rim", p.get("color", "#facc15"), 1.5),
               bevel=0.4)
     rim.parent = root
-    t = sets_school.text(txt, (0, 0.2, -0.45 * sz), 1.15 * sz, "#ffffff", emit=2.5)
+    t = sets_school.text(txt, (0, 0.2, -0.03 * sz), 1.15 * sz, "#ffffff", emit=2.5)
     t.parent = root
     root.location = (x, y, z)
     s0 = p.get("show", 0.0)

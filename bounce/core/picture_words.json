@@ -200,7 +200,9 @@
     "prop:door",
     "verb:open_door",
     "set:school_hall",
-    "set:bedroom", "set:night_room", "set:night_room_broken",
+    "set:bedroom",
+    "set:night_room",
+    "set:night_room_broken",
     "set:maze_deadend",
     "set:maze_exit",
     "prop:door_leaf"
@@ -256,7 +258,9 @@
     "desk"
    ],
    "need": [
-    "set:bedroom", "set:night_room", "set:night_room_broken",
+    "set:bedroom",
+    "set:night_room",
+    "set:night_room_broken",
     "prop:desk"
    ]
   },
@@ -265,7 +269,9 @@
     "bed"
    ],
    "need": [
-    "set:bedroom", "set:night_room", "set:night_room_broken"
+    "set:bedroom",
+    "set:night_room",
+    "set:night_room_broken"
    ]
   },
   {
@@ -273,7 +279,9 @@
     "mirror"
    ],
    "need": [
-    "set:bedroom", "set:night_room", "set:night_room_broken",
+    "set:bedroom",
+    "set:night_room",
+    "set:night_room_broken",
     "prop:mirror"
    ]
   },
@@ -389,7 +397,9 @@
     "room"
    ],
    "need": [
-    "set:bedroom", "set:night_room", "set:night_room_broken"
+    "set:bedroom",
+    "set:night_room",
+    "set:night_room_broken"
    ]
   },
   {
@@ -411,8 +421,12 @@
    ],
    "need": [
     "set:school_front",
-    "set:toy_street", "set:moon_street", "set:moon_street_dark",
-    "set:driveway"
+    "set:toy_street",
+    "set:moon_street",
+    "set:moon_street_dark",
+    "set:driveway",
+    "set:nice_street",
+    "set:nice_street_dark"
    ]
   },
   {
@@ -422,10 +436,15 @@
     "home"
    ],
    "need": [
-    "set:moon_street", "set:moon_street_dark",
+    "set:moon_street",
+    "set:moon_street_dark",
     "set:driveway",
-    "set:bedroom", "set:night_room", "set:night_room_broken",
-    "set:dining_room"
+    "set:bedroom",
+    "set:night_room",
+    "set:night_room_broken",
+    "set:dining_room",
+    "set:nice_street",
+    "set:nice_street_dark"
    ]
   },
   {
@@ -948,7 +967,8 @@
     "set:maze_deadend",
     "set:maze_exit",
     "set:maze_aerial",
-    "prop:maze_slab", "set:night_room_broken"
+    "prop:maze_slab",
+    "set:night_room_broken"
    ]
   },
   {

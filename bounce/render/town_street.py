@@ -4,6 +4,7 @@ import random
 import bpy
 
 import sets as S
+import sets_school as K
 import town_kit as T
 
 WALKW = (-4.0, 9.0)
@@ -23,6 +24,7 @@ def street(rng, lk):
     H.at(-42, Y); T.victorian(H, "#e39aa6", "#4d4a6b", "#6a3f8f")
     H.at(42, Y); T.craftsman(H, "#edc069", "#8a4f38", "#2f6b54")
     H.at(-84, Y); T.craftsman(H, "#8fc49a", "#5a4a44", "#b5532f")
+    K.text("BAKERY", (83, Y + 6 + 1.2, 12.55), 2.0, "#ffe9b8", extrude=.08)
     H.at(84, Y + 6); T.bakery(H)
     H.at(122, Y); T.colonial(H, "#efe6d4", "#6d3a33", "#2b5d8a", shutters="#7a2f2a")
     H.build()

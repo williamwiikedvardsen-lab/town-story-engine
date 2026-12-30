@@ -691,7 +691,7 @@ def bakery(M, broken=False):
     M.box((0, -d / 2, h + .1), (w - .6, d - .6, .3), "#77716c", "stone", 0)
     for x0, x1 in ((-13, -2.2), (6.6, 13)):                              # shop windows
         xm, ww = (x0 + x1) / 2, x1 - x0
-        M.box((xm, -1.9, 6.2), (ww, .2, 8), "#ffe0ae", "glow1.0", 0)
+        M.box((xm, -1.9, 6.2), (ww, .2, 8), "#e3a868", "glow0.35", 0)
         M.box((xm, -1.0, 2.6), (ww, 2.0, .5), "#8a5a37", "wood")
         M.box((xm, -1.3, 5.6), (ww, 1.2, .16), "#c99b6b", "wood")
         n = int(ww / 2.4)
@@ -942,7 +942,7 @@ def street_lamp(M, x, y, h=13.5):
     M.lathe([(.35, 0), (.75, .5), (.82, 1.6), (.7, 2.0)], (0, 0, h - 1.6), "#ffe6ae", "glow4" if M.night else "glow0.9", 8, smooth=False)
     for i in range(8):
         a = 6.2832 * i / 8
-        M.cyl((math.cos(a) * .37, math.sin(a) * .37, h - 1.6), (math.cos(a) * .85, math.sin(a) * .85, h - 0), .05, color=c, kind="metal", sides=5)
+        M.tube([(math.cos(a) * q, math.sin(a) * q, h - 1.6 + z) for q, z in ((.37, 0), (.77, .5), (.84, 1.6), (.72, 2.0))], .055, c, "metal", 5)
     M.lathe([(1.12, 0), (1.05, .15), (.5, .7), (.2, .95), (.26, 1.15), (.05, 1.6)], (0, 0, h + .35), c, "metal", 8, smooth=False)
     M.pop()
 

@@ -190,9 +190,14 @@ def baby(k, opts):
     skin("bb_nose", [(0, 0, 0, .42, 1.15, .8, .85)], "#ffbf9d", head, .06).location = (0, front(0, -.25) + .02, -.25)
     M = T.Mesh("bb_face")
     for s in (-1, 1):
-        M.push(s * 1.95, front(s * 1.95, -.9) - .1, -.9, yaw=-s * 32)
-        M.ball((0, 0, 0), .7, "#ffac98", "cloth", (1, .16, .8), n=12)
-        M.pop()
+        rad = [i / 7 * .95 for i in range(8)]                              # soft blush painted on the skin
+        P2 = lambda q, a: (s * 1.95 + q * math.cos(a), front(s * 1.95 + q * math.cos(a), -.95 + q * .85 * math.sin(a)) + .025 * (1 - q), -.95 + q * .85 * math.sin(a))
+        for i in range(7):
+            for j in range(24):
+                a, c = 6.2832 * j / 24, 6.2832 * (j + 1) / 24
+                f = 1 - (i / 6) ** 1.6
+                col = tuple(u + (v - u) * f for u, v in zip(S.hexcol(sk)[:3], S.hexcol("#ff9c8c")[:3]))
+                M.poly([P2(rad[i], a), P2(rad[i + 1], a), P2(rad[i + 1], c), P2(rad[i], c)], [(3, 2, 1, 0), (0, 1, 2, 3)][:1] if s > 0 else [(3, 2, 1, 0)], col, "cloth", True)
     M.build(head)
     H = T.Mesh("bb_hair")
     rng = random.Random(4)
@@ -200,9 +205,9 @@ def baby(k, opts):
     for i in range(700):                                                  # fine baby hair, whirling from the crown
         a, f = rng.uniform(0, 6.283), rng.uniform(0, 1) ** .6
         th = .12 + f * 1.05
-        if math.sin(a) > .25 and th > .8:
-            th = .8
-        (A, up), (B, _), (C, _) = P(th, a), P(th + .2, a + .2), P(th + .4, a + .5)
+        if math.sin(a) > -.2 and th > .82:
+            th = .82 - rng.random() * .1
+        (A, up), (B, _), (C, _) = P(th, a), P(th + .13, a + .16), P(th + .25, a + .34)
         d = (B - A).cross(up).normalized() * .13
         up = up * .07
         A = A + up * .3
@@ -218,11 +223,11 @@ def baby(k, opts):
         E = T.Mesh("bb_eyem")
         E.ball((0, 0, 0), .78, "#fdfdfb", "gloss", n=20)
         E.push(0, 0, 0, pitch=-90)
-        for rr, z, c in ((.62, .50, "#24466f"), (.56, .57, "#4f9be0"), (.36, .71, "#0b0d12")):
-            E.lathe([(rr, z - .08), (rr, z), (rr * .5, z + .03), (.01, z + .045)], (0, 0, 0), c, "gloss", 28)
+        for rr, z, c in ((.64, .79, "#1f3f6b"), (.58, .797, "#3f8fe0"), (.46, .803, "#7cc0ff"), (.40, .81, "#0b0d12")):    # caps that follow the eyeball
+            E.lathe([(rr * k, math.sqrt(z * z - rr * rr * k * k)) for k in (1, .8, .6, .4, .2, .01)], (0, 0, 0), c, "gloss", 32)
         E.pop()
-        E.ball((-.17, .74, .2), .11, "#ffffff", "glow2", n=6)
-        E.ball((.14, .76, -.14), .06, "#ffffff", "glow1.5", n=6)
+        E.ball((-.19, .76, .22), .15, "#ffffff", "glow2", n=6)
+        E.ball((.16, .79, -.16), .07, "#ffffff", "glow1.5", n=6)
         E.build(e)
         eyes.append(e)
         l = _empty("bb_lid", head, (s * 1.12, front(s * 1.12, .45) - .32, .45))
