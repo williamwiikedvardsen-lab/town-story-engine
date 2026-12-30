@@ -446,6 +446,18 @@ def hold_item(a, item, t0, t1):
     a.held.append([item, round(t0, 3), round(t1, 3)])
 
 
+def _raise(a, ks):
+    @a.layer
+    def fn(actor, t):
+        if t <= ks[0][0]:
+            return {"root.z": ks[0][1]}
+        for (ta, va), (tb, vb) in zip(ks, ks[1:]):
+            if ta <= t <= tb:
+                u = (t - ta) / max(1e-6, tb - ta)
+                return {"root.z": va + (vb - va) * u * u * (3 - 2 * u)}
+        return {"root.z": ks[-1][1]}
+
+
 def _depth_at(a, t):
     d = getattr(a, "sink_start", 0.0)
     for (t0, depth, dur) in sorted(getattr(a, "sink_keys", [])):
@@ -759,6 +771,10 @@ def build_beat(plan, i):
         elif verb == "fly":                          # {"h": 5 (studs), "dur"}: hover with a buzz bob
             fly_to(a, t, d.get("h", 5.0), d.get("dur", 0.6))
             S.effect(t, "sfx", name="whoosh", gain=0.5)
+        elif verb == "wear":                         # {"item": "bucket_hat" | "sunglasses"}: on the head
+            hold_item(a, d["item"], t, at(d["until"]) if "until" in d else dur)
+        elif verb == "raise":                        # {"keys": [["w0", 0], ["w4", 20]]}: carried up / down (same easing
+            _raise(a, [(at(w), v) for w, v in d["keys"]])     # as a creature's z_keys, so they stay on a giant hand)
         elif verb == "land":
             fly_to(a, t, 0.0, d.get("dur", 0.45))
         elif verb == "hide":

@@ -1,7 +1,7 @@
 """Mister Moon: the real moon (NASA LRO photo map + height map) with a face pushed out of the rock.
 
 moon      head only (radius 5, base at z 0, face +y). opts: closed, sleepy, wide, smile, grin, sad, tear, mom, plain
-moonhand  one loose floating hand, about 6.5 tall. opts: open (fingers up, palm to the camera), grab (fingers down), palm
+moonhand  one loose floating hand, about 6.5 tall. opts: open (fingers up, palm to the camera), reach / grab (fingers down), palm
           (lying palm up), left. He has no body (the user wants only a face in the sky).
 """
 import math
@@ -165,10 +165,10 @@ def _st(a, b, x):
 
 
 # The face is driven by numbers, so every in-between is a real sculpted face (no popping between models):
-# lid 0 shut .. 1 open | wide 0..1 surprised | smile -1.2..1 | worry brow tilt | op 0..1 mouth open | lx, lz gaze -1..1
-REST = dict(lid=1.0, wide=0.0, smile=0.10, worry=0.0, op=0.0, lx=0.0, lz=0.0)
+# amt 0 plain moon .. 1 face | lid 0 shut .. 1 open | wide 0..1 surprised | smile -1.2..1 | worry brow tilt | op 0..1 mouth open | lx, lz gaze -1..1
+REST = dict(amt=1.0, lid=1.0, wide=0.0, smile=0.10, worry=0.0, op=0.0, lx=0.0, lz=0.0)
 FACES = dict(closed=dict(lid=0.0), sleepy=dict(lid=0.5), wide=dict(wide=1.0), smile=dict(smile=0.62, worry=-0.10),
-             grin=dict(smile=0.95, worry=-0.10, op=1.0), sad=dict(smile=-1.15, worry=0.30), talk=dict(op=0.8),
+             grin=dict(smile=0.95, worry=-0.10, op=1.0), sad=dict(smile=-1.15, worry=0.30), talk=dict(op=0.8), blank=dict(amt=0.0, lid=0.0),
              mom=dict(worry=-0.28), neutral=dict())
 
 
@@ -273,6 +273,7 @@ def _face(X, Z, front, p):
         h -= 0.011 * ln
         cav *= 1 - 0.16 * ln
     m = _st(0.02, 0.30, front)
+    m = m * float(np.clip(p["amt"], 0, 1))
     return h * m, 1 - (1 - cav) * m
 
 
@@ -304,7 +305,7 @@ def _on_face(c, r):
 
 
 def head(k, o, loc=(0, 0, R), rad=R, glow=0.75):
-    nu, nv = 900, 560
+    nu, nv = 720, 450
     s = np.linspace(-1, 1, nu, endpoint=False)
     lon = math.pi * (0.42 * s + 0.58 * s ** 3)                                         # dense in front
     lat = np.linspace(-math.pi / 2 + 1e-3, math.pi / 2 - 1e-3, nv)
@@ -331,6 +332,9 @@ def head(k, o, loc=(0, 0, R), rad=R, glow=0.75):
     V = D * (base + hf)[:, None] * rad
     F = _grid_faces(nu, nv, True)
     uv = np.stack([u, v], 1)
+    paint = None
+    if "mom" in o:
+        paint = _makeup(D[fi])
     ob = _mesh(k, "moon_head", V, F, rock_mat(glow=glow, tint=(1.0, 0.93, 0.90) if "mom" in o else (1.0, 0.97, 0.92)),
           uv, cav, loc)
     if "plain" in o:
@@ -344,19 +348,39 @@ def head(k, o, loc=(0, 0, R), rad=R, glow=0.75):
         d0 = np.array([sx * EX, math.sqrt(1 - EX ** 2 - EZ ** 2), EZ]) * (1.0 - er - 0.040) * rad
         e = _mesh(k, "moon_eye", P.reshape(-1, 3), _grid_faces(n, n + 1, False)[:, ::-1], eye_mat(0 if "blue" in o else 1),
                   uv2, None, tuple(d0 + np.array(loc)))
-        eyes.append((e, sx))
+        eyes.append((e, sx, tuple(e.location), tuple(d0)))
     st = dict(ob=ob, eyes=eyes, D=D[fi].astype(np.float32), base=base[fi].astype(np.float32), fi=fi, rad=rad,
               V=V.astype(np.float32), C=np.repeat(np.append(cav[:, None], 0 * cav[:, None] + 1, 1)[:, [0, 0, 0, 1]], 1, 0).astype(np.float32),
-              start=p, last=dict(p))
+              start=p, last=dict(p), paint=paint)
+    if paint is not None:
+        st["last"]["amt"] = -1.0
+        pose_face(st, p)
     HEADS[k.root.name] = st
     _gaze(st, p)
+
+
+def _makeup(D):
+    """Mom: red lips, blue eye shadow and pink cheeks painted on the rock."""
+    ax, Z = np.abs(D[:, 0]), D[:, 2]
+    c = np.ones((len(D), 3))
+
+    def put(m, col):
+        c[:] = c * (1 - m[:, None]) + c * np.array(col) * m[:, None]
+    u = ax / 0.30
+    mz = -0.42 + 0.35 * (ax ** 2 - 0.035)
+    put(_st(1.0, 0.75, np.hypot(u, (Z - mz) / 0.105)), (1.9, 0.20, 0.28))
+    put(0.85 * _st(1.0, 0.55, np.hypot((ax - EX) / 0.215, (Z - EZ - 0.10) / 0.10)), (0.55, 0.85, 1.9))
+    put(0.55 * _st(1.0, 0.0, np.hypot((ax - 0.50) / 0.17, (Z + 0.12) / 0.14)), (1.8, 0.75, 0.85))
+    return c
 
 
 HEADS, HANDS, ANIMS = {}, {}, []
 
 
 def _gaze(st, p):
-    for e, sx in st["eyes"]:
+    back = 0.085 * (1 - min(1.0, max(0.0, p["lid"]) / 0.3)) + 0.06 * (1 - p["amt"])     # sinks behind shut lids
+    for e, sx, l0, d0 in st["eyes"]:
+        e.location = tuple(l0[i] - d0[i] * back for i in range(3))
         x, z = p["lx"] * 0.42 + sx * 0.24, 0.13 + 0.05 * p["wide"] + p["lz"] * 0.30
         e.rotation_euler = (math.atan2(z, math.hypot(1, x)), 0, -math.atan2(x, 1))
 
@@ -370,7 +394,7 @@ def pose_face(st, p):
     D, fi, me = st["D"], st["fi"], st["ob"].data
     hf, cav = _face(D[:, 0], D[:, 2], D[:, 1], p)
     st["V"][fi] = D * ((st["base"] + hf) * st["rad"])[:, None]
-    st["C"][fi, :3] = cav[:, None]
+    st["C"][fi, :3] = cav[:, None] * (st["paint"] if st["paint"] is not None else 1.0)
     me.vertices.foreach_set("co", st["V"].ravel())
     me.color_attributes["cav"].data.foreach_set("color", st["C"].ravel())
     me.update()
@@ -491,7 +515,7 @@ def _rock(k, name, balls, res, seed, n_craters, rmax, glow=0.35, box_mat=True):
     me.color_attributes.new("cav", "FLOAT_COLOR", "POINT").data.foreach_set("color", c.ravel())
     me.update()
     me.materials.clear()
-    me.materials.append(rock_mat(box=True, glow=glow))
+    me.materials.append(rock_mat(box=True, glow=glow, tint=(0.60, 0.585, 0.56)))
     o2 = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(o2)
     o2.parent = k.root
@@ -503,6 +527,9 @@ def moonhand(k, o):
     if "palm" in o:                                                                    # lying palm up, fingers to +y
         B = hand_balls(frame((0, -2.6, 0.9), (0, 1, 0.02), (0, 0, 1)), 1.0, "cup", side)
         w = [(0, -2.6, 0.9), (0, -3.5, 0.85)]
+    elif "reach" in o:                                                                  # reaching down, palm to the camera
+        B = hand_balls(frame((0, 0, 6.2), (0, 0.10, -1), (0, 1, 0)), 1.0, "relax", -side)
+        w = [(0, 0, 6.2), (0, 0, 7.0)]
     elif "grab" in o:
         B = hand_balls(frame((0, 0, 5.3), (0, 0.06, -1), (0, 1, 0)), 1.0, "grab", -side)
         w = [(0, 0, 5.3), (0, 0, 6.2)]
@@ -510,7 +537,7 @@ def moonhand(k, o):
         B = hand_balls(frame((0, 0, 1.3), (0, 0.02, 1), (0, 1, 0)), 1.0, "open", side)
         w = [(0, 0, 1.3), (0, 0, 0.6)]
     B += _chain(w, [0.98, 0.8])
-    HANDS[k.root.name] = _rock(k, "moon_hand", B, 0.12, 9, 420, 0.42, glow=0.6)
+    HANDS[k.root.name] = _rock(k, "moon_hand", B, 0.12, 9, 420, 0.42, glow=0.35)
 
 
 def make(k, style, o):

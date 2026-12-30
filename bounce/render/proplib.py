@@ -716,13 +716,43 @@ def medal(k):
     k.box((0.3, 0.06, 0.9), (0, 0, 1.3), "#ef4444", bevel=0.0)
 
 
+def lamp_post(k):
+    k.cyl(0.55, 0.5, (0, 0, 0.25), "#2b2f3a")
+    k.cyl(0.22, 10.0, (0, 0, 5.2), "#2b2f3a", rough=0.35)
+    k.box((0.3, 1.8, 0.3), (0, 0.7, 10.2), "#2b2f3a")
+    k.box((0.9, 1.2, 0.4), (0, 1.5, 10.2), "#2b2f3a")
+    k.box((0.7, 0.9, 0.15), (0, 1.5, 9.95), "#ffe2a0", emit=5.0, bevel=0)
+
+
+def moon_tear(k):
+    k.sphere(0.7, (0, 0, 0.75), "#8fd0ff", scale=(1, 0.8, 1.05), rough=0.03, emit=0.55)
+    k.cyl(0.62, 1.3, (0, 0, 1.65), "#8fd0ff", r2=0.02, rough=0.03, emit=0.55, bevel=0)
+    k.sphere(0.16, (-0.25, 0.5, 1.0), "#ffffff", emit=2.0)
+
+
+def bucket_hat(k):
+    """Upside-down metal bucket over the head (origin = head centre)."""
+    k.cyl(1.02, 1.55, (0, 0, 0.42), "#9aa4b2", r2=0.78, rough=0.22)
+    k.torus(1.02, 0.08, (0, 0, -0.35), "#cfd6df", rough=0.2)
+    k.torus(0.93, 0.04, (0, 0, 0.55), "#7a8494", rough=0.2)
+    k.torus(0.95, 0.045, (0, 0.05, -0.15), "#cfd6df", rot=(62, 0, 0), rough=0.2)
+
+
+def sunglasses(k):
+    for sx in (-1, 1):
+        k.box((0.52, 0.1, 0.36), (sx * 0.31, 0.66, 0.08), "#07080c", rough=0.05, bevel=0.06)
+        k.box((0.07, 0.75, 0.08), (sx * 0.63, 0.32, 0.16), "#07080c", rough=0.2, bevel=0.01)
+        k.box((0.16, 0.02, 0.05), (sx * 0.31 - 0.08, 0.72, 0.17), "#ffffff", rot=(0, 30, 0), emit=0.8, bevel=0)
+    k.box((0.2, 0.1, 0.08), (0, 0.66, 0.16), "#07080c", bevel=0.01)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon lever_box lever "
-    "glowing_brick booth_door banana_peel lone_shoe fake_aura medal teddy_small rubber_duck doll_small trash_can wall_chunk dollhouse").split()}
+    "glowing_brick booth_door banana_peel lone_shoe fake_aura medal teddy_small rubber_duck doll_small trash_can wall_chunk dollhouse lamp_post moon_tear bucket_hat sunglasses").split()}
 
 
 def build(name, parent=None):

@@ -5,7 +5,7 @@ loophole: he always waves first -> Lily waves back, and he was only lonely
 cast: I (Leo = red), Lily (little sister = lily), Kai, Ben, Grandpa, mayor
 monster: Mister Moon (to build: a realistic moon with a face, NO body, loose floating hands) and his mom
 to build: Mister Moon and his mom, the giant hand, the top of the moon, bucket hat, sunglasses
-status: script shown to the user, waiting for a yes
+status: approved, being made (floating hands)
 
 ## Script
 In this town, look at the moon and it takes you forever.

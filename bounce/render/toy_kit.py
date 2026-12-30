@@ -7,9 +7,9 @@ import maze_kit as M
 from sets import Batch, mat, emit_mat, plane, cutaway
 
 
-def street(rng, lk, moon=True):
+def street(rng, lk, moon=True, dark=False):
     """People at y 0..8 on the pavement; my house (red roof, lit window) at x 0, y -20; forest behind; big moon."""
-    night = lk.get("name") == "night"
+    night = lk.get("name") == "night" or bool(lk.get("night"))
     plane("ts_grass", -400, -400, 400, 400, 0.0, S.grass_mat("ts_grass"))
     G = Batch("ts_ground")
     G.box((0, 4, 0.05), (300, 14, 0.1), S.concrete_mat("ts_walk", "#a9a6b4" if night else "#cfccd6"))
@@ -18,7 +18,7 @@ def street(rng, lk, moon=True):
         G.box((i * 8, 22, 0.07), (4, 0.4, 0.03), mat("ts_line", "#f2e6b0", 0.6))
     G.build(shadows=False)
     H = Batch("ts_houses")
-    M.houses(H, M.materials(lk), rng, [(0, -20, 0, 1.15), (-26, -20, 0, 1.1), (26, -21, 0, 1.2), (-52, -20, 0, 1.2),
+    M.houses(H, _dark(M.materials(lk)) if dark else M.materials(lk), rng, [(0, -20, 0, 1.15), (-26, -20, 0, 1.1), (26, -21, 0, 1.2), (-52, -20, 0, 1.2),
                                        (52, -20, 0, 1.1)], night)
     leaf, leaf2, trunk = mat("ts_leaf", "#24543a" if night else "#4f9a4a", 0.9), mat("ts_leaf2", "#1b4230" if night else "#3f8440", 0.9), mat("ts_trunk", "#4a3524", 0.9)
     for i in range(26):
@@ -27,7 +27,7 @@ def street(rng, lk, moon=True):
         K._round_tree(H, x, -12, 1.4, leaf, trunk, rng)
         H.box((x + 4, -4.4, 5.0), (0.35, 0.35, 10.0), mat("ts_pole", "#2b2f3a", 0.4))
         H.box((x + 4, -3.6, 10.0), (0.9, 2.0, 0.35), mat("ts_pole", "#2b2f3a", 0.4))
-        H.box((x + 4, -3.0, 9.75), (0.7, 0.7, 0.2), emit_mat("ts_lamp", "#ffe2a0", 5.0 if night else 0.3))
+        H.box((x + 4, -3.0, 9.75), (0.7, 0.7, 0.2), emit_mat("ts_lamp", "#ffe2a0", 0.02 if dark else 5.0 if night else 0.3))
     for i in range(-9, 10):
         if abs(i) > 1:
             H.box((i * 3.2, -6.0, 1.3), (0.4, 0.2, 2.6), mat("ts_fence", "#f1efe9", 0.6))
@@ -40,9 +40,15 @@ def street(rng, lk, moon=True):
         for (x, z, r) in ((-38, 82, 2.6), (-30, 74, 3.4), (-33, 86, 1.8)):
             k.sphere(r, (x, -138, z), "#e6d7a4", emit=1.2, scale=(1, 0.3, 1))
     if night:
-        S.point((0, 14.0, 9.0), "#ffe9cf", 1100.0, 1.5)
+        S.point((0, 14.0, 9.0), "#ffe9cf", (500.0 if dark else 1100.0), 1.5)
         S.point((-12, -6.0, 26.0), "#b9ccff", 5000.0, 3.0)
-        S.point((13, 8.0, 14.0), "#ffd9a8", 1500.0, 2.0)
+        S.point((13, 8.0, 14.0), "#9fb6ff" if dark else "#ffd9a8", 700.0 if dark else 1500.0, 2.0)
+
+
+def _dark(m):
+    """Power cut: every window goes black."""
+    m["window"] = mat("ts_dead_window", "#141a2a", 0.3)
+    return m
 
 
 def room(rng, lk, broken=False):

@@ -84,12 +84,18 @@ PROPS = {
     "fake_aura":    dict(size=(4.4, 0.15, 1.3)),
     "medal":        dict(size=(1.0, 0.2, 1.8), hand=True),
     # the guard booth (gate_booth set)
+    "lamp_post":    dict(size=(1.2, 2.4, 11.0)),
+    "moon_tear":    dict(size=(1.4, 1.4, 2.2)),
+    # worn on the head: {"who": "mayor", "do": "wear", "item": "bucket_hat"}
+    "bucket_hat":   dict(size=(2.0, 2.0, 1.9)),
+    "sunglasses":   dict(size=(1.4, 0.5, 0.5)),
     "lever_box":    dict(size=(1.5, 1.1, 2.7)),
     "lever":        dict(size=(0.8, 0.8, 2.2)),
     "glowing_brick": dict(size=(1.3, 0.75, 0.65), hand=True),
     "booth_door":   dict(size=(4.0, 0.5, 7.4)),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
+WEAR = ("bucket_hat", "sunglasses")          # origin = the middle of the head
 
 # Furniture tops per set: name -> (x0, y0, x1, y1, z). A prop "on" one gets z = top and x/y clamped inside.
 SURFACES = {

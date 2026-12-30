@@ -70,6 +70,10 @@ def _evidence(b):
         style = str(tk.get("style", "turkey"))
         ev.add("creature:" + style)
         ev.add("creature:" + style.partition(":")[0])
+        if style.startswith("moonhand") and tk.get("wave"):   # Mister Moon's giant hand waves / carries people
+            ev.add("verb:wave")
+        if style.startswith("moonhand:palm") and any(d.get("do") == "raise" for d in b.get("do", [])):
+            ev.add("verb:carry")
         if style.startswith("pigeonino"):                # the Aura Monster is a giant pigeon
             ev.add("creature:pigeon")
         if tk.get("walk"):                               # a creature walking counts as walking (the Gatekeeper)

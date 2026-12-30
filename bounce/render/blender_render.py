@@ -169,6 +169,14 @@ for aname, items in (data.get("held") or {}).items():
     if arm is None:
         continue
     for kind, t0, t1 in items:
+        if kind in ("bucket_hat", "sunglasses"):                # worn: sits on the head part
+            import proplib
+            hd = rigs[aname]["parts"]["Head"]
+            bb = [sum(c[i] for c in hd.bound_box) / 8 for i in range(3)]
+            root = proplib.build(kind, parent=hd)
+            root.location = bb
+            HELD.setdefault(aname, []).append(([root] + list(root.children_recursive), t0, t1))
+            continue
         HELD.setdefault(aname, []).append((_hand_item(kind, arm), t0, t1))
 
 for aname, rig in rigs.items():

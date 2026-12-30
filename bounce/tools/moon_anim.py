@@ -10,9 +10,9 @@ In a plan beat's "turkeys" entry:
 import math
 import random
 
-REST = dict(lid=1.0, wide=0.0, smile=0.10, worry=0.0, op=0.0, lx=0.0, lz=0.0)
+REST = dict(amt=1.0, lid=1.0, wide=0.0, smile=0.10, worry=0.0, op=0.0, lx=0.0, lz=0.0)
 FACES = dict(closed=dict(lid=0.0), sleepy=dict(lid=0.5), wide=dict(wide=1.0), smile=dict(smile=0.62, worry=-0.10),
-             grin=dict(smile=0.95, worry=-0.10, op=1.0), sad=dict(smile=-1.15, worry=0.30), talk=dict(op=0.8),
+             grin=dict(smile=0.95, worry=-0.10, op=1.0), sad=dict(smile=-1.15, worry=0.30), talk=dict(op=0.8), blank=dict(amt=0.0, lid=0.0),
              mom=dict(worry=-0.28), neutral=dict())
 FPS = 24
 

@@ -62,6 +62,10 @@ LOOKS = {
         ambient=dict(color="#f2e4ec", strength=0.9),
     ),
 }
+LOOKS["moon_night"] = dict(LOOKS["night"], night=True, contrast=0.08, haze=dict(color="#0c1a2c", start=60.0, scale=160.0, max=0.35),   # Mister Moon stays sharp
+                           dof=((18.0, 0.0), (10.0, 1.2), (5.5, 3.0)))
+LOOKS["space"] = dict(LOOKS["night"], night=True, haze=None, dof=((18.0, 0.0), (10.0, 1.0), (5.5, 2.5)),
+                      sun=dict(energy=4.2, elev=42.0, az=35.0, color="#fff6e6", angle=0.6), ambient=dict(color="#7f86c8", strength=0.42))
 LOOKS["hall"] = dict(          # school interiors: bright even fluorescent key, clean whites, colour from the props
     exposure=0.05, sat=1.05, contrast=0.04, lift=(0.0, 0.0, 0.0),
     bloom=0.35, bloom_threshold=0.92, bloom_size=0.5, haze=None,
@@ -1333,7 +1337,7 @@ def prop(p, fps=24):
         if p.get("kind") == "turkey" and p.get("path"):
             sc = p.get("scale", 1.0) * (p.get("size_mult", 1.0))
             MOVERS.append(dict(objs=_all_children(r), keys=[(k[0], k[1], k[2], k[4] if len(k) > 4 else z)
-                                                             for k in p["path"]], half=(1.6 * sc, 1.6 * sc, 1.9 * sc),
+                                                             for k in p["path"]], half=(0.01, 0.01, 0.01) if str(p.get("style")).startswith("moon") else (1.6 * sc, 1.6 * sc, 1.9 * sc),
                                vis=p.get("vis")))
         if p.get("vis") and p.get("kind") != "turkey":   # timed visibility keys (turkeys: per-frame, see MOVERS)
             obs = _all_children(r)

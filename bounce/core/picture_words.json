@@ -411,6 +411,7 @@
    ],
    "need": [
     "set:school_front",
+    "set:toy_street", "set:moon_street", "set:moon_street_dark",
     "set:driveway"
    ]
   },
@@ -421,6 +422,7 @@
     "home"
    ],
    "need": [
+    "set:moon_street", "set:moon_street_dark",
     "set:driveway",
     "set:bedroom", "set:night_room", "set:night_room_broken",
     "set:dining_room"
