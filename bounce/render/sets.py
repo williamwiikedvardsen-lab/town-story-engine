@@ -93,6 +93,11 @@ LOOKS["room"] = dict(          # bedroom: warm lamp + window daylight
 LOOKS["high_sky"] = dict(LOOKS["nice_day"], sun=dict(LOOKS["nice_day"]["sun"], shadow=False))
 LOOKS["toy_room"] = dict(LOOKS["room"], exposure=0.1, sun=dict(energy=2.2, elev=48.0, az=-32.0, color="#ffe6c4", angle=5.0), ambient=dict(color="#d8cdea", strength=0.55),
                          dof=((18.0, 0.0), (10.0, 1.0), (5.5, 3.0)))
+LOOKS["fairy_room"] = dict(LOOKS["night"], night=True, haze=None, bloom=0.5, dof=((18.0, 0.0), (10.0, 0.8), (5.5, 2.5)), exposure=0.15,      # bedroom at midnight
+                           sun=dict(energy=0.9, elev=42.0, az=28.0, color="#aebfff", angle=4.0), ambient=dict(color="#7f8fe0", strength=0.42))
+LOOKS["fairy_hall"] = dict(LOOKS["fairy_room"], exposure=0.1, sun=dict(energy=1.1, elev=48.0, az=-30.0, color="#d9c8ff", angle=5.0), ambient=dict(color="#9a7fd6", strength=0.45))
+LOOKS["fairy_sky"] = dict(LOOKS["space"], sun=dict(energy=2.2, elev=40.0, az=35.0, color="#dfe4ff", angle=1.0, shadow=False), ambient=dict(color="#8f8fe0", strength=0.5))
+LOOKS["nice_night"] = dict(LOOKS["moon_night"], sun=dict(energy=1.7, elev=42.0, az=-32.0, color="#b9c8ff", angle=2.0), ambient=dict(color="#6a7ad0", strength=0.5), exposure=0.1)
 LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long shadows (the maze gates closing)
     exposure=0.05, sat=1.15, contrast=0.06, lift=(0.01, 0.0, 0.0),
     bloom=0.45, bloom_threshold=0.85, bloom_size=0.6,
@@ -1314,7 +1319,7 @@ def prop(p, fps=24):
             if creatures.is_bug(p.get("style", "turkey")):        # cooties bugs (render/creatures.py)
                 r = creatures.build(p["style"], (x, y, z), p.get("yaw", 0), p.get("scale", 1.0))
                 if p.get("anim"):                              # Mister Moon: face / hand numbers for every frame
-                    (creatures.claw_kit if p["style"].startswith("claw") else creatures.moon_giant).animate(r, p["anim"], p.get("anim_fps", 24))
+                    (creatures.fairy_kit if p["style"].startswith("fairy") else creatures.claw_kit if p["style"].startswith("claw") else creatures.moon_giant).animate(r, p["anim"], p.get("anim_fps", 24))
             else:
                 import sets_school
                 r = sets_school.turkey((x, y, z), p.get("yaw", 0), p.get("scale", 1.0), p.get("style", "turkey"))
@@ -1346,7 +1351,7 @@ def prop(p, fps=24):
         if p.get("kind") == "turkey" and p.get("path"):
             sc = p.get("scale", 1.0) * (p.get("size_mult", 1.0))
             MOVERS.append(dict(objs=_all_children(r), keys=[(k[0], k[1], k[2], k[4] if len(k) > 4 else z)
-                                                             for k in p["path"]], half=(0.01, 0.01, 0.01) if str(p.get("style")).startswith(("moon", "claw")) else (1.6 * sc, 1.6 * sc, 1.9 * sc),
+                                                             for k in p["path"]], half=(0.01, 0.01, 0.01) if str(p.get("style")).startswith(("moon", "claw", "fairy")) else (1.6 * sc, 1.6 * sc, 1.9 * sc),
                                vis=p.get("vis")))
         if p.get("vis") and p.get("kind") != "turkey":   # timed visibility keys (turkeys: per-frame, see MOVERS)
             obs = _all_children(r)

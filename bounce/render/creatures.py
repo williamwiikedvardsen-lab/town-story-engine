@@ -16,10 +16,11 @@ import math
 
 import proplib
 import claw_kit
+import fairy_kit
 import moon_giant
 import toy_giants
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "pigeonino") + toy_giants.STYLES + moon_giant.STYLES + claw_kit.STYLES
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "pigeonino") + toy_giants.STYLES + moon_giant.STYLES + claw_kit.STYLES + fairy_kit.STYLES
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -264,6 +265,8 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
         toy_giants.make(k, style, arg.split(":"))
     elif style in moon_giant.STYLES:                 # Mister Moon: "moon:closed", "moon:grin", "moonhand:grab"
         moon_giant.make(k, style, arg.split(":"))
+    elif style in fairy_kit.STYLES:                  # She Never SMILES: Tooth Fairy, her arm, jars, false teeth
+        fairy_kit.make(k, style, arg.split(":"))
     elif style in claw_kit.STYLES:                   # The Claw: claw, giant baby, trash can and mailbox costumes
         claw_kit.make(k, style, arg.split(":"))
     elif style == "pigeonino":                       # "pigeonino", "pigeonino:open" (beak wide open)

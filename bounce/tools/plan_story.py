@@ -284,11 +284,25 @@ def add_turkeys(S, b, at, actors):
             keys = [(t, x_, y_, yw, (_lerp(zk, t, z) if zk else z) + hov * math.sin(t * 2 * math.pi * 1.4), pt,
                      base * _lerp(sk, t, 1.0))
                     for (t, x_, y_, yw, z, pt) in keys]
+        if tk.get("glide"):                          # smooth flight: [[when, x, y, z(, yaw)], ...] (when = the moment it is there)
+            gl = [(at(g[0]), g[1], g[2], g[3], g[4] if len(g) > 4 else yaw) for g in tk["glide"]]
+            keys = []
+            for i in range(int(S.duration * 24) + 3):
+                t = i / 24
+                g = [w for w in gl if w[0] <= t][-1:] or gl[:1]
+                h = [w for w in gl if w[0] > t][:1] or g
+                u = 0.0 if h[0][0] <= g[0][0] else min(1.0, max(0.0, (t - g[0][0]) / (h[0][0] - g[0][0])))
+                u = u * u * (3 - 2 * u)
+                v = [p + (q - p) * u for p, q in zip(g[0][1:], h[0][1:])]
+                keys.append((t, v[0], v[1], v[3], v[2], 0.0, tk.get("scale", 1.0)))
         S.props.append(dict(kind="turkey", pos=(x, y, 0.0), yaw=yaw, scale=tk.get("scale", 1.0), path=keys,
                             vis=vis, style=tk.get("style", "turkey")))
         if str(tk.get("style")).startswith("moon"):
             import moon_anim
             S.props[-1].update(moon_anim.build(tk, at, S.duration))
+        if str(tk.get("style")).startswith("fairy") and "solid" not in str(tk.get("style")):
+            import fairy_anim
+            S.props[-1].update(fairy_anim.build(tk, at, S.duration))
         if str(tk.get("style")).split(":")[0] in ("claw", "clawbaby"):
             import claw_anim
             S.props[-1].update(claw_anim.build(tk, at, S.duration))

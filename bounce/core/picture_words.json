@@ -157,7 +157,13 @@
     "teeth"
    ],
    "need": [
-    "held:toothbrush"
+    "held:toothbrush",
+    "held:dentures",
+    "creature:fairyteeth",
+    "creature:fairy",
+    "held:glue_bottle",
+    "set:tooth_castle",
+    "set:tooth_hall"
    ]
   },
   {
@@ -205,7 +211,8 @@
     "set:night_room_broken",
     "set:maze_deadend",
     "set:maze_exit",
-    "prop:door_leaf"
+    "prop:door_leaf",
+    "prop:hd_door"
    ]
   },
   {
@@ -271,7 +278,8 @@
    "need": [
     "set:bedroom",
     "set:night_room",
-    "set:night_room_broken"
+    "set:night_room_broken",
+    "set:nice_bedroom"
    ]
   },
   {
@@ -399,7 +407,8 @@
    "need": [
     "set:bedroom",
     "set:night_room",
-    "set:night_room_broken"
+    "set:night_room_broken",
+    "set:nice_bedroom"
    ]
   },
   {
@@ -444,7 +453,9 @@
     "set:night_room_broken",
     "set:dining_room",
     "set:nice_street",
-    "set:nice_street_dark"
+    "set:nice_street_dark",
+    "set:nice_bedroom",
+    "set:nice_street_night"
    ]
   },
   {
@@ -577,7 +588,8 @@
    ],
    "need": [
     "verb:jump",
-    "verb:hop"
+    "verb:hop",
+    "creature:fairyteeth"
    ]
   },
   {
@@ -651,7 +663,8 @@
    "need": [
     "face:cry",
     "face:sob",
-    "face:teary"
+    "face:teary",
+    "creature:fairy"
    ]
   },
   {
@@ -808,7 +821,9 @@
    "need": [
     "verb:fly",
     "verb:land",
-    "creature:firefly"
+    "creature:firefly",
+    "creature:fairy",
+    "prop:baby_tooth"
    ]
   },
   {
@@ -1016,6 +1031,70 @@
     "verb:rock_race",
     "verb:run",
     "prop:finish_ribbon"
+   ]
+  },
+  {
+   "words": [
+    "tooth"
+   ],
+   "need": [
+    "prop:baby_tooth",
+    "creature:fairy",
+    "prop:tooth_string"
+   ]
+  },
+  {
+   "words": [
+    "fairy"
+   ],
+   "need": [
+    "creature:fairy",
+    "creature:fairy:grin",
+    "creature:fairyarm"
+   ]
+  },
+  {
+   "words": [
+    "candy"
+   ],
+   "need": [
+    "prop:lollipop",
+    "held:lollipop"
+   ]
+  },
+  {
+   "words": [
+    "hockey"
+   ],
+   "need": [
+    "prop:hockey_stick",
+    "held:hockey_stick"
+   ]
+  },
+  {
+   "words": [
+    "pillow"
+   ],
+   "need": [
+    "prop:pillow_hd"
+   ]
+  },
+  {
+   "words": [
+    "castle"
+   ],
+   "need": [
+    "set:tooth_castle",
+    "set:tooth_hall"
+   ]
+  },
+  {
+   "words": [
+    "jar",
+    "jars"
+   ],
+   "need": [
+    "creature:fairyjar"
    ]
   }
  ]

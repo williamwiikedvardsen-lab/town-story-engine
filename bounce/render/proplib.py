@@ -765,6 +765,123 @@ def mustache(k):
     _tk(k, d)
 
 
+def win_leaf(k):
+    """One half of the bedroom window; hinge at the origin, 4 wide along +x, 9 tall."""
+    def d(M):
+        w, h = 3.95, 9.0
+        for x in (.18, w - .18):
+            M.box((x, 0, h / 2), (.36, .3, h), "#ffffff", "paint", .05)
+        for z in (.18, h / 3, 2 * h / 3, h - .18):
+            M.box((w / 2, 0, z), (w, .26, .3 if .2 < z < h - .2 else .36), "#ffffff", "paint", .05)
+        M.box((w / 2, 0, h / 2), (.2, .22, h), "#ffffff", "paint", .04)
+        M.ball((w - .2, .25, h / 2), .16, "#e0b454", "metal", n=8)
+    _tk(k, d)
+    me = bpy.data.meshes.new("wl_glass")
+    me.from_pydata([(.2, 0, .2), (3.75, 0, .2), (3.75, 0, 8.8), (.2, 0, 8.8)], [], [(0, 1, 2, 3)])
+    me.materials.append(S.emit_mat("wl_glass", "#9fc0ff", .6, .16))
+    o = S._link(bpy.data.objects.new("wl_glass", me))
+    o.parent, o.visible_shadow = k.root, False
+
+
+def hd_door(k):
+    """Panelled bedroom door; hinge at the origin, 4.9 wide along +x, knob at (4.3, z 4.6) on both sides."""
+    def d(M):
+        M.box((2.45, 0, 4.75), (4.9, .32, 9.5), "#f4efe6", "paint", .05)
+        for s in (-1, 1):
+            for x, z, w, h in ((1.35, 7.3, 1.7, 3.4), (3.55, 7.3, 1.7, 3.4), (1.35, 2.5, 1.7, 3.6), (3.55, 2.5, 1.7, 3.6)):
+                M.box((x, s * .16, z), (w, .1, h), "#ddd5c6", "paint", .04)
+                M.box((x, s * .2, z), (w - .5, .1, h - .5), "#fbf7ef", "paint", .05)
+            M.ball((4.35, s * .5, 4.75), .3, "#e0b454", "metal", n=12)
+            M.cyl((4.35, 0, 4.75), (4.35, s * .4, 4.75), .13, color="#c79a48", kind="metal", sides=10)
+    _tk(k, d)
+
+
+def lollipop(k):
+    """Big swirl lollipop, stick down, centre at the origin."""
+    def d(M):
+        M.cyl((0, 0, -1.8), (0, 0, .2), .09, color="#ffffff", kind="gloss", sides=10)
+        cols, n = ("#ff4f7b", "#ffffff", "#ffb02e", "#ffffff"), 40
+        for j in range(8):
+            for i in range(n):
+                a, b = 6.2832 * i / n, 6.2832 * (i + 1) / n
+                r0, r1 = .82 * j / 8, .82 * (j + 1) / 8
+                tw = lambda r: r * 2.6
+                for s in (-1, 1):
+                    y = lambda r: s * (.2 * math.sqrt(max(0, 1 - (r / .86) ** 2)) + .04)
+                    q = [(r * math.cos(t + tw(r)), y(r), 1.0 + r * math.sin(t + tw(r))) for r, t in ((r0, a), (r1, a), (r1, b), (r0, b))]
+                    M.poly(q, [(0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)], cols[(i // 5) % 4], "gloss", True)
+        M.tube([(.83 * math.cos(6.2832 * i / 32), 0, 1.0 + .83 * math.sin(6.2832 * i / 32)) for i in range(33)], .07, "#ff4f7b", "gloss", 8)
+    _tk(k, d)
+
+
+def hockey_stick(k):
+    def d(M):
+        M.box((0, 0, .5), (.2, .26, 4.2), "#d9a55f", "wood", .05)
+        M.box((0, 0, 2.2), (.23, .29, .9), "#20242c", "cloth", .05)
+        for z in (-.6, .1, .8):
+            M.box((0, 0, z), (.21, .27, .3), "#e2313a", "gloss", .04)
+        M.box((0, .55, -1.72), (.2, 1.5, .5), "#d9a55f", "wood", .08, rot=(12, 0, 0))
+        M.box((0, .75, -1.68), (.22, .9, .53), "#20242c", "cloth", .06, rot=(12, 0, 0))
+    _tk(k, d)
+
+
+def hockey_puck(k):
+    _tk(k, lambda M: M.lathe([(.5, 0), (.55, .04), (.55, .28), (.5, .32), (.01, .33)], (0, 0, 0), "#15171c", "gloss", 32))
+
+
+def glue_bottle(k):
+    def d(M):
+        M.box((0, 0, -.2), (.95, .55, 1.3), "#ffffff", "gloss", .18)
+        M.box((0, .28, -.2), (.8, .06, .85), "#ff8c1a", "paint", .03)
+        M.lathe([(.26, 0), (.26, .2), (.2, .3), (.07, .75), (.03, .85)], (0, 0, .45), "#ff8c1a", "gloss", 16)
+        import fairy_kit
+        fairy_kit.tooth(M, 0, .34, -.4, .34, "#ffffff", yaw=0)
+    _tk(k, d)
+
+
+def dentures(k):
+    """Grandpa's false teeth, closed, to hold."""
+    def d(M):
+        for sg in (1, -1):
+            arch = [(.68 * math.cos(math.pi * i / 14), -.35 + .75 * math.sin(math.pi * i / 14), sg * .27) for i in range(15)]
+            M.tube(arch, .19, "#d9707f", "gloss", 10)
+            for i in range(10):
+                a = math.pi * (i + .5) / 10
+                M.push(.7 * math.cos(a), -.35 + .78 * math.sin(a), sg * .1, yaw=math.degrees(a) - 90)
+                M.box((0, .03, 0), (.25, .16, .27), "#fffdf0", "gloss", .05)
+                M.pop()
+    _tk(k, d)
+
+
+def baby_tooth(k):
+    import fairy_kit
+    _tk(k, lambda M: fairy_kit.tooth(M, 0, 0, 0, 1.0, "#fffdf4"))
+
+
+def tooth_string(k):
+    """A sagging string, 1 long along +x (scale = length)."""
+    _tk(k, lambda M: M.tube([(i / 10, 0, -.18 * (i / 10) * (1 - i / 10)) for i in range(11)], .006, "#f4f1e6", "cloth", 5))
+
+
+def pillow_hd(k):
+    def d(M):
+        n = 18
+        for s in (1, -1):
+            vs, fs = [], []
+            for j in range(n + 1):
+                for i in range(n + 1):
+                    u, v = 2 * i / n - 1, 2 * j / n - 1
+                    puff = ((1 - u ** 4) * (1 - v ** 4)) ** .5
+                    pin = 1 - .09 * (1 - abs(u)) * abs(v) ** 3 - .0
+                    vs.append((2.1 * u * (1 - .07 * (1 - v * v)), 1.3 * v * pin, .5 + s * .5 * puff))
+            for j in range(n):
+                for i in range(n):
+                    q = (j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i)
+                    fs.append(q if s > 0 else q[::-1])
+            M.poly(vs, fs, "#f7f5ff", "cloth", True)
+    _tk(k, d)
+
+
 def can_lid(k):
     def d(M):
         M.lathe([(1.5, 0), (1.55, .05), (1.55, .22), (1.42, .3), (1.1, .42), (.5, .52), (.01, .54)], (0, 0, .68), "#aab2bc", "metal", 48)
@@ -836,7 +953,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon lever_box lever "
-    "glowing_brick booth_door banana_peel lone_shoe fake_aura medal teddy_small rubber_duck doll_small trash_can wall_chunk dollhouse lamp_post moon_tear bucket_hat sunglasses mustache can_lid disco_hat soccer_ball_hd dodgeball").split()}
+    "glowing_brick booth_door banana_peel lone_shoe fake_aura medal teddy_small rubber_duck doll_small trash_can wall_chunk dollhouse lamp_post moon_tear bucket_hat sunglasses mustache can_lid disco_hat soccer_ball_hd dodgeball win_leaf hd_door lollipop hockey_stick hockey_puck glue_bottle dentures baby_tooth tooth_string pillow_hd").split()}
 
 
 def build(name, parent=None):
