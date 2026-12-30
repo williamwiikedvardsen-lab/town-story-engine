@@ -15,8 +15,12 @@ Used through the turkey/creature system: plan beat "turkeys": [{"id": "q", "styl
 import math
 
 import proplib
+import claw_kit
+import fairy_kit
+import moon_giant
+import toy_giants
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "pigeonino") + toy_giants.STYLES + moon_giant.STYLES + claw_kit.STYLES + fairy_kit.STYLES
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -194,6 +198,51 @@ def gatekeeper(k, pose="down", red=False):
             piv.rotation_euler = (math.radians(6), math.radians(sx * 6), 0)
 
 
+def pigeonino(k, mouth=False):
+    """Pigeonino Sneakerino, the Aura Monster: a fat giant pigeon on bare human legs with huge sneakers, buff human
+    arms, sunglasses, a gold chain and a banana for a hat. About 8.6 tall at scale 1; mouth=True opens the beak."""
+    skin, grey, dk = "#f0b890", "#8b93a7", "#5d6478"
+    for sx, shoe in ((-1, "#ef4444"), (1, "#22c55e")):                                    # odd sneakers, human legs
+        k.box((1.15, 2.5, 0.7), (sx * 0.95, 0.45, 0.55), shoe, rough=0.45, bevel=0.2)
+        k.box((1.3, 2.7, 0.3), (sx * 0.95, 0.45, 0.15), "#ffffff", rough=0.5, bevel=0.08)
+        for y in (0.7, 1.05, 1.4):
+            k.box((0.8, 0.12, 0.1), (sx * 0.95, y, 0.93), "#ffffff", bevel=0.0)
+        k.box((0.75, 0.75, 0.5), (sx * 0.95, -0.2, 1.1), "#ffffff", bevel=0.05)          # sock
+        k.box((0.65, 0.65, 1.7), (sx * 0.95, -0.2, 2.0), skin, rough=0.6, bevel=0.1)
+        k.sphere(0.42, (sx * 0.95, 0.05, 2.1), skin)                                      # knee
+    k.sphere(2.0, (0, -0.2, 4.3), grey, scale=(1.05, 1.15, 1.0), rough=0.7)              # body
+    k.sphere(1.55, (0, 0.55, 4.15), "#b9c0d0", scale=(0.95, 0.95, 0.95), rough=0.7)      # belly
+    k.box((1.7, 2.0, 0.3), (0, -2.6, 4.1), dk, rot=(18, 0, 0), bevel=0.1)                # tail
+    k.cyl(1.05, 0.8, (0, 0.25, 5.95), "#1fae7a", r2=0.95, rough=0.25)                    # shiny neck
+    k.cyl(0.97, 0.45, (0, 0.27, 6.4), "#9b4fd6", r2=0.9, rough=0.25)
+    k.torus(1.2, 0.13, (0, 0.55, 5.6), "#ffcf33", rot=(28, 0, 0), rough=0.2)             # gold chain
+    k.cyl(0.5, 0.16, (0, 1.95, 4.9), "#ffcf33", rot=(75, 0, 0), rough=0.2)
+    k.sphere(1.12, (0, 0.35, 7.1), grey, rough=0.7)                                       # head
+    for sx in (-1, 1):                                                                    # sunglasses
+        k.box((0.86, 0.14, 0.55), (sx * 0.5, 1.4, 7.3), "#0a0a0f", rough=0.08, bevel=0.06)
+        k.box((0.3, 0.05, 0.09), (sx * 0.5 - 0.15, 1.49, 7.42), "#ffffff", rot=(0, 25, 0), emit=1.5, bevel=0.0)
+        k.box((0.1, 1.2, 0.12), (sx * 1.0, 0.85, 7.35), "#0a0a0f", bevel=0.0)
+    k.box((0.3, 0.12, 0.12), (0, 1.42, 7.4), "#0a0a0f", bevel=0.0)
+    if mouth:
+        k.cyl(0.62, 1.5, (0, 1.85, 7.12), "#ff9f1c", rot=(-122, 0, 0), r2=0.08, rough=0.5)
+        k.box((0.95, 1.3, 0.2), (0, 1.75, 6.1), "#ff9f1c", rot=(-32, 0, 0), bevel=0.08)
+        k.box((0.95, 0.5, 0.75), (0, 1.25, 6.6), "#7a1020", bevel=0.05)
+        k.box((0.5, 1.0, 0.14), (0, 1.72, 6.26), "#ff5d7a", rot=(-32, 0, 0), bevel=0.06)
+    else:
+        k.cyl(0.55, 1.4, (0, 1.9, 6.75), "#ff9f1c", rot=(-98, 0, 0), r2=0.06, rough=0.5)
+    pts = [(-1.25, 8.75, 48), (-0.72, 8.32, 22), (0.0, 8.16, 0), (0.72, 8.32, -22), (1.25, 8.75, -48)]    # banana hat
+    for (x, z, r) in pts:
+        k.box((0.86, 0.62, 0.56), (x, 0.3, z), "#ffe14d", rot=(0, r, 0), rough=0.5, bevel=0.14)
+    k.box((0.24, 0.24, 0.45), (1.55, 0.3, 9.15), "#6b4a1c", rot=(0, 25, 0), bevel=0.03)
+    k.box((0.26, 0.26, 0.2), (-1.52, 0.3, 9.1), "#6b4a1c", bevel=0.03)
+    for sx in (-1, 1):                                                                    # buff human arms, flexing
+        k.sphere(0.72, (sx * 2.2, 0.0, 5.3), skin, rough=0.6)
+        k.box((1.5, 0.75, 0.8), (sx * 2.85, 0.05, 5.15), skin, rough=0.6, bevel=0.2)
+        k.sphere(0.6, (sx * 2.95, 0.05, 5.55), skin, rough=0.6)                           # biceps
+        k.box((0.65, 0.65, 1.5), (sx * 3.5, 0.1, 6.0), skin, rough=0.6, bevel=0.15)
+        k.box((0.85, 0.8, 0.75), (sx * 3.5, 0.1, 6.95), skin, rough=0.6, bevel=0.18)
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
@@ -212,6 +261,16 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     elif style == "gatekeeper":                      # "gatekeeper", "gatekeeper:reach", "gatekeeper:wide:red"
         opts = arg.split(":") if arg else []
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)
+    elif style in toy_giants.STYLES:                 # giant toys and the thing under the bed: "teddy:up", "underbed:tall"
+        toy_giants.make(k, style, arg.split(":"))
+    elif style in moon_giant.STYLES:                 # Mister Moon: "moon:closed", "moon:grin", "moonhand:grab"
+        moon_giant.make(k, style, arg.split(":"))
+    elif style in fairy_kit.STYLES:                  # She Never SMILES: Tooth Fairy, her arm, jars, false teeth
+        fairy_kit.make(k, style, arg.split(":"))
+    elif style in claw_kit.STYLES:                   # The Claw: claw, giant baby, trash can and mailbox costumes
+        claw_kit.make(k, style, arg.split(":"))
+    elif style == "pigeonino":                       # "pigeonino", "pigeonino:open" (beak wide open)
+        pigeonino(k, mouth="open" in arg)
     else:
         raise ValueError("unknown creature style %r" % style_spec)
     k.root.location = loc

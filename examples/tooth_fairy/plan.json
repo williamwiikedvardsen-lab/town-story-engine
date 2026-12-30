@@ -1,0 +1,6158 @@
+{
+ "cast": {
+  "grandpa": "teacher",
+  "kai": "kai",
+  "mom": "mom",
+  "dad": "dad",
+  "tess": "tess",
+  "lily": "lily",
+  "zoe": "zoe",
+  "theo": "theo",
+  "milo": "milo",
+  "ben": "ben",
+  "skye": "skye",
+  "nora": "nora",
+  "leo": "red"
+ },
+ "beats": [
+  {
+   "text": "In this town, if you lose a tooth, the Tooth Fairy takes you too.",
+   "set": "nice_street_night",
+   "place": {
+    "milo": [
+     0,
+     3.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "milo",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "milo",
+     "do": "look",
+     "at": "w3",
+     "nod": 14
+    },
+    {
+     "who": "milo",
+     "do": "look",
+     "at": "w8",
+     "nod": -22
+    },
+    {
+     "who": "milo",
+     "do": "face",
+     "at": "w8",
+     "face": "terror"
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": "w10",
+     "pose": "hands_on_head",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "milo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w0",
+       0
+      ],
+      [
+       "w11",
+       0
+      ],
+      [
+       "w13+0.3",
+       9
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:grab",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:grab2",
+     "size": "medium",
+     "at": "w8",
+     "az": -5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w11"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      0,
+      -1.2,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       17
+      ],
+      [
+       "w2",
+       1.2
+      ],
+      [
+       "w11",
+       1.2
+      ],
+      [
+       "w13+0.3",
+       10.2
+      ]
+     ],
+     "arms": [
+      [
+       0,
+       "menace"
+      ],
+      [
+       "w9",
+       "grab",
+       0.3
+      ]
+     ],
+     "lean": [
+      [
+       0,
+       6
+      ],
+      [
+       "w4",
+       12
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.8
+      ]
+     ],
+     "lid": [
+      [
+       "w4",
+       1
+      ]
+     ],
+     "nod": [
+      [
+       "w2",
+       12
+      ]
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "baby_tooth",
+     "name": "baby_tooth",
+     "pos": [
+      0.2,
+      4.6,
+      4.4
+     ],
+     "yaw": 0,
+     "scale": 0.45,
+     "show": "w3",
+     "path": [
+      [
+       0,
+       0.2,
+       4.5,
+       0,
+       4.3
+      ],
+      [
+       "w3",
+       0.2,
+       4.5,
+       0,
+       4.3
+      ],
+      [
+       "w5",
+       0.9,
+       5.6,
+       260,
+       0.15
+      ],
+      [
+       9,
+       0.9,
+       5.6,
+       260,
+       0.15
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "grab",
+     "pos": [
+      0,
+      2,
+      0
+     ],
+     "size": [
+      11,
+      2,
+      18
+     ]
+    },
+    {
+     "name": "grab2",
+     "pos": [
+      0,
+      2,
+      0.6
+     ],
+     "size": [
+      10,
+      2,
+      16
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0.05,
+     1.0
+    ],
+    [
+     "thud",
+     "w2",
+     0.8
+    ],
+    [
+     "ding",
+     "w5",
+     0.5
+    ],
+    [
+     "whoosh",
+     "w11",
+     1.1
+    ]
+   ]
+  },
+  {
+   "text": "She comes at midnight.",
+   "set": "nice_bedroom",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:clock",
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 180
+    }
+   ],
+   "frames": [
+    {
+     "name": "clock",
+     "pos": [
+      -8.4,
+      -7,
+      4.6
+     ],
+     "size": [
+      6,
+      2,
+      8.6
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ding",
+     0,
+     1.0
+    ],
+    [
+     "ding",
+     "w3",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "And nobody has ever seen her smile.",
+   "set": "nice_street_night",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": -5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w6"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0,
+     "arms": [
+      [
+       0,
+       "menace"
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       0.7
+      ],
+      [
+       "w5",
+       1
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0.6,
+       0
+      ],
+      [
+       "w3",
+       0,
+       0
+      ]
+     ],
+     "tilt": [
+      [
+       "w5",
+       9,
+       0.4
+      ]
+     ],
+     "still": true
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      1.5,
+      7.2
+     ],
+     "size": [
+      5.2,
+      2,
+      8.06
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "So we never eat candy.",
+   "set": "nice_street",
+   "place": {
+    "tess": [
+     -4.6,
+     3.4,
+     -10
+    ],
+    "kai": [
+     4.6,
+     3.4,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "tess",
+     "do": "pose",
+     "at": 0.1,
+     "pose": "arms_crossed",
+     "face": "angry",
+     "keep": true
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0.1,
+     "pose": "arms_crossed",
+     "face": "angry",
+     "keep": true
+    },
+    {
+     "who": "tess",
+     "do": "look",
+     "at": "w2",
+     "turn": 20
+    },
+    {
+     "who": "tess",
+     "do": "look",
+     "at": "w4",
+     "turn": -20
+    },
+    {
+     "who": "kai",
+     "do": "look",
+     "at": "w2",
+     "turn": -20
+    },
+    {
+     "who": "kai",
+     "do": "look",
+     "at": "w4",
+     "turn": 20
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:can",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "not_shown": {
+    "eat": "they do NOT eat it: the candy is in the trash"
+   },
+   "turkeys": [
+    {
+     "id": "can",
+     "at": [
+      0,
+      3,
+      0
+     ],
+     "style": "clawcan",
+     "scale": 1
+    }
+   ],
+   "props": [
+    {
+     "prop": "lollipop",
+     "name": "candy",
+     "pos": [
+      -0.8,
+      3.2,
+      3.9
+     ],
+     "yaw": 20
+    },
+    {
+     "prop": "lollipop",
+     "name": "candy2",
+     "pos": [
+      0.9,
+      3.0,
+      4.3
+     ],
+     "yaw": -25,
+     "scale": 1.15
+    },
+    {
+     "prop": "lollipop",
+     "name": "candy3",
+     "pos": [
+      0.1,
+      2.2,
+      4.8
+     ],
+     "yaw": 0
+    }
+   ],
+   "frames": [
+    {
+     "name": "can",
+     "pos": [
+      0,
+      3,
+      0
+     ],
+     "size": [
+      14,
+      2,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "text": "We never play hockey.",
+   "set": "nice_street",
+   "place": {
+    "ben": [
+     42,
+     3.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ben",
+     "do": "hold",
+     "at": 0,
+     "item": "hockey_stick",
+     "until": 9
+    },
+    {
+     "who": "ben",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "ben",
+     "do": "face",
+     "at": "w2",
+     "face": "terror"
+    },
+    {
+     "who": "ben",
+     "do": "hop",
+     "at": "w3",
+     "face": "scream"
+    }
+   ],
+   "shots": [
+    {
+     "on": "ben",
+     "size": "medium",
+     "at": 0,
+     "az": -5,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "hockey_puck",
+     "name": "puck",
+     "pos": [
+      36,
+      6,
+      0.2
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       36,
+       5.6,
+       0,
+       0.2
+      ],
+      [
+       "w1",
+       36,
+       5.6,
+       0,
+       0.2
+      ],
+      [
+       "w3",
+       42.4,
+       5.2,
+       400,
+       0.2
+      ],
+      [
+       "w3+0.4",
+       49,
+       6.4,
+       900,
+       0.2
+      ],
+      [
+       9,
+       49,
+       6.4,
+       900,
+       0.2
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "hit_soft_light",
+     "w3",
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "And my dad glued his teeth in.",
+   "set": "nice_street",
+   "place": {
+    "dad": [
+     -42,
+     3.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "dad",
+     "do": "hold",
+     "at": 0,
+     "item": "glue_bottle",
+     "until": 9
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "at": 0,
+     "face": "grin"
+    },
+    {
+     "who": "dad",
+     "do": "look",
+     "at": "w3",
+     "turn": 14
+    },
+    {
+     "who": "dad",
+     "do": "look",
+     "at": "w5",
+     "turn": -14
+    }
+   ],
+   "shots": [
+    {
+     "on": "dad",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "ding",
+     "w3",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "I'm Leo, and my little sister Lily had a wobbly tooth.",
+   "set": "nice_bedroom",
+   "place": {
+    "leo": [
+     -3.4,
+     3.4,
+     0
+    ],
+    "lily": [
+     1.6,
+     3.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wave",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "leo",
+     "do": "point",
+     "at": "w4",
+     "xy": [
+      1.6,
+      3.6
+     ],
+     "face": "happy"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "lily",
+     "do": "look",
+     "at": "w8",
+     "turn": 6
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "lily"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "lily",
+     "size": "close",
+     "at": "w7",
+     "az": -5,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 180
+    },
+    {
+     "prop": "hd_door",
+     "name": "door",
+     "pos": [
+      -15.85,
+      -8.75,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "baby_tooth",
+     "name": "baby_tooth",
+     "pos": [
+      1.6,
+      4.36,
+      4.12
+     ],
+     "yaw": 180,
+     "scale": 0.17,
+     "show": "w8",
+     "path": [
+      [
+       0,
+       1.6,
+       4.36,
+       180,
+       4.12,
+       170
+      ],
+      [
+       "w8+0.00",
+       1.6500000000000001,
+       4.36,
+       180,
+       4.12,
+       196
+      ],
+      [
+       "w8+0.12",
+       1.55,
+       4.36,
+       180,
+       4.12,
+       164
+      ],
+      [
+       "w8+0.24",
+       1.6500000000000001,
+       4.36,
+       180,
+       4.12,
+       196
+      ],
+      [
+       "w8+0.36",
+       1.55,
+       4.36,
+       180,
+       4.12,
+       164
+      ],
+      [
+       "w8+0.48",
+       1.6500000000000001,
+       4.36,
+       180,
+       4.12,
+       196
+      ],
+      [
+       "w8+0.60",
+       1.55,
+       4.36,
+       180,
+       4.12,
+       164
+      ],
+      [
+       "w8+0.72",
+       1.6500000000000001,
+       4.36,
+       180,
+       4.12,
+       196
+      ],
+      [
+       "w8+0.84",
+       1.55,
+       4.36,
+       180,
+       4.12,
+       164
+      ],
+      [
+       "w8+0.96",
+       1.6500000000000001,
+       4.36,
+       180,
+       4.12,
+       196
+      ],
+      [
+       "w8+1.08",
+       1.55,
+       4.36,
+       180,
+       4.12,
+       164
+      ],
+      [
+       "w8+1.20",
+       1.6500000000000001,
+       4.36,
+       180,
+       4.12,
+       196
+      ],
+      [
+       "w8+1.32",
+       1.55,
+       4.36,
+       180,
+       4.12,
+       164
+      ],
+      [
+       "w8+1.44",
+       1.6500000000000001,
+       4.36,
+       180,
+       4.12,
+       196
+      ],
+      [
+       "w8+1.56",
+       1.55,
+       4.36,
+       180,
+       4.12,
+       164
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ui_toggle",
+     "w9",
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "\"Whatever you do, don't sneeze,\" I said.",
+   "set": "nice_bedroom",
+   "place": {
+    "leo": [
+     -2.4,
+     3.2,
+     0
+    ],
+    "lily": [
+     2.4,
+     3.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "point",
+     "at": 0,
+     "xy": [
+      2.4,
+      3.4
+     ],
+     "face": "worried"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "lily",
+     "do": "look",
+     "at": "w3",
+     "nod": -14
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": "w3",
+     "face": "pain"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "lily"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "punch": "w3",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 180
+    },
+    {
+     "prop": "hd_door",
+     "name": "door",
+     "pos": [
+      -15.85,
+      -8.75,
+      0
+     ],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "text": "She sneezed.",
+   "set": "nice_bedroom",
+   "place": {
+    "lily": [
+     0,
+     3.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "pain"
+    },
+    {
+     "who": "lily",
+     "do": "look",
+     "at": 0,
+     "nod": -20
+    },
+    {
+     "who": "lily",
+     "do": "look",
+     "at": "w1",
+     "nod": 26
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": "w1",
+     "face": "scream"
+    }
+   ],
+   "shots": [
+    {
+     "on": "lily",
+     "size": "close",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 180
+    },
+    {
+     "prop": "baby_tooth",
+     "name": "baby_tooth",
+     "pos": [
+      0,
+      4.5,
+      4.2
+     ],
+     "yaw": 0,
+     "scale": 0.4,
+     "show": "w1+0.1",
+     "path": [
+      [
+       0,
+       0,
+       4.5,
+       0,
+       4.2
+      ],
+      [
+       "w1+0.1",
+       0,
+       4.5,
+       0,
+       4.2
+      ],
+      [
+       "w1+0.45",
+       -1.2,
+       9,
+       300,
+       4.6
+      ],
+      [
+       9,
+       -1.2,
+       9,
+       300,
+       4.6
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w1",
+     1.2
+    ]
+   ]
+  },
+  {
+   "text": "The tooth flew across the room.",
+   "set": "nice_bedroom",
+   "place": {
+    "leo": [
+     -3.0,
+     1.4,
+     0
+    ],
+    "lily": [
+     5.6,
+     3.2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "lily",
+     "do": "shock",
+     "at": "w1"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w4",
+     "turn": 20,
+     "nod": -10
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:rm",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 180
+    },
+    {
+     "prop": "hd_door",
+     "name": "door",
+     "pos": [
+      -15.85,
+      -8.75,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "baby_tooth",
+     "name": "baby_tooth",
+     "pos": [
+      5,
+      4.6,
+      4.4
+     ],
+     "yaw": 0,
+     "scale": 1.0,
+     "path": [
+      [
+       0,
+       4.8,
+       4.6,
+       0,
+       4.6,
+       0
+      ],
+      [
+       "w2",
+       1.8,
+       5.6,
+       300,
+       7.6,
+       300
+      ],
+      [
+       "w4",
+       -3.0,
+       6,
+       700,
+       7.4,
+       620
+      ],
+      [
+       "w5+0.3",
+       -7,
+       5.6,
+       1000,
+       0.6,
+       900
+      ],
+      [
+       9,
+       -7,
+       5.6,
+       1000,
+       0.6,
+       900
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "rm",
+     "pos": [
+      0.6,
+      3,
+      0
+     ],
+     "size": [
+      20,
+      2,
+      14
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     1.0
+    ],
+    [
+     "ding",
+     "w5+0.3",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "Then the clock hit midnight.",
+   "set": "nice_bedroom",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:clock",
+     "size": "medium",
+     "at": 0,
+     "az": -5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 180
+    }
+   ],
+   "frames": [
+    {
+     "name": "clock",
+     "pos": [
+      -8.4,
+      -7,
+      7.2
+     ],
+     "size": [
+      3.6,
+      2,
+      5.2
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ding",
+     0,
+     1.0
+    ],
+    [
+     "ding",
+     "w2",
+     1.1
+    ],
+    [
+     "ding",
+     "w4",
+     1.2
+    ]
+   ]
+  },
+  {
+   "text": "The window opened.",
+   "set": "nice_bedroom",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:win",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       -5,
+       -8.8,
+       0,
+       3.4
+      ],
+      [
+       0.1,
+       -5,
+       -8.8,
+       0,
+       3.4
+      ],
+      [
+       "w2+0.2",
+       -5,
+       -8.8,
+       105,
+       3.4
+      ],
+      [
+       9,
+       -5,
+       -8.8,
+       112,
+       3.4
+      ]
+     ]
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 180,
+     "path": [
+      [
+       0,
+       3,
+       -8.8,
+       180,
+       3.4
+      ],
+      [
+       0.1,
+       3,
+       -8.8,
+       180,
+       3.4
+      ],
+      [
+       "w2+0.2",
+       3,
+       -8.8,
+       75,
+       3.4
+      ],
+      [
+       9,
+       3,
+       -8.8,
+       68,
+       3.4
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "win",
+     "pos": [
+      -1,
+      -8,
+      3.0
+     ],
+     "size": [
+      9.2,
+      2,
+      11
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "Long, bony fingers came in.",
+   "set": "nice_bedroom",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:win",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w2"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "a1",
+     "at": [
+      1.0,
+      -17,
+      0
+     ],
+     "style": "fairyarm",
+     "scale": 1,
+     "z": 8.6,
+     "creep": true,
+     "glide": [
+      [
+       0,
+       1.0,
+       -19,
+       8.6
+      ],
+      [
+       "w4",
+       1.0,
+       -12.4,
+       8.4
+      ]
+     ],
+     "curl": [
+      [
+       "w3",
+       0.45,
+       0.3
+      ]
+     ]
+    },
+    {
+     "id": "a2",
+     "at": [
+      -3.2,
+      -18,
+      0
+     ],
+     "style": "fairyarm",
+     "scale": 1,
+     "z": 6.6,
+     "creep": true,
+     "glide": [
+      [
+       0,
+       -3.2,
+       -21,
+       6.8
+      ],
+      [
+       "w4+0.2",
+       -3.0,
+       -12.6,
+       6.4
+      ]
+     ],
+     "curl": [
+      [
+       "w4",
+       0.5,
+       0.3
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "win",
+     "pos": [
+      -1,
+      -8,
+      3.0
+     ],
+     "size": [
+      9.2,
+      2,
+      11
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "And there she was.",
+   "set": "nice_bedroom",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:win",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      -1,
+      -12.6,
+      0
+     ],
+     "style": "fairy",
+     "scale": 0.92,
+     "z": -1.4,
+     "z_keys": [
+      [
+       0,
+       -9
+      ],
+      [
+       "w2+0.1",
+       -1.4
+      ]
+     ],
+     "arms": [
+      [
+       0,
+       "down"
+      ],
+      [
+       "w2+0.1",
+       "grab",
+       0.3
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       0.4
+      ],
+      [
+       "w3",
+       1,
+       0.15
+      ]
+     ],
+     "still": true,
+     "look": [
+      [
+       0,
+       0,
+       -0.3
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "win",
+     "pos": [
+      -1,
+      -8,
+      3.2
+     ],
+     "size": [
+      7.2,
+      2,
+      10
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w3",
+     1.3
+    ]
+   ]
+  },
+  {
+   "text": "She grabbed Lily, and flew off into the night.",
+   "set": "nice_street_night",
+   "place": {
+    "lily": [
+     0,
+     3.4,
+     0
+    ],
+    "leo": [
+     -6.0,
+     4.4,
+     -40
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w0",
+       1.0
+      ],
+      [
+       "w3",
+       1.6
+      ],
+      [
+       "w8+0.3",
+       30
+      ]
+     ]
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w3",
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w4",
+     "nod": -26
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:st",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      0,
+      -1.2,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       1.6
+      ],
+      [
+       "w3",
+       2.2
+      ],
+      [
+       "w8+0.3",
+       30.6
+      ]
+     ],
+     "arms": [
+      [
+       0,
+       "grab"
+      ]
+     ],
+     "lean": [
+      [
+       0,
+       8
+      ]
+     ],
+     "nod": [
+      [
+       0,
+       10
+      ]
+     ],
+     "beat": 1.6,
+     "look": [
+      [
+       0,
+       0,
+       -0.7
+      ],
+      [
+       "w3",
+       0.7,
+       0.2
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "st",
+     "pos": [
+      -1,
+      2,
+      0
+     ],
+     "size": [
+      15,
+      2,
+      24
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     0.1,
+     1.0
+    ],
+    [
+     "whoosh",
+     "w3",
+     1.2
+    ]
+   ]
+  },
+  {
+   "text": "Mom screamed.",
+   "set": "nice_bedroom",
+   "place": {
+    "mom": [
+     2.0,
+     3.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mom",
+     "do": "pose",
+     "at": 0,
+     "pose": "hands_on_face",
+     "face": "scream",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "mom",
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w1"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    }
+   ]
+  },
+  {
+   "text": "Dad fainted.",
+   "set": "nice_bedroom",
+   "place": {
+    "dad": [
+     -1.0,
+     3.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "dad",
+     "do": "face",
+     "at": 0,
+     "face": "dizzy"
+    },
+    {
+     "who": "dad",
+     "do": "fall_back",
+     "at": 0.2,
+     "face": "dizzy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:fl",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    },
+    {
+     "prop": "hd_door",
+     "name": "door",
+     "pos": [
+      -15.85,
+      -8.75,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "frames": [
+    {
+     "name": "fl",
+     "pos": [
+      -1,
+      2.4,
+      0
+     ],
+     "size": [
+      9,
+      2,
+      11
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w1+0.2",
+     1.1
+    ]
+   ]
+  },
+  {
+   "text": "But Grandpa just laughed.",
+   "set": "nice_bedroom",
+   "place": {
+    "grandpa": [
+     0,
+     3.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "wear",
+     "at": 0,
+     "item": "mustache"
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "grandpa",
+     "do": "nod",
+     "at": "w2"
+    },
+    {
+     "who": "grandpa",
+     "do": "pose",
+     "at": 0.05,
+     "pose": "hips",
+     "face": "joy",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandpa",
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    },
+    {
+     "prop": "hd_door",
+     "name": "door",
+     "pos": [
+      -15.85,
+      -8.75,
+      0
+     ],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "text": "\"She can't touch fake teeth,\" he said.",
+   "set": "nice_bedroom",
+   "place": {
+    "grandpa": [
+     0,
+     3.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "wear",
+     "at": 0,
+     "item": "mustache"
+    },
+    {
+     "who": "grandpa",
+     "do": "hold",
+     "at": "w1",
+     "item": "dentures",
+     "until": 9
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "at": "w1",
+     "face": "smug"
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandpa",
+     "size": "medium",
+     "at": 0,
+     "az": -5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    },
+    {
+     "prop": "hd_door",
+     "name": "door",
+     "pos": [
+      -15.85,
+      -8.75,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w3",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "And he gave me his.",
+   "set": "nice_bedroom",
+   "place": {
+    "grandpa": [
+     -2.4,
+     3.2,
+     -22
+    ],
+    "leo": [
+     2.4,
+     3.4,
+     22
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "wear",
+     "at": 0,
+     "item": "mustache"
+    },
+    {
+     "who": "grandpa",
+     "do": "hold",
+     "at": 0,
+     "item": "dentures",
+     "until": "w2"
+    },
+    {
+     "who": "leo",
+     "do": "hold",
+     "at": "w2",
+     "item": "dentures",
+     "until": 9
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w3",
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "grandpa",
+      "leo"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "not_shown": {
+    "gave": "the teeth go from his hand to mine"
+   },
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    },
+    {
+     "prop": "hd_door",
+     "name": "door",
+     "pos": [
+      -15.85,
+      -8.75,
+      0
+     ],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "text": "So I tied my tooth to the door.",
+   "set": "nice_bedroom",
+   "place": {
+    "leo": [
+     -6.4,
+     1.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w4",
+     "turn": -26
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w6",
+     "turn": 0
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w6",
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:dr",
+     "size": "medium",
+     "at": 0,
+     "az": -5,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "hd_door",
+     "name": "door",
+     "pos": [
+      -15.85,
+      -8.75,
+      0
+     ],
+     "yaw": 62
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    },
+    {
+     "prop": "tooth_string",
+     "name": "string",
+     "pos": [
+      -6.4,
+      1.68,
+      4.5
+     ],
+     "yaw": -138.34716165837386,
+     "scale": 9.914269914721208
+    },
+    {
+     "prop": "baby_tooth",
+     "name": "baby_tooth",
+     "pos": [
+      -6.4,
+      1.73,
+      4.45
+     ],
+     "yaw": 0,
+     "scale": 0.28
+    }
+   ],
+   "frames": [
+    {
+     "name": "dr",
+     "pos": [
+      -10,
+      -1,
+      0
+     ],
+     "size": [
+      14,
+      2,
+      12
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ui_toggle",
+     "w3",
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "Slam!",
+   "set": "nice_bedroom",
+   "place": {
+    "leo": [
+     -6.4,
+     1.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": 0.15
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:dr",
+     "size": "medium",
+     "at": 0,
+     "az": -5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w0+0.12"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "hd_door",
+     "name": "door",
+     "pos": [
+      -15.85,
+      -8.75,
+      0
+     ],
+     "yaw": 62,
+     "path": [
+      [
+       0,
+       -15.85,
+       -8.75,
+       62,
+       0
+      ],
+      [
+       0.12,
+       -15.85,
+       -8.75,
+       0,
+       0
+      ],
+      [
+       9,
+       -15.85,
+       -8.75,
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    },
+    {
+     "prop": "baby_tooth",
+     "name": "baby_tooth",
+     "pos": [
+      -6.4,
+      1.68,
+      4.5
+     ],
+     "yaw": 0,
+     "scale": 0.8,
+     "path": [
+      [
+       0,
+       -6.4,
+       1.68,
+       0,
+       4.5
+      ],
+      [
+       0.12,
+       -6.4,
+       1.68,
+       0,
+       4.5
+      ],
+      [
+       0.5,
+       -11.5,
+       -2,
+       500,
+       6.4
+      ],
+      [
+       9,
+       -11.5,
+       -2,
+       520,
+       6
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "dr",
+     "pos": [
+      -10,
+      -1,
+      0
+     ],
+     "size": [
+      14,
+      2,
+      12
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     0.1,
+     1.6
+    ]
+   ]
+  },
+  {
+   "text": "I put it under my pillow.",
+   "set": "nice_bedroom",
+   "place": {
+    "leo": [
+     3.4,
+     -3.6,
+     -22
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "turn": 20,
+     "nod": 8
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:pil",
+     "size": "medium",
+     "at": 0,
+     "az": -8,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    },
+    {
+     "prop": "pillow_hd",
+     "name": "pillow",
+     "pos": [
+      9.0,
+      -6.6,
+      3.0
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       9.0,
+       -6.6,
+       0,
+       5.0,
+       -24
+      ],
+      [
+       "w3",
+       9.0,
+       -6.6,
+       0,
+       5.0,
+       -24
+      ],
+      [
+       "w5",
+       9.0,
+       -6.6,
+       0,
+       3.0,
+       0
+      ],
+      [
+       9,
+       9.0,
+       -6.6,
+       0,
+       3.0,
+       0
+      ]
+     ]
+    },
+    {
+     "prop": "baby_tooth",
+     "name": "baby_tooth",
+     "pos": [
+      8.8,
+      -5.6,
+      3.2
+     ],
+     "yaw": 0,
+     "scale": 1.0,
+     "path": [
+      [
+       0,
+       6.6,
+       -5.2,
+       0,
+       5.2
+      ],
+      [
+       "w3",
+       8.8,
+       -5.9,
+       90,
+       3.2
+      ],
+      [
+       "w5",
+       8.8,
+       -6.4,
+       90,
+       3.0
+      ],
+      [
+       9,
+       8.8,
+       -6.4,
+       90,
+       3.0
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "pil",
+     "pos": [
+      7.2,
+      -4,
+      1.0
+     ],
+     "size": [
+      11.4,
+      2,
+      10
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ding",
+     "w5",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "And I waited.",
+   "set": "nice_bedroom",
+   "place": {
+    "leo": [
+     9.2,
+     -4.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w0",
+       3.15
+      ]
+     ]
+    },
+    {
+     "who": "leo",
+     "do": "sit",
+     "at": 0
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w1",
+     "turn": 24
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w2",
+     "turn": -24
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:bed",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    },
+    {
+     "prop": "pillow_hd",
+     "name": "pillow",
+     "pos": [
+      9.0,
+      -7.2,
+      3.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "frames": [
+    {
+     "name": "bed",
+     "pos": [
+      8.0,
+      -3,
+      1.2
+     ],
+     "size": [
+      10,
+      2,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "text": "\"Take me too,\" I whispered.",
+   "set": "nice_bedroom",
+   "place": {
+    "leo": [
+     9.2,
+     -4.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w0",
+       3.15
+      ]
+     ]
+    },
+    {
+     "who": "leo",
+     "do": "sit",
+     "at": 0
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w3",
+     "turn": -20
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w3",
+     "face": "terror"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:bed",
+     "size": "medium",
+     "at": 0,
+     "az": -3,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    },
+    {
+     "prop": "pillow_hd",
+     "name": "pillow",
+     "pos": [
+      9.0,
+      -7.2,
+      3.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      3.4,
+      -5.4,
+      -28
+     ],
+     "style": "fairy",
+     "scale": 0.95,
+     "z": 0,
+     "glide": [
+      [
+       0,
+       -1,
+       -6.2,
+       -0.5,
+       -28
+      ],
+      [
+       "w4+0.2",
+       3.4,
+       -5.4,
+       -0.2,
+       -28
+      ]
+     ],
+     "arms": [
+      [
+       0,
+       "menace"
+      ],
+      [
+       "w3",
+       "reach",
+       0.5
+      ]
+     ],
+     "lean": [
+      [
+       "w2",
+       12
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0.6,
+       -0.6
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       0.55
+      ],
+      [
+       "w3",
+       1
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "bed",
+     "pos": [
+      6.6,
+      -3,
+      1.2
+     ],
+     "size": [
+      12,
+      2,
+      13
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "She did.",
+   "set": "nice_street_night",
+   "place": {
+    "leo": [
+     0,
+     3.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w0",
+       3
+      ],
+      [
+       "w1+0.4",
+       20
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:st",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      0,
+      -1.2,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       3.6
+      ],
+      [
+       "w1+0.4",
+       20.6
+      ]
+     ],
+     "arms": [
+      [
+       0,
+       "grab"
+      ]
+     ],
+     "lean": [
+      [
+       0,
+       8
+      ]
+     ],
+     "nod": [
+      [
+       0,
+       10
+      ]
+     ],
+     "beat": 1.6,
+     "look": [
+      [
+       0,
+       0,
+       -0.7
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "st",
+     "pos": [
+      0,
+      2,
+      0
+     ],
+     "size": [
+      14,
+      2,
+      24
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     1.3
+    ]
+   ]
+  },
+  {
+   "text": "We flew past the moon, to a castle made of teeth.",
+   "set": "tooth_castle",
+   "place": {
+    "leo": [
+     60,
+     3.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w0",
+       1
+      ],
+      [
+       "w3",
+       3
+      ],
+      [
+       "w6",
+       2
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:moon",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:cas",
+     "size": "medium",
+     "at": "w6",
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w8"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      60,
+      -1.2,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       1.6
+      ],
+      [
+       "w3",
+       3.6
+      ],
+      [
+       "w6",
+       2.6
+      ]
+     ],
+     "arms": [
+      [
+       0,
+       "grab"
+      ]
+     ],
+     "lean": [
+      [
+       0,
+       8
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0.6,
+       0.3
+      ]
+     ],
+     "beat": 1.4
+    },
+    {
+     "id": "moon",
+     "at": [
+      73,
+      -70,
+      0
+     ],
+     "style": "moon:smile",
+     "scale": 3.6,
+     "z": -2,
+     "look": [
+      [
+       0,
+       -0.6,
+       0.1
+      ]
+     ]
+    },
+    {
+     "id": "far",
+     "at": [
+      -10,
+      -22,
+      150
+     ],
+     "style": "fairy",
+     "scale": 0.42,
+     "z": 4,
+     "glide": [
+      [
+       0,
+       -14,
+       -8,
+       6,
+       160
+      ],
+      [
+       "w6",
+       -13,
+       -14,
+       5,
+       160
+      ],
+      [
+       "w10",
+       -4,
+       -34,
+       2,
+       170
+      ]
+     ],
+     "beat": 1.4
+    }
+   ],
+   "frames": [
+    {
+     "name": "moon",
+     "pos": [
+      62,
+      0,
+      -3
+     ],
+     "size": [
+      19,
+      2,
+      28
+     ]
+    },
+    {
+     "name": "cas",
+     "pos": [
+      0,
+      -32,
+      -15
+     ],
+     "size": [
+      37,
+      2,
+      56
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     0.9
+    ],
+    [
+     "thud",
+     "w8",
+     1.2
+    ]
+   ]
+  },
+  {
+   "text": "All the missing kids were trapped in giant jars.",
+   "set": "tooth_hall",
+   "place": {
+    "milo": [
+     -9.6,
+     1.4,
+     0
+    ],
+    "nora": [
+     -3.2,
+     1.4,
+     0
+    ],
+    "kai": [
+     3.2,
+     1.4,
+     0
+    ],
+    "tess": [
+     9.6,
+     1.4,
+     0
+    ],
+    "zoe": [
+     -6.4,
+     -4.4,
+     0
+    ],
+    "theo": [
+     0,
+     -4.4,
+     0
+    ],
+    "skye": [
+     6.4,
+     -4.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": 0.0,
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": 0.05,
+     "pose": "hands_on_face",
+     "face": "cry",
+     "keep": true
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0.1,
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    },
+    {
+     "who": "tess",
+     "do": "pose",
+     "at": 0.15000000000000002,
+     "pose": "hands_on_face",
+     "face": "cry",
+     "keep": true
+    },
+    {
+     "who": "zoe",
+     "do": "pose",
+     "at": 0.2,
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": 0.25,
+     "pose": "hands_on_face",
+     "face": "cry",
+     "keep": true
+    },
+    {
+     "who": "skye",
+     "do": "pose",
+     "at": 0.30000000000000004,
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:hall",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w6"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "jar0",
+     "at": [
+      -9.6,
+      1.4,
+      0
+     ],
+     "style": "fairyjar:solid",
+     "scale": 1
+    },
+    {
+     "id": "jar1",
+     "at": [
+      -3.2,
+      1.4,
+      0
+     ],
+     "style": "fairyjar:solid",
+     "scale": 1
+    },
+    {
+     "id": "jar2",
+     "at": [
+      3.2,
+      1.4,
+      0
+     ],
+     "style": "fairyjar:solid",
+     "scale": 1
+    },
+    {
+     "id": "jar3",
+     "at": [
+      9.6,
+      1.4,
+      0
+     ],
+     "style": "fairyjar:solid",
+     "scale": 1
+    },
+    {
+     "id": "jar4",
+     "at": [
+      -6.4,
+      -4.4,
+      0
+     ],
+     "style": "fairyjar:solid",
+     "scale": 1
+    },
+    {
+     "id": "jar5",
+     "at": [
+      0,
+      -4.4,
+      0
+     ],
+     "style": "fairyjar:solid",
+     "scale": 1
+    },
+    {
+     "id": "jar6",
+     "at": [
+      6.4,
+      -4.4,
+      0
+     ],
+     "style": "fairyjar:solid",
+     "scale": 1
+    }
+   ],
+   "frames": [
+    {
+     "name": "hall",
+     "pos": [
+      0,
+      1,
+      0
+     ],
+     "size": [
+      25,
+      2,
+      20
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "\"Leo!\"",
+   "set": "tooth_hall",
+   "place": {
+    "lily": [
+     0,
+     2.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": "hands_on_head",
+     "face": "scream",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:jar",
+     "size": "medium",
+     "at": 0,
+     "az": -5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w0"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "jar0",
+     "at": [
+      0,
+      2.6,
+      0
+     ],
+     "style": "fairyjar:solid",
+     "scale": 1
+    }
+   ],
+   "frames": [
+    {
+     "name": "jar",
+     "pos": [
+      0,
+      3,
+      0
+     ],
+     "size": [
+      8,
+      2,
+      9.5
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Lily yelled.",
+   "set": "tooth_hall",
+   "place": {
+    "lily": [
+     0,
+     2.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:jar",
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w1"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "jar0",
+     "at": [
+      0,
+      2.6,
+      0
+     ],
+     "style": "fairyjar:solid",
+     "scale": 1
+    }
+   ],
+   "frames": [
+    {
+     "name": "jar",
+     "pos": [
+      0,
+      3,
+      1.6
+     ],
+     "size": [
+      6,
+      2,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "text": "The fairy leaned in close.",
+   "set": "tooth_hall",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      0,
+      -6,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0,
+     "arms": [
+      [
+       0,
+       "menace"
+      ]
+     ],
+     "glide": [
+      [
+       0,
+       0,
+       -8,
+       0
+      ],
+      [
+       "w4+0.2",
+       0,
+       1.2,
+       0
+      ]
+     ],
+     "lean": [
+      [
+       0,
+       0
+      ],
+      [
+       "w1",
+       14,
+       0.9
+      ]
+     ],
+     "nod": [
+      [
+       "w1",
+       -8,
+       0.6
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       0.6
+      ],
+      [
+       "w3",
+       1
+      ]
+     ],
+     "tilt": [
+      [
+       "w2",
+       10,
+       0.6
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "blink": false,
+     "still": true
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      3.5,
+      6.4
+     ],
+     "size": [
+      7,
+      2,
+      10.5
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "She reached for me.",
+   "set": "tooth_hall",
+   "place": {
+    "leo": [
+     0,
+     4.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -10
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w1",
+     "pose": "cover",
+     "face": "terror",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:rc",
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w2"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      0,
+      -2.4,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0.4,
+     "arms": [
+      [
+       0,
+       "scare"
+      ],
+      [
+       "w1",
+       "grab",
+       0.5
+      ]
+     ],
+     "lean": [
+      [
+       "w0",
+       12
+      ]
+     ],
+     "nod": [
+      [
+       0,
+       14
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       1
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.9
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "rc",
+     "pos": [
+      0,
+      3,
+      0
+     ],
+     "size": [
+      11,
+      2,
+      15
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "So I pulled out Grandpa's teeth.",
+   "set": "tooth_hall",
+   "place": {
+    "leo": [
+     0,
+     3.8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "hold",
+     "at": "w2",
+     "item": "dentures",
+     "until": 9
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "angry"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w3",
+     "face": "smug"
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": -5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w3",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "She screamed!",
+   "set": "tooth_hall",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w1"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0,
+     "arms": [
+      [
+       0,
+       "scare"
+      ],
+      [
+       "w1",
+       "up",
+       0.15
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       1
+      ]
+     ],
+     "op": [
+      [
+       "w1",
+       1,
+       0.1
+      ]
+     ],
+     "shake": [
+      [
+       "w1",
+       9
+      ]
+     ],
+     "nod": [
+      [
+       "w1",
+       -14,
+       0.12
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.5
+      ]
+     ],
+     "blink": false
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      1.5,
+      5.6
+     ],
+     "size": [
+      8.4,
+      2,
+      11.5
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w1",
+     1.4
+    ]
+   ]
+  },
+  {
+   "text": "The teeth jumped out of my hand.",
+   "set": "tooth_hall",
+   "place": {
+    "leo": [
+     2.0,
+     3.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "hold_forward",
+     "face": "shock",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w4",
+     "turn": -20,
+     "nod": 12
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:tj",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "teeth",
+     "at": [
+      2,
+      5,
+      0
+     ],
+     "style": "fairyteeth",
+     "scale": 0.75,
+     "glide": [
+      [
+       0,
+       1.6,
+       5.4,
+       3.0
+      ],
+      [
+       "w2",
+       1.6,
+       5.4,
+       3.0
+      ],
+      [
+       "w3",
+       0,
+       5.6,
+       6.2
+      ],
+      [
+       "w5",
+       -2.6,
+       5.6,
+       0
+      ],
+      [
+       9,
+       -3.4,
+       5.6,
+       0
+      ]
+     ],
+     "chatter": [
+      [
+       "w2",
+       9
+      ]
+     ],
+     "hop": [
+      [
+       "w5",
+       9
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "tj",
+     "pos": [
+      0,
+      4,
+      0
+     ],
+     "size": [
+      10,
+      2,
+      12
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ui_pop",
+     "w2",
+     1.0
+    ],
+    [
+     "hit_soft_light",
+     "w5",
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "They chased her around the castle.",
+   "set": "tooth_hall",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:ch",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      9,
+      -2,
+      0
+     ],
+     "style": "fairy",
+     "scale": 0.85,
+     "z": 0,
+     "glide": [
+      [
+       0,
+       5,
+       -1.5,
+       0.4,
+       30
+      ],
+      [
+       "w3",
+       -2.6,
+       -1.5,
+       0.8,
+       30
+      ],
+      [
+       "w5+0.2",
+       -4.8,
+       -1.5,
+       0.6,
+       30
+      ]
+     ],
+     "arms": [
+      [
+       0,
+       "up"
+      ]
+     ],
+     "op": [
+      [
+       0,
+       0.8
+      ]
+     ],
+     "shake": [
+      [
+       0,
+       9
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       1
+      ]
+     ],
+     "lean": [
+      [
+       0,
+       14
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0.9,
+       -0.5
+      ]
+     ],
+     "beat": 2,
+     "blink": false
+    },
+    {
+     "id": "teeth",
+     "at": [
+      12,
+      2.5,
+      30
+     ],
+     "style": "fairyteeth",
+     "scale": 1.25,
+     "glide": [
+      [
+       0,
+       9.5,
+       2.5,
+       0,
+       40
+      ],
+      [
+       "w3",
+       3.4,
+       2.5,
+       0,
+       40
+      ],
+      [
+       "w5+0.2",
+       0.8,
+       2.5,
+       0,
+       40
+      ]
+     ],
+     "chatter": [
+      [
+       0,
+       9
+      ]
+     ],
+     "hop": [
+      [
+       0,
+       9
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "ch",
+     "pos": [
+      0,
+      1,
+      0
+     ],
+     "size": [
+      18,
+      2,
+      18
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     0.8
+    ],
+    [
+     "hit_soft_light",
+     "w1",
+     0.8
+    ],
+    [
+     "hit_soft_light",
+     "w3",
+     0.8
+    ],
+    [
+     "hit_soft_light",
+     "w5",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "And they bit her right on the nose.",
+   "set": "tooth_hall",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": 14,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0,
+     "arms": [
+      [
+       0,
+       "scare"
+      ],
+      [
+       "w3",
+       "up",
+       0.15
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       0.9
+      ],
+      [
+       "w3",
+       1,
+       0.1
+      ]
+     ],
+     "op": [
+      [
+       "w3",
+       1,
+       0.1
+      ]
+     ],
+     "shake": [
+      [
+       "w3",
+       9
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.9
+      ]
+     ],
+     "still": true,
+     "blink": false
+    },
+    {
+     "id": "teeth",
+     "at": [
+      0,
+      3.2,
+      180
+     ],
+     "style": "fairyteeth",
+     "scale": 0.62,
+     "glide": [
+      [
+       0,
+       3.2,
+       7.5,
+       3,
+       200
+      ],
+      [
+       "w2",
+       0,
+       4.2,
+       8.4,
+       180
+      ],
+      [
+       "w3-0.1",
+       0,
+       3.6,
+       8.1,
+       180
+      ],
+      [
+       9,
+       0,
+       3.6,
+       8.1,
+       180
+      ]
+     ],
+     "chatter": [
+      [
+       0,
+       "w2"
+      ],
+      [
+       "w4",
+       9
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      1.5,
+      6.0
+     ],
+     "size": [
+      7,
+      2,
+      10
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w3",
+     1.4
+    ]
+   ]
+  },
+  {
+   "text": "Crash!",
+   "set": "tooth_hall",
+   "place": {
+    "milo": [
+     -9.6,
+     1.4,
+     0
+    ],
+    "nora": [
+     -3.2,
+     1.4,
+     0
+    ],
+    "kai": [
+     3.2,
+     1.4,
+     0
+    ],
+    "tess": [
+     9.6,
+     1.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": 0.05,
+     "pose": "both_arms_up",
+     "face": "shock",
+     "keep": true
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": 0.05,
+     "pose": "both_arms_up",
+     "face": "shock",
+     "keep": true
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0.05,
+     "pose": "both_arms_up",
+     "face": "shock",
+     "keep": true
+    },
+    {
+     "who": "tess",
+     "do": "pose",
+     "at": 0.05,
+     "pose": "both_arms_up",
+     "face": "shock",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:hall",
+     "size": "medium",
+     "at": 0,
+     "az": -3,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w0"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "jar0",
+     "at": [
+      -9.6,
+      1.4,
+      0
+     ],
+     "style": "fairyjar",
+     "scale": 1,
+     "burst": 0.08
+    },
+    {
+     "id": "jar1",
+     "at": [
+      -3.2,
+      1.4,
+      0
+     ],
+     "style": "fairyjar",
+     "scale": 1,
+     "burst": 0.13
+    },
+    {
+     "id": "jar2",
+     "at": [
+      3.2,
+      1.4,
+      0
+     ],
+     "style": "fairyjar",
+     "scale": 1,
+     "burst": 0.18
+    },
+    {
+     "id": "jar3",
+     "at": [
+      9.6,
+      1.4,
+      0
+     ],
+     "style": "fairyjar",
+     "scale": 1,
+     "burst": 0.23000000000000004
+    }
+   ],
+   "frames": [
+    {
+     "name": "hall",
+     "pos": [
+      0,
+      1,
+      0
+     ],
+     "size": [
+      20,
+      2,
+      17
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     0.05,
+     1.6
+    ]
+   ]
+  },
+  {
+   "text": "Every jar broke.",
+   "set": "tooth_hall",
+   "place": {
+    "lily": [
+     0,
+     2.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": "w1",
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:jar",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w1"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "jar0",
+     "at": [
+      0,
+      2.6,
+      0
+     ],
+     "style": "fairyjar",
+     "scale": 1,
+     "burst": "w1"
+    }
+   ],
+   "frames": [
+    {
+     "name": "jar",
+     "pos": [
+      0,
+      3,
+      0
+     ],
+     "size": [
+      10,
+      2,
+      11
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w1",
+     1.4
+    ],
+    [
+     "sparkle",
+     "w2",
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "We were free!",
+   "set": "tooth_hall",
+   "place": {
+    "leo": [
+     -2.4,
+     4.6,
+     0
+    ],
+    "lily": [
+     2.4,
+     4.6,
+     0
+    ],
+    "milo": [
+     -7.2,
+     2.4,
+     0
+    ],
+    "nora": [
+     7.2,
+     2.4,
+     0
+    ],
+    "kai": [
+     -4.8,
+     -0.4,
+     0
+    ],
+    "tess": [
+     4.8,
+     -0.4,
+     0
+    ],
+    "zoe": [
+     0,
+     0.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0.0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "hop",
+     "at": 0.06,
+     "face": "joy"
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": 0.1,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "nora",
+     "do": "hop",
+     "at": 0.0,
+     "face": "joy"
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0.2,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "tess",
+     "do": "hop",
+     "at": 0.12,
+     "face": "joy"
+    },
+    {
+     "who": "zoe",
+     "do": "pose",
+     "at": 0.30000000000000004,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:all",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "all",
+     "pos": [
+      0,
+      2,
+      0
+     ],
+     "size": [
+      16,
+      2,
+      14
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "Then the fairy started to cry.",
+   "set": "tooth_hall",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0,
+     "arms": [
+      [
+       0,
+       "down"
+      ],
+      [
+       "w3",
+       "cry",
+       0.5
+      ]
+     ],
+     "cry": [
+      [
+       "w3",
+       9
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       0.8
+      ],
+      [
+       "w2",
+       0.35,
+       0.5
+      ]
+     ],
+     "nod": [
+      [
+       "w1",
+       12,
+       0.6
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.7
+      ]
+     ],
+     "still": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "moon_tear",
+     "name": "tear",
+     "pos": [
+      0.85,
+      2.4,
+      9.4
+     ],
+     "yaw": 0,
+     "scale": 0.3,
+     "show": "w3",
+     "path": [
+      [
+       0,
+       0.85,
+       2.2,
+       0,
+       9.7
+      ],
+      [
+       "w3",
+       0.85,
+       2.2,
+       0,
+       9.7
+      ],
+      [
+       "w3+0.7",
+       0.9774999999999999,
+       2.7,
+       0,
+       6.4
+      ],
+      [
+       9,
+       0.9774999999999999,
+       3,
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "prop": "moon_tear",
+     "name": "tear",
+     "pos": [
+      -0.85,
+      2.4,
+      9.4
+     ],
+     "yaw": 0,
+     "scale": 0.3,
+     "show": "w4",
+     "path": [
+      [
+       0,
+       -0.85,
+       2.2,
+       0,
+       9.7
+      ],
+      [
+       "w4",
+       -0.85,
+       2.2,
+       0,
+       9.7
+      ],
+      [
+       "w4+0.7",
+       -0.9774999999999999,
+       2.7,
+       0,
+       6.4
+      ],
+      [
+       9,
+       -0.9774999999999999,
+       3,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      1.5,
+      5.4
+     ],
+     "size": [
+      8,
+      2,
+      11
+     ]
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "text": "\"I just wanted teeth of my own,\" she said.",
+   "set": "tooth_hall",
+   "place": {
+    "leo": [
+     -4.6,
+     4.6,
+     -18
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w4",
+     "face": "sad"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -16
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:two",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      1.4,
+      -1,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0,
+     "arms": [
+      [
+       0,
+       "cry"
+      ]
+     ],
+     "cry": [
+      [
+       0,
+       9
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       0.35
+      ]
+     ],
+     "nod": [
+      [
+       0,
+       10
+      ]
+     ],
+     "look": [
+      [
+       0,
+       -0.4,
+       -0.7
+      ]
+     ],
+     "still": true
+    }
+   ],
+   "frames": [
+    {
+     "name": "two",
+     "pos": [
+      -1,
+      2,
+      0
+     ],
+     "size": [
+      12,
+      2,
+      15
+     ]
+    }
+   ]
+  },
+  {
+   "text": "She opened her mouth.",
+   "set": "tooth_hall",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0,
+     "arms": [
+      [
+       0,
+       "down"
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       0.6
+      ]
+     ],
+     "op": [
+      [
+       "w1",
+       0.95,
+       0.6
+      ]
+     ],
+     "nod": [
+      [
+       "w1",
+       -5,
+       0.5
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.2
+      ]
+     ],
+     "still": true
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      1.5,
+      6.9
+     ],
+     "size": [
+      6,
+      2,
+      9.3
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "It was empty.",
+   "set": "tooth_hall",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": -3,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w2"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0,
+     "arms": [
+      [
+       0,
+       "down"
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       0.6
+      ]
+     ],
+     "op": [
+      [
+       0,
+       0.95
+      ]
+     ],
+     "nod": [
+      [
+       0,
+       -5
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.5
+      ]
+     ],
+     "still": true,
+     "blink": false
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      1.5,
+      7.6
+     ],
+     "size": [
+      3.6,
+      2,
+      5.2
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ding",
+     "w2",
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "So I gave her Grandpa's.",
+   "set": "tooth_hall",
+   "place": {
+    "leo": [
+     -3.4,
+     3.4,
+     -24
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "hold",
+     "at": 0,
+     "item": "dentures",
+     "until": 9
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -16
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:two",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      1.6,
+      -0.6,
+      0
+     ],
+     "style": "fairy",
+     "scale": 1,
+     "z": 0,
+     "arms": [
+      [
+       0,
+       "down"
+      ],
+      [
+       "w2",
+       "hold",
+       0.4
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       0.7
+      ],
+      [
+       "w3",
+       1
+      ]
+     ],
+     "nod": [
+      [
+       0,
+       16
+      ]
+     ],
+     "look": [
+      [
+       0,
+       -0.7,
+       -0.8
+      ]
+     ],
+     "still": true
+    }
+   ],
+   "frames": [
+    {
+     "name": "two",
+     "pos": [
+      -0.6,
+      2,
+      0
+     ],
+     "size": [
+      12,
+      2,
+      15
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w3",
+     0.9
+    ]
+   ],
+   "not_shown": {
+    "gave": "I hold the teeth up to her and she takes them"
+   }
+  },
+  {
+   "text": "She flew us all home.",
+   "set": "nice_street_night",
+   "place": {
+    "leo": [
+     -2.6,
+     4.8,
+     0
+    ],
+    "lily": [
+     2.6,
+     4.8,
+     0
+    ],
+    "milo": [
+     -7.4,
+     2.6,
+     0
+    ],
+    "nora": [
+     7.4,
+     2.6,
+     0
+    ],
+    "kai": [
+     -5.0,
+     -1.4,
+     0
+    ],
+    "tess": [
+     5.0,
+     -1.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "tess",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w0",
+       14
+      ],
+      [
+       "w4+0.00",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "lily",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w0",
+       16
+      ],
+      [
+       "w4+0.07",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "milo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w0",
+       18
+      ],
+      [
+       "w4+0.14",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "nora",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w0",
+       14
+      ],
+      [
+       "w4+0.21",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "kai",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w0",
+       16
+      ],
+      [
+       "w4+0.28",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "tess",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w0",
+       18
+      ],
+      [
+       "w4+0.35",
+       0
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:st",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      0,
+      -4,
+      0
+     ],
+     "style": "fairy:grin",
+     "scale": 1.1,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       20
+      ],
+      [
+       "w4",
+       5
+      ]
+     ],
+     "arms": [
+      [
+       0,
+       "wide"
+      ]
+     ],
+     "lean": [
+      [
+       0,
+       6
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.7
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "st",
+     "pos": [
+      0,
+      2,
+      0
+     ],
+     "size": [
+      17,
+      2,
+      22
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     1.0
+    ],
+    [
+     "thud",
+     "w4",
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "Now the Tooth Fairy smiles every night.",
+   "set": "nice_bedroom",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:win",
+     "size": "medium",
+     "at": 0,
+     "az": -3,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      -1,
+      -12.0,
+      0
+     ],
+     "style": "fairy:grin",
+     "scale": 0.92,
+     "z": -1.4,
+     "sm": [
+      [
+       0,
+       0.05
+      ],
+      [
+       "w3",
+       1,
+       0.5
+      ]
+     ],
+     "arms": [
+      [
+       0,
+       "grab"
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       0.7
+      ],
+      [
+       "w4",
+       1,
+       0.4
+      ]
+     ],
+     "still": true,
+     "look": [
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "tilt": [
+      [
+       "w4",
+       12,
+       0.5
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "win",
+     "pos": [
+      -1,
+      -8,
+      3.2
+     ],
+     "size": [
+      7.2,
+      2,
+      10
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w4",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "And that's even scarier.",
+   "set": "nice_bedroom",
+   "place": {
+    "leo": [
+     -2.3,
+     3.6,
+     0
+    ],
+    "lily": [
+     2.3,
+     3.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0.1,
+     "pose": "hands_on_face",
+     "face": "terror",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0.1,
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:two",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": "w2",
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "win_leaf",
+     "name": "window_l",
+     "pos": [
+      -5,
+      -8.8,
+      3.4
+     ],
+     "yaw": 105
+    },
+    {
+     "prop": "win_leaf",
+     "name": "window_r",
+     "pos": [
+      3,
+      -8.8,
+      3.4
+     ],
+     "yaw": 75
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "fairy",
+     "at": [
+      0,
+      -3.4,
+      0
+     ],
+     "style": "fairy:grin",
+     "scale": 1.0,
+     "z": 0.3,
+     "arms": [
+      [
+       0,
+       "scare"
+      ]
+     ],
+     "lean": [
+      [
+       0,
+       8
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       1
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.8
+      ],
+      [
+       "w2",
+       0,
+       0
+      ]
+     ],
+     "nod": [
+      [
+       0,
+       8
+      ],
+      [
+       "w2",
+       0,
+       0.2
+      ]
+     ],
+     "blink": false
+    }
+   ],
+   "frames": [
+    {
+     "name": "two",
+     "pos": [
+      0,
+      3,
+      0
+     ],
+     "size": [
+      11,
+      2,
+      15
+     ]
+    },
+    {
+     "name": "face",
+     "pos": [
+      0,
+      -1.5,
+      7.3
+     ],
+     "size": [
+      4.6,
+      2,
+      6.8
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w2",
+     1.5
+    ]
+   ]
+  }
+ ]
+}

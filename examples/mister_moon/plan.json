@@ -1,0 +1,4808 @@
+{
+ "cast": {
+  "ben": "ben",
+  "mia": "mia",
+  "nora": "nora",
+  "kai": "kai",
+  "milo": "milo",
+  "lily": "lily",
+  "zoe": "zoe",
+  "jax": "jax",
+  "tess": "tess",
+  "theo": "theo",
+  "skye": "skye",
+  "mayor": "mayor",
+  "gary": "gary",
+  "dad": "dad",
+  "ivy": "ivy",
+  "leo": "red"
+ },
+ "beats": [
+  {
+   "text": "In this town, look at the moon and it takes you forever.",
+   "set": "moon_street",
+   "place": {
+    "milo": [
+     0,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "milo",
+     "do": "look",
+     "at": 0,
+     "nod": -30
+    },
+    {
+     "who": "milo",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": "w3",
+     "pose": "hands_on_head",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "milo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w8",
+       0
+      ],
+      [
+       "w10+0.3",
+       40
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:big",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "milo",
+     "size": "medium",
+     "at": "w3",
+     "az": -8,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:big",
+     "size": "medium",
+     "at": "w6",
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w8"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -4,
+      -75,
+      0
+     ],
+     "style": "moon:wide",
+     "scale": 4.2,
+     "z": 18,
+     "look": [
+      [
+       0,
+       0.1,
+       -0.7
+      ]
+     ],
+     "face": [
+      [
+       "w6",
+       "grin",
+       0.4
+      ]
+     ]
+    },
+    {
+     "id": "palm",
+     "at": [
+      0,
+      -1.6800000000000006,
+      180
+     ],
+     "style": "moonhand:palm",
+     "scale": 3.6,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       30
+      ],
+      [
+       0.75,
+       -4.7
+      ],
+      [
+       "w8",
+       -4.7
+      ],
+      [
+       "w10+0.3",
+       35.3
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "big",
+     "pos": [
+      0.5,
+      -8,
+      0
+     ],
+     "size": [
+      19,
+      2,
+      32
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0.3,
+     0.9
+    ],
+    [
+     "thud",
+     0.72,
+     1.2
+    ],
+    [
+     "whoosh",
+     "w8",
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "So at night, everyone looks down.",
+   "set": "moon_street",
+   "place": {
+    "ben": [
+     -6,
+     2.6,
+     0
+    ],
+    "nora": [
+     -1.6,
+     3.6,
+     0
+    ],
+    "dad": [
+     2.8,
+     2.4,
+     0
+    ],
+    "mia": [
+     6.6,
+     3.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ben",
+     "do": "look",
+     "at": 0,
+     "nod": 32
+    },
+    {
+     "who": "nora",
+     "do": "look",
+     "at": 0,
+     "nod": 32
+    },
+    {
+     "who": "dad",
+     "do": "look",
+     "at": 0,
+     "nod": 32
+    },
+    {
+     "who": "mia",
+     "do": "look",
+     "at": 0,
+     "nod": 32
+    },
+    {
+     "who": "ben",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "mia",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "ben",
+     "do": "walk",
+     "at": 0,
+     "to": [
+      -6,
+      6
+     ]
+    },
+    {
+     "who": "dad",
+     "do": "walk",
+     "at": 0,
+     "to": [
+      2.8,
+      6
+     ]
+    },
+    {
+     "who": "nora",
+     "do": "walk",
+     "at": 0.3,
+     "to": [
+      -1.6,
+      6.6
+     ]
+    },
+    {
+     "who": "mia",
+     "do": "walk",
+     "at": 0.2,
+     "to": [
+      6.6,
+      6.4
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "nora",
+      "dad"
+     ],
+     "size": "wide",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -5,
+      -75,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 4.2,
+     "z": 12
+    }
+   ]
+  },
+  {
+   "text": "Ben walks into lamp posts.",
+   "set": "moon_street",
+   "place": {
+    "ben": [
+     -5.0,
+     1.4,
+     -62
+    ]
+   },
+   "do": [
+    {
+     "who": "ben",
+     "do": "look",
+     "at": 0,
+     "nod": 28
+    },
+    {
+     "who": "ben",
+     "do": "walk",
+     "at": 0,
+     "to": [
+      -0.7,
+      3.6
+     ]
+    },
+    {
+     "who": "ben",
+     "do": "fall_back",
+     "at": "w3",
+     "face": "dizzy"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "ben",
+      "prop:lamp"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "lamp_post",
+     "name": "lamp",
+     "pos": [
+      1.3,
+      4.4,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      9,
+      -75,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 4.2,
+     "z": 10
+    }
+   ],
+   "sfx": [
+    [
+     "hit_soft_light",
+     "w3",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "Grandpa sleeps in sunglasses.",
+   "set": "moon_street",
+   "place": {
+    "gary": [
+     0,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "gary",
+     "do": "wear",
+     "at": 0,
+     "item": "sunglasses"
+    },
+    {
+     "who": "gary",
+     "do": "face",
+     "at": 0,
+     "face": "sleep"
+    },
+    {
+     "who": "gary",
+     "do": "look",
+     "at": 0,
+     "turn": 6,
+     "nod": 8
+    },
+    {
+     "who": "gary",
+     "do": "pose",
+     "at": "w2",
+     "pose": "arms_crossed",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "gary",
+     "size": "medium",
+     "at": 0,
+     "az": 8,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      8,
+      -75,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 4.2,
+     "z": 8
+    }
+   ],
+   "signs": [
+    {
+     "text": "Z z z",
+     "pos": [
+      -0.9,
+      2.6,
+      6.9
+     ],
+     "show": "w1",
+     "size": 0.42,
+     "color": "#b9d4ff",
+     "sfx": "ui_pop"
+    }
+   ]
+  },
+  {
+   "text": "And the mayor wears a bucket on his head.",
+   "set": "moon_street",
+   "place": {
+    "mayor": [
+     2.8,
+     3.4,
+     0
+    ],
+    "zoe": [
+     -3,
+     2.6,
+     -30
+    ]
+   },
+   "do": [
+    {
+     "who": "mayor",
+     "do": "wear",
+     "at": 0,
+     "item": "bucket_hat"
+    },
+    {
+     "who": "mayor",
+     "do": "wave",
+     "at": "w3"
+    },
+    {
+     "who": "zoe",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "zoe",
+     "do": "point",
+     "at": "w5",
+     "xy": [
+      2.8,
+      3.4
+     ],
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "mayor",
+     "size": "medium",
+     "at": 0,
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": [
+      "mayor",
+      "zoe"
+     ],
+     "size": "medium",
+     "at": "w4",
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -9,
+      -75,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 4.2,
+     "z": 8
+    }
+   ],
+   "sfx": [
+    [
+     "ding",
+     "w5",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "But last week, Kai looked up.",
+   "set": "moon_street",
+   "place": {
+    "kai": [
+     0,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "face",
+     "at": 0,
+     "face": "neutral"
+    },
+    {
+     "who": "kai",
+     "do": "look",
+     "at": 0,
+     "nod": 24
+    },
+    {
+     "who": "kai",
+     "do": "look",
+     "at": "w4",
+     "nod": -32
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "at": "w4",
+     "face": "happy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "kai",
+     "size": "medium",
+     "at": 0,
+     "az": 8,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      8,
+      -75,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 4.2,
+     "z": 8
+    }
+   ]
+  },
+  {
+   "text": "Just for one second.",
+   "set": "moon_street",
+   "place": {
+    "kai": [
+     0,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "look",
+     "at": 0,
+     "nod": -30
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:big",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -5,
+      -75,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 4.2,
+     "z": 17,
+     "face": [
+      [
+       0.12,
+       "wide",
+       0.25
+      ]
+     ],
+     "look": [
+      [
+       0.4,
+       0.1,
+       -0.8
+      ]
+     ],
+     "blink": false
+    }
+   ],
+   "frames": [
+    {
+     "name": "big",
+     "pos": [
+      1.5,
+      -10,
+      0
+     ],
+     "size": [
+      23,
+      2,
+      38
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "And a giant hand came down from the sky.",
+   "set": "moon_street",
+   "place": {
+    "kai": [
+     0,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "look",
+     "at": 0,
+     "nod": -30
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": "w3",
+     "pose": "hands_on_head",
+     "face": "scream",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:fall",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "kai",
+     "size": "medium",
+     "at": "w6",
+     "az": -6,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w8"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -9,
+      -75,
+      0
+     ],
+     "style": "moon:grin",
+     "scale": 4.2,
+     "z": 17,
+     "look": [
+      [
+       0,
+       0.3,
+       -0.8
+      ]
+     ]
+    },
+    {
+     "id": "hand",
+     "at": [
+      0,
+      -4,
+      0
+     ],
+     "style": "moonhand:reach",
+     "scale": 3.4,
+     "z": 40,
+     "z_keys": [
+      [
+       0,
+       40
+      ],
+      [
+       "w5",
+       9
+      ],
+      [
+       "w8",
+       4.5
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "fall",
+     "pos": [
+      0,
+      -3,
+      0
+     ],
+     "size": [
+      20,
+      2,
+      32
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w2",
+     1.0
+    ],
+    [
+     "thud",
+     "w8",
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "Because that's not a moon.",
+   "set": "moon_sky",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      0,
+      -34,
+      0
+     ],
+     "style": "moon:blank",
+     "scale": 3.0,
+     "z": -10,
+     "blink": false
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      -19,
+      -8
+     ],
+     "size": [
+      19,
+      2,
+      27
+     ]
+    }
+   ]
+  },
+  {
+   "text": "That's a face.",
+   "set": "moon_sky",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w2"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      0,
+      -34,
+      0
+     ],
+     "style": "moon:blank",
+     "scale": 3.0,
+     "z": -10,
+     "blink": false,
+     "face": [
+      [
+       0,
+       "closed",
+       0.55
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      -19,
+      -8
+     ],
+     "size": [
+      19,
+      2,
+      27
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     0.05,
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "We call him Mister Moon.",
+   "set": "moon_sky",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      0,
+      -34,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 3.0,
+     "z": -10,
+     "blink": false,
+     "face": [
+      [
+       "w3",
+       {
+        "lid": 0.55,
+        "smile": 0.62
+       },
+       0.5
+      ]
+     ],
+     "look": [
+      [
+       "w4",
+       0.5,
+       -0.3
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      -19,
+      -8
+     ],
+     "size": [
+      19,
+      2,
+      27
+     ]
+    }
+   ]
+  },
+  {
+   "text": "I'm Leo, and I'm scared of everything.",
+   "set": "moon_street",
+   "place": {
+    "leo": [
+     -1,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wave",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w3",
+     "pose": "hands_on_face",
+     "face": "terror",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "dance",
+     "at": "w4",
+     "kind": "shiver"
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": -8,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": "w4",
+     "az": 6,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w6"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      8,
+      -75,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 4.2,
+     "z": 8
+    }
+   ]
+  },
+  {
+   "text": "My little sister, Lily, is scared of nothing.",
+   "set": "moon_street",
+   "place": {
+    "lily": [
+     1.2,
+     3,
+     0
+    ],
+    "leo": [
+     -3.4,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "lily",
+     "do": "wave",
+     "at": "w3"
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": "w6",
+     "pose": "arms_crossed",
+     "face": "smug",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "leo",
+     "do": "dance",
+     "at": 0,
+     "kind": "shiver"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "lily"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "lily",
+     "size": "medium",
+     "at": "w4",
+     "az": -8,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w7"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      8,
+      -75,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 4.2,
+     "z": 8
+    }
+   ]
+  },
+  {
+   "text": "And there's one weird rule: before he takes you, he always waves.",
+   "set": "moon_street",
+   "place": {
+    "nora": [
+     0,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "nora",
+     "do": "look",
+     "at": 0,
+     "nod": -25
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "nora",
+     "do": "shock",
+     "at": "w10"
+    }
+   ],
+   "shots": [
+    {
+     "on": "nora",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:big",
+     "size": "medium",
+     "at": "w5",
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w10"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -5,
+      -75,
+      0
+     ],
+     "style": "moon:sleepy",
+     "scale": 4.2,
+     "z": 17,
+     "face": [
+      [
+       "w8",
+       "smile",
+       0.4
+      ]
+     ],
+     "look": [
+      [
+       "w5",
+       0.1,
+       -0.7
+      ]
+     ]
+    },
+    {
+     "id": "hand",
+     "at": [
+      19,
+      -62,
+      0
+     ],
+     "style": "moonhand:open",
+     "scale": 2.6,
+     "z": 17,
+     "z_keys": [
+      [
+       0,
+       -14
+      ],
+      [
+       "w6",
+       -14
+      ],
+      [
+       "w8",
+       17
+      ]
+     ],
+     "wave": [
+      [
+       "w8",
+       9
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "big",
+     "pos": [
+      1.5,
+      -10,
+      0
+     ],
+     "size": [
+      23,
+      2,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Last night, all the",
+   "set": "moon_street",
+   "place": {
+    "leo": [
+     0,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "neutral"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:big",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -5,
+      -75,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 4.2,
+     "z": 17
+    }
+   ],
+   "frames": [
+    {
+     "name": "big",
+     "pos": [
+      1.5,
+      -10,
+      0
+     ],
+     "size": [
+      23,
+      2,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "text": "lights went out.",
+   "set": "moon_street_dark",
+   "place": {
+    "leo": [
+     0,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": 0
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w2",
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:big",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -5,
+      -75,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 4.2,
+     "z": 17
+    }
+   ],
+   "frames": [
+    {
+     "name": "big",
+     "pos": [
+      1.5,
+      -10,
+      0
+     ],
+     "size": [
+      23,
+      2,
+      38
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ui_toggle",
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "Then I heard the front door open.",
+   "set": "night_room",
+   "place": {
+    "leo": [
+     -1.8,
+     3.2,
+     20
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "turn": 25
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w5"
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:doorway",
+     "size": "medium",
+     "at": "w4",
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w6"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "door_leaf",
+     "name": "door",
+     "pos": [
+      -9.4,
+      -6.6,
+      0.1
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       -9.4,
+       -6.6,
+       0,
+       0.1
+      ],
+      [
+       "w5",
+       -9.4,
+       -6.6,
+       0,
+       0.1
+      ],
+      [
+       "w6",
+       -10.6,
+       -5.4,
+       62,
+       0.1
+      ],
+      [
+       30,
+       -10.6,
+       -5.4,
+       62,
+       0.1
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "doorway",
+     "pos": [
+      -7.6,
+      -6.4,
+      0
+     ],
+     "size": [
+      7,
+      2,
+      8.5
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "hit_soft_light",
+     "w5",
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "Lily was standing in the street, looking straight up.",
+   "set": "moon_street_dark",
+   "place": {
+    "lily": [
+     0,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "look",
+     "at": 0,
+     "nod": -34
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:big",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "lily",
+     "size": "medium",
+     "at": "w6",
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -3,
+      -75,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 4.2,
+     "z": 17
+    }
+   ],
+   "frames": [
+    {
+     "name": "big",
+     "pos": [
+      1.5,
+      -10,
+      0
+     ],
+     "size": [
+      23,
+      2,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "text": "\"Lily, no!\"",
+   "set": "moon_street_dark",
+   "place": {
+    "leo": [
+     1,
+     0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "leo",
+     "do": "run",
+     "at": 0,
+     "to": [
+      0.2,
+      4
+     ]
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0.1,
+     "pose": {
+      "rarm.swing": 95,
+      "larm.swing": 95
+     },
+     "face": "scream"
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      8,
+      -75,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 4.2,
+     "z": 8
+    }
+   ]
+  },
+  {
+   "text": "The moon opened its eyes.",
+   "set": "moon_sky",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      0,
+      -34,
+      0
+     ],
+     "style": "moon:closed",
+     "scale": 3.0,
+     "z": -10,
+     "blink": false,
+     "face": [
+      [
+       "w1",
+       {
+        "lid": 0.35
+       },
+       0.3
+      ],
+      [
+       "w3",
+       "wide",
+       0.3
+      ]
+     ],
+     "look": [
+      [
+       "w4",
+       0,
+       -0.5
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      -19,
+      -8
+     ],
+     "size": [
+      19,
+      2,
+      27
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w3",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "Then it came closer.",
+   "set": "moon_street_dark",
+   "place": {
+    "lily": [
+     0,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "look",
+     "at": 0,
+     "nod": -30
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:big",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -3,
+      -75,
+      0
+     ],
+     "style": "moon:wide",
+     "scale": 4.2,
+     "z": 17,
+     "look": [
+      [
+       0,
+       0,
+       -0.8
+      ]
+     ],
+     "scale_keys": [
+      [
+       0,
+       0.85
+      ],
+      [
+       "w3+0.2",
+       1.25
+      ]
+     ],
+     "blink": false
+    }
+   ],
+   "frames": [
+    {
+     "name": "big",
+     "pos": [
+      1.5,
+      -10,
+      0
+     ],
+     "size": [
+      23,
+      2,
+      38
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "And closer.",
+   "set": "moon_street_dark",
+   "place": {
+    "lily": [
+     0,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "look",
+     "at": 0,
+     "nod": -30
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:big",
+     "size": "medium",
+     "at": 0,
+     "az": -3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -3,
+      -75,
+      0
+     ],
+     "style": "moon:wide",
+     "scale": 4.2,
+     "z": 16,
+     "look": [
+      [
+       0,
+       0,
+       -0.9
+      ]
+     ],
+     "scale_keys": [
+      [
+       0,
+       1.3
+      ],
+      [
+       0.6,
+       1.75
+      ]
+     ],
+     "blink": false
+    }
+   ],
+   "frames": [
+    {
+     "name": "big",
+     "pos": [
+      1.5,
+      -10,
+      0
+     ],
+     "size": [
+      23,
+      2,
+      38
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "He was bigger than the whole town!",
+   "set": "moon_street_dark",
+   "place": {
+    "leo": [
+     2,
+     5,
+     0
+    ],
+    "lily": [
+     -2.5,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "look",
+     "at": 0,
+     "nod": -30
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "hands_on_head",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:town",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      0,
+      -95,
+      0
+     ],
+     "style": "moon:wide",
+     "scale": 8.6,
+     "z": 2,
+     "look": [
+      [
+       0,
+       0,
+       -0.8
+      ]
+     ],
+     "face": [
+      [
+       "w3",
+       "smile",
+       0.5
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "town",
+     "pos": [
+      0,
+      -14,
+      0
+     ],
+     "size": [
+      40,
+      2,
+      62
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     0.1,
+     1.2
+    ]
+   ]
+  },
+  {
+   "text": "And slowly, he waved.",
+   "set": "moon_street_dark",
+   "place": {
+    "lily": [
+     0,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "look",
+     "at": 0,
+     "nod": -28
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:big",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -5,
+      -75,
+      0
+     ],
+     "style": "moon:smile",
+     "scale": 4.2,
+     "z": 17,
+     "look": [
+      [
+       0,
+       0.1,
+       -0.7
+      ]
+     ]
+    },
+    {
+     "id": "hand",
+     "at": [
+      19,
+      -62,
+      0
+     ],
+     "style": "moonhand:open",
+     "scale": 2.6,
+     "z": 16,
+     "z_keys": [
+      [
+       0,
+       -8
+      ],
+      [
+       0.6,
+       16
+      ]
+     ],
+     "wave": [
+      [
+       0.4,
+       9
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "big",
+     "pos": [
+      1.5,
+      -10,
+      0
+     ],
+     "size": [
+      23,
+      2,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Everyone screamed and ran.",
+   "set": "moon_street_dark",
+   "place": {
+    "ben": [
+     -2.5,
+     -3,
+     0
+    ],
+    "mia": [
+     2.5,
+     -3,
+     0
+    ],
+    "nora": [
+     7,
+     -1,
+     0
+    ],
+    "dad": [
+     -7,
+     -1,
+     0
+    ],
+    "zoe": [
+     0,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ben",
+     "do": "run",
+     "at": 0.0,
+     "to": [
+      -5,
+      8
+     ]
+    },
+    {
+     "who": "mia",
+     "do": "run",
+     "at": 0.05,
+     "to": [
+      5,
+      8
+     ]
+    },
+    {
+     "who": "nora",
+     "do": "run",
+     "at": 0.1,
+     "to": [
+      15,
+      7
+     ]
+    },
+    {
+     "who": "dad",
+     "do": "run",
+     "at": 0.15000000000000002,
+     "to": [
+      -15,
+      7
+     ]
+    },
+    {
+     "who": "zoe",
+     "do": "run",
+     "at": 0.2,
+     "to": [
+      0,
+      12
+     ]
+    },
+    {
+     "who": "ben",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "mia",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "zoe",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "ben",
+     "do": "pose",
+     "at": 0.02,
+     "pose": {
+      "arms.swing": [
+       165,
+       165
+      ]
+     },
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "mia",
+     "do": "pose",
+     "at": 0.07,
+     "pose": {
+      "arms.swing": [
+       165,
+       165
+      ]
+     },
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": 0.12000000000000001,
+     "pose": {
+      "arms.swing": [
+       165,
+       165
+      ]
+     },
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "dad",
+     "do": "pose",
+     "at": 0.17,
+     "pose": {
+      "arms.swing": [
+       165,
+       165
+      ]
+     },
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "zoe",
+     "do": "pose",
+     "at": 0.22,
+     "pose": {
+      "arms.swing": [
+       165,
+       165
+      ]
+     },
+     "face": "scream",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:crowd",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -5,
+      -75,
+      0
+     ],
+     "style": "moon:smile",
+     "scale": 4.2,
+     "z": 12,
+     "look": [
+      [
+       0,
+       0,
+       -0.7
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "crowd",
+     "pos": [
+      0,
+      1,
+      0
+     ],
+     "size": [
+      17,
+      2,
+      20
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "But Lily waved back.",
+   "set": "moon_street_dark",
+   "place": {
+    "lily": [
+     0,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "lily",
+     "do": "look",
+     "at": 0,
+     "nod": -15
+    },
+    {
+     "who": "lily",
+     "do": "wave",
+     "at": "w2",
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "lily",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -9,
+      -75,
+      0
+     ],
+     "style": "moon:wide",
+     "scale": 4.2,
+     "z": 7,
+     "look": [
+      [
+       0,
+       -0.2,
+       -0.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "\"Hi!\"",
+   "set": "moon_street_dark",
+   "place": {
+    "lily": [
+     0,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "wave",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "lily",
+     "do": "look",
+     "at": 0,
+     "nod": -10
+    }
+   ],
+   "shots": [
+    {
+     "on": "lily",
+     "size": "close",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w0"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "The giant hand came down.",
+   "set": "moon_street_dark",
+   "place": {
+    "lily": [
+     1.8,
+     3,
+     0
+    ],
+    "leo": [
+     -2.4,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "look",
+     "at": 0,
+     "nod": -28
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -28
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:fall",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -9,
+      -75,
+      0
+     ],
+     "style": "moon:wide",
+     "scale": 4.2,
+     "z": 17,
+     "look": [
+      [
+       0,
+       0.3,
+       -0.8
+      ]
+     ]
+    },
+    {
+     "id": "hand",
+     "at": [
+      0,
+      -5,
+      0
+     ],
+     "style": "moonhand:reach",
+     "scale": 3.8,
+     "z": 40,
+     "z_keys": [
+      [
+       0,
+       40
+      ],
+      [
+       "w4+0.3",
+       6
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "fall",
+     "pos": [
+      0,
+      -3,
+      0
+     ],
+     "size": [
+      20,
+      2,
+      32
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w1",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "I grabbed Lily, and it grabbed us both.",
+   "set": "moon_street_dark",
+   "place": {
+    "leo": [
+     -1.5,
+     3,
+     -60
+    ],
+    "lily": [
+     1.5,
+     3,
+     60
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "hug",
+     "at": "w1",
+     "to": "lily",
+     "until": 20,
+     "face": "terror"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w3",
+       0
+      ],
+      [
+       "w5",
+       5.3
+      ],
+      [
+       "w7+0.4",
+       9
+      ]
+     ]
+    },
+    {
+     "who": "lily",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       "w3",
+       0
+      ],
+      [
+       "w5",
+       5.3
+      ],
+      [
+       "w7+0.4",
+       9
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "lily"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:lift",
+     "size": "medium",
+     "at": "w3",
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "palm",
+     "at": [
+      0,
+      -2.2,
+      180
+     ],
+     "style": "moonhand:palm",
+     "scale": 4.0,
+     "z": -9,
+     "z_keys": [
+      [
+       "w3",
+       -5.3
+      ],
+      [
+       "w5",
+       0
+      ],
+      [
+       "w7+0.4",
+       3.7
+      ]
+     ]
+    },
+    {
+     "id": "moon",
+     "at": [
+      -9,
+      -75,
+      0
+     ],
+     "style": "moon:smile",
+     "scale": 4.2,
+     "z": 9,
+     "look": [
+      [
+       0,
+       0,
+       -0.6
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "lift",
+     "pos": [
+      0,
+      2,
+      0
+     ],
+     "size": [
+      14,
+      2,
+      17
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     "w3",
+     0.8
+    ],
+    [
+     "thud",
+     "w3",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "Up past the roofs.",
+   "set": "moon_street_dark",
+   "place": {
+    "leo": [
+     -2.3,
+     -2,
+     0
+    ],
+    "lily": [
+     2.3,
+     -2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "hands_on_head",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       7
+      ],
+      [
+       "w3+0.45",
+       27
+      ]
+     ]
+    },
+    {
+     "who": "lily",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       7
+      ],
+      [
+       "w3+0.45",
+       27
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:up",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "palm",
+     "at": [
+      0,
+      -7.2,
+      180
+     ],
+     "style": "moonhand:palm",
+     "scale": 4.0,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       1.7
+      ],
+      [
+       "w3+0.45",
+       21.7
+      ]
+     ]
+    },
+    {
+     "id": "moon",
+     "at": [
+      -12,
+      -75,
+      0
+     ],
+     "style": "moon:smile",
+     "scale": 4.2,
+     "z": 26,
+     "look": [
+      [
+       0,
+       0.4,
+       -0.5
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "up",
+     "pos": [
+      0,
+      -2,
+      2
+     ],
+     "size": [
+      21,
+      2,
+      34
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "Up past the clouds.",
+   "set": "moon_sky",
+   "place": {
+    "leo": [
+     -2.3,
+     0,
+     0
+    ],
+    "lily": [
+     2.3,
+     0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "hands_on_head",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       -24
+      ],
+      [
+       "w3+0.4",
+       2
+      ]
+     ]
+    },
+    {
+     "who": "lily",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       -24
+      ],
+      [
+       "w3+0.4",
+       2
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:up",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "palm",
+     "at": [
+      0,
+      -5.2,
+      180
+     ],
+     "style": "moonhand:palm",
+     "scale": 4.0,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       -29.3
+      ],
+      [
+       "w3+0.4",
+       -3.3
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "up",
+     "pos": [
+      0,
+      0,
+      -16
+     ],
+     "size": [
+      17,
+      2,
+      28
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "I closed my eyes.",
+   "set": "moon_sky",
+   "place": {
+    "leo": [
+     -0.8,
+     1.5,
+     0
+    ],
+    "lily": [
+     3.0,
+     0.8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w1",
+     "pose": "hands_on_face",
+     "face": "sleep",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "palm",
+     "at": [
+      0,
+      -8.98,
+      180
+     ],
+     "style": "moonhand:palm",
+     "scale": 4.6,
+     "z": -6.1
+    }
+   ]
+  },
+  {
+   "text": "When I opened them, we were standing on the moon.",
+   "set": "moon_top",
+   "place": {
+    "leo": [
+     -2.2,
+     3,
+     0
+    ],
+    "lily": [
+     2.2,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "sleep"
+    },
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": "w4",
+     "pose": "both_arms_up",
+     "face": "joy"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w5",
+     "turn": 30
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:wide",
+     "size": "medium",
+     "at": "w4",
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "wide",
+     "pos": [
+      -1.5,
+      1,
+      -0.6
+     ],
+     "size": [
+      12.5,
+      2,
+      18
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w4",
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "And there was Kai, eating pizza.",
+   "set": "moon_top",
+   "place": {
+    "kai": [
+     1.4,
+     3,
+     0
+    ],
+    "leo": [
+     -3,
+     2,
+     -35
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "eat",
+     "at": 0,
+     "item": "pizza_slice",
+     "until": 20
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "leo",
+     "do": "point",
+     "at": "w3",
+     "xy": [
+      1.4,
+      3
+     ],
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "kai"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "kai",
+     "size": "medium",
+     "at": "w3",
+     "az": -8,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w5"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "pizza_box_open",
+     "name": "pizza_box",
+     "pos": [
+      5.0,
+      2.4,
+      0.05
+     ],
+     "yaw": -20
+    }
+   ]
+  },
+  {
+   "text": "Everyone he ever took was there!",
+   "set": "moon_top",
+   "place": {
+    "kai": [
+     -6.2,
+     2.2,
+     0
+    ],
+    "milo": [
+     -2.2,
+     3.4,
+     0
+    ],
+    "zoe": [
+     2.0,
+     2.4,
+     0
+    ],
+    "jax": [
+     6.0,
+     3.2,
+     0
+    ],
+    "tess": [
+     -5.0,
+     -1.6,
+     0
+    ],
+    "theo": [
+     -0.4,
+     -2.4,
+     0
+    ],
+    "skye": [
+     4.6,
+     -1.8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0.0,
+     "pose": "both_arms_up",
+     "face": "joy"
+    },
+    {
+     "who": "milo",
+     "do": "wave",
+     "at": 0.12,
+     "face": "joy"
+    },
+    {
+     "who": "zoe",
+     "do": "pose",
+     "at": 0.24,
+     "pose": "both_arms_up",
+     "face": "joy"
+    },
+    {
+     "who": "jax",
+     "do": "wave",
+     "at": 0.36,
+     "face": "joy"
+    },
+    {
+     "who": "tess",
+     "do": "pose",
+     "at": 0.48,
+     "pose": "both_arms_up",
+     "face": "joy"
+    },
+    {
+     "who": "theo",
+     "do": "wave",
+     "at": 0.6,
+     "face": "joy"
+    },
+    {
+     "who": "skye",
+     "do": "pose",
+     "at": 0.72,
+     "pose": "both_arms_up",
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:party",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "party",
+     "pos": [
+      0,
+      0,
+      -0.6
+     ],
+     "size": [
+      19,
+      2,
+      17
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     0.1,
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "That's when I realized.",
+   "set": "moon_top",
+   "place": {
+    "leo": [
+     0,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w2",
+     "turn": 10,
+     "nod": -6
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": -6,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "He wasn't hungry.",
+   "set": "moon_sky",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      0,
+      -34,
+      0
+     ],
+     "style": "moon",
+     "scale": 3.0,
+     "z": -10,
+     "face": [
+      [
+       "w1",
+       "sad",
+       0.6
+      ]
+     ],
+     "look": [
+      [
+       "w1",
+       -0.3,
+       -0.5
+      ]
+     ],
+     "blink": false
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      -19,
+      -8
+     ],
+     "size": [
+      19,
+      2,
+      27
+     ]
+    }
+   ]
+  },
+  {
+   "text": "He was lonely.",
+   "set": "moon_sky",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:far",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      0,
+      -60,
+      0
+     ],
+     "style": "moon:sad",
+     "scale": 2.4,
+     "z": -6,
+     "look": [
+      [
+       0,
+       0.3,
+       -0.8
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "far",
+     "pos": [
+      0,
+      -46,
+      -16
+     ],
+     "size": [
+      34,
+      2,
+      46
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A giant tear rolled down his face.",
+   "set": "moon_sky",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:eye",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      0,
+      -34,
+      0
+     ],
+     "style": "moon:sad",
+     "scale": 3.0,
+     "z": -10,
+     "look": [
+      [
+       0,
+       0,
+       -0.3
+      ]
+     ],
+     "blink": [
+      "w1"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "moon_tear",
+     "name": "tear",
+     "pos": [
+      -5.4,
+      -20.0,
+      5.2
+     ],
+     "yaw": 0,
+     "scale": 1.5,
+     "show": "w2",
+     "path": [
+      [
+       0,
+       -5.4,
+       -20.2,
+       0,
+       5.0
+      ],
+      [
+       "w2",
+       -5.4,
+       -20.2,
+       0,
+       5.0
+      ],
+      [
+       "w4",
+       -5.9,
+       -19.9,
+       0,
+       1.2
+      ],
+      [
+       "w6+0.35",
+       -6.2,
+       -21.6,
+       0,
+       -5.0
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "eye",
+     "pos": [
+      -2,
+      -19.0,
+      -6
+     ],
+     "size": [
+      16,
+      2,
+      19
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w2",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "\"I waved every night for a thousand years.",
+   "set": "moon_sky",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:wv",
+     "size": "medium",
+     "at": "w4",
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      0,
+      -34,
+      0
+     ],
+     "style": "moon:sad",
+     "scale": 3.0,
+     "z": -10,
+     "talk": [
+      [
+       0,
+       "w7+0.3"
+      ]
+     ]
+    },
+    {
+     "id": "hand",
+     "at": [
+      17,
+      -26,
+      0
+     ],
+     "style": "moonhand:open",
+     "scale": 2.2,
+     "z": -8,
+     "wave": [
+      [
+       0,
+       9
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      -19,
+      -8
+     ],
+     "size": [
+      19,
+      2,
+      27
+     ]
+    },
+    {
+     "name": "wv",
+     "pos": [
+      4,
+      -19,
+      -13
+     ],
+     "size": [
+      36,
+      2,
+      40
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Nobody ever waved back.\"",
+   "set": "moon_sky",
+   "place": {
+    "leo": [
+     -2.2,
+     2.6,
+     0
+    ],
+    "lily": [
+     2.2,
+     3.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "teary"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "teary"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "lily"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "palm",
+     "at": [
+      0,
+      -7.9799999999999995,
+      180
+     ],
+     "style": "moonhand:palm",
+     "scale": 4.6,
+     "z": -6.1
+    },
+    {
+     "id": "moon",
+     "at": [
+      0,
+      -40,
+      0
+     ],
+     "style": "moon:sad",
+     "scale": 3.0,
+     "z": -7,
+     "talk": [
+      [
+       0,
+       "w3+0.3"
+      ]
+     ]
+    },
+    {
+     "id": "hand",
+     "at": [
+      16,
+      -30,
+      0
+     ],
+     "style": "moonhand:open",
+     "scale": 2.0,
+     "z": -6,
+     "wave": [
+      [
+       0,
+       0.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Lily hugged his giant thumb.",
+   "set": "moon_top",
+   "place": {
+    "lily": [
+     -1.0,
+     3.3,
+     -52
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "arms.swing": [
+       88,
+       88
+      ],
+      "arms.raise": [
+       -14,
+       -14
+      ]
+     },
+     "face": "happy",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "lily",
+     "size": "medium",
+     "at": 0,
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "hand",
+     "at": [
+      -3.4,
+      1.6,
+      0
+     ],
+     "style": "moonhand:open",
+     "scale": 2.2,
+     "z": -4.8
+    }
+   ],
+   "not_shown": {
+    "hugged": "arms wrapped round the giant thumb (a pose; the hug verb needs two people)"
+   }
+  },
+  {
+   "text": "\"Next time, just say hi.\"",
+   "set": "moon_sky",
+   "place": {
+    "lily": [
+     0,
+     2.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "lily",
+     "do": "wave",
+     "at": "w3",
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "lily",
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "palm",
+     "at": [
+      0,
+      -7.9799999999999995,
+      180
+     ],
+     "style": "moonhand:palm",
+     "scale": 4.6,
+     "z": -6.1
+    },
+    {
+     "id": "moon",
+     "at": [
+      -6,
+      -40,
+      0
+     ],
+     "style": "moon",
+     "scale": 3.0,
+     "z": -7,
+     "face": [
+      [
+       "w3",
+       "grin",
+       0.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "So he carried everyone home.",
+   "set": "moon_street",
+   "place": {
+    "leo": [
+     -3.7,
+     1.0,
+     0
+    ],
+    "lily": [
+     0,
+     3.2,
+     0
+    ],
+    "kai": [
+     3.7,
+     1.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0.1,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0.1,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0.1,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       24
+      ],
+      [
+       "w4+0.3",
+       6.6
+      ]
+     ]
+    },
+    {
+     "who": "lily",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       24
+      ],
+      [
+       "w4+0.3",
+       6.6
+      ]
+     ]
+    },
+    {
+     "who": "kai",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       24
+      ],
+      [
+       "w4+0.3",
+       6.6
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:up",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "palm",
+     "at": [
+      0,
+      -4.640000000000001,
+      180
+     ],
+     "style": "moonhand:palm",
+     "scale": 4.8,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       17.6
+      ],
+      [
+       "w4+0.3",
+       0.2
+      ]
+     ]
+    },
+    {
+     "id": "moon",
+     "at": [
+      -8,
+      -75,
+      0
+     ],
+     "style": "moon:grin",
+     "scale": 4.2,
+     "z": 20,
+     "look": [
+      [
+       0,
+       0.2,
+       -0.7
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "up",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      21,
+      2,
+      33
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "Now, every night, the whole town looks up and waves.",
+   "set": "moon_street",
+   "place": {
+    "ben": [
+     -6.4,
+     2.6,
+     -20
+    ],
+    "mia": [
+     -2.2,
+     3.6,
+     -10
+    ],
+    "leo": [
+     2.2,
+     3.8,
+     10
+    ],
+    "lily": [
+     6.2,
+     3,
+     20
+    ],
+    "mayor": [
+     -4.3,
+     -0.8,
+     -10
+    ],
+    "gary": [
+     0,
+     -1.2,
+     0
+    ],
+    "dad": [
+     4.3,
+     -0.8,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "mayor",
+     "do": "wear",
+     "at": 0,
+     "item": "bucket_hat"
+    },
+    {
+     "who": "gary",
+     "do": "wear",
+     "at": 0,
+     "item": "sunglasses"
+    },
+    {
+     "who": "ben",
+     "do": "look",
+     "at": 0,
+     "nod": -16
+    },
+    {
+     "who": "mia",
+     "do": "look",
+     "at": 0,
+     "nod": -16
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -16
+    },
+    {
+     "who": "lily",
+     "do": "look",
+     "at": 0,
+     "nod": -16
+    },
+    {
+     "who": "mayor",
+     "do": "look",
+     "at": 0,
+     "nod": -16
+    },
+    {
+     "who": "gary",
+     "do": "look",
+     "at": 0,
+     "nod": -16
+    },
+    {
+     "who": "dad",
+     "do": "look",
+     "at": 0,
+     "nod": -16
+    },
+    {
+     "who": "ben",
+     "do": "wave",
+     "at": "w5+0.00",
+     "face": "joy"
+    },
+    {
+     "who": "mia",
+     "do": "wave",
+     "at": "w5+0.07",
+     "face": "joy"
+    },
+    {
+     "who": "leo",
+     "do": "wave",
+     "at": "w5+0.14",
+     "face": "joy"
+    },
+    {
+     "who": "lily",
+     "do": "wave",
+     "at": "w5+0.21",
+     "face": "joy"
+    },
+    {
+     "who": "mayor",
+     "do": "wave",
+     "at": "w8",
+     "face": "joy"
+    },
+    {
+     "who": "gary",
+     "do": "wave",
+     "at": "w8",
+     "face": "joy"
+    },
+    {
+     "who": "dad",
+     "do": "wave",
+     "at": "w8",
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:big",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:town",
+     "size": "medium",
+     "at": "w5",
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      -5,
+      -75,
+      0
+     ],
+     "style": "moon:grin",
+     "scale": 4.2,
+     "z": 17,
+     "look": [
+      [
+       0,
+       0,
+       -0.7
+      ]
+     ]
+    },
+    {
+     "id": "hand",
+     "at": [
+      19,
+      -62,
+      0
+     ],
+     "style": "moonhand:open",
+     "scale": 2.6,
+     "z": 16,
+     "wave": [
+      [
+       0,
+       9
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "big",
+     "pos": [
+      1.5,
+      -10,
+      0
+     ],
+     "size": [
+      23,
+      2,
+      38
+     ]
+    },
+    {
+     "name": "town",
+     "pos": [
+      0,
+      1,
+      0
+     ],
+     "size": [
+      17,
+      2,
+      19
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w5",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "But tonight, there were two moons.",
+   "set": "moon_street",
+   "place": {
+    "leo": [
+     -2,
+     5,
+     0
+    ],
+    "lily": [
+     2,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w4"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "lily",
+     "do": "look",
+     "at": 0,
+     "nod": -20
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:two",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      15,
+      -75,
+      0
+     ],
+     "style": "moon:grin",
+     "scale": 2.4,
+     "z": 8,
+     "look": [
+      [
+       0,
+       -0.8,
+       0.2
+      ]
+     ],
+     "blink": false
+    },
+    {
+     "id": "mom",
+     "at": [
+      -9,
+      -75,
+      0
+     ],
+     "style": "moon:mom",
+     "scale": 4.0,
+     "z": 24,
+     "look": [
+      [
+       0,
+       0.4,
+       -0.6
+      ]
+     ],
+     "blink": false,
+     "z_keys": [
+      [
+       "w2",
+       -45
+      ],
+      [
+       "w4",
+       24
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "two",
+     "pos": [
+      0,
+      -10,
+      0
+     ],
+     "size": [
+      30,
+      2,
+      46
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     "w2",
+     0.8
+    ],
+    [
+     "thud",
+     "w4",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "\"This is my mom,\" he said.",
+   "set": "moon_sky",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:both",
+     "size": "medium",
+     "at": 0,
+     "az": -3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "son",
+     "at": [
+      12.5,
+      -46,
+      0
+     ],
+     "style": "moon:smile",
+     "scale": 2.1,
+     "z": -14,
+     "talk": [
+      [
+       0,
+       "w3+0.2"
+      ]
+     ],
+     "look": [
+      [
+       "w3",
+       -0.8,
+       0.2
+      ]
+     ]
+    },
+    {
+     "id": "mom",
+     "at": [
+      -9,
+      -46,
+      0
+     ],
+     "style": "moon:mom",
+     "scale": 3.0,
+     "z": -6,
+     "look": [
+      [
+       "w1",
+       0.7,
+       -0.1
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "both",
+     "pos": [
+      1.0,
+      -31,
+      -14
+     ],
+     "size": [
+      41,
+      2,
+      42
+     ]
+    }
+   ]
+  },
+  {
+   "text": "She looked down at us.",
+   "set": "moon_sky",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:face",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "moon",
+     "at": [
+      0,
+      -34,
+      0
+     ],
+     "style": "moon:mom",
+     "scale": 3.0,
+     "z": -10,
+     "look": [
+      [
+       "w1",
+       0,
+       -0.9
+      ]
+     ],
+     "face": [
+      [
+       "w1",
+       {
+        "wide": 0.0,
+        "lid": 0.75,
+        "worry": -0.34,
+        "smile": -0.35
+       },
+       0.4
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "face",
+     "pos": [
+      0,
+      -19,
+      -8
+     ],
+     "size": [
+      19,
+      2,
+      27
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w1",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "\"So who's keeping my son up past his bedtime?\"",
+   "set": "moon_street",
+   "place": {
+    "leo": [
+     -2,
+     5,
+     0
+    ],
+    "lily": [
+     2,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w5",
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": "w5",
+     "pose": "shrug",
+     "face": "worried",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:mom",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:two",
+     "size": "medium",
+     "at": "w5",
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w7"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "mom",
+     "at": [
+      0,
+      -75,
+      0
+     ],
+     "style": "moon:mom",
+     "scale": 6.0,
+     "z": 11,
+     "talk": [
+      [
+       0,
+       "w8+0.4"
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.9
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "mom",
+     "pos": [
+      0,
+      -45,
+      12
+     ],
+     "size": [
+      48,
+      2,
+      60
+     ]
+    },
+    {
+     "name": "two",
+     "pos": [
+      0,
+      -10,
+      0
+     ],
+     "size": [
+      22,
+      2,
+      37
+     ]
+    }
+   ]
+  }
+ ]
+}

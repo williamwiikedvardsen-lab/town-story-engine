@@ -71,8 +71,46 @@ PROPS = {
     "map_pile":     dict(size=(3.0, 2.0, 0.4)),
     "pizza_box_open": dict(size=(2.4, 2.4, 2.6), hand=True),
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
+    # giant toys
+    "teddy_small":  dict(size=(1.1, 0.8, 1.9), hand=True),
+    "rubber_duck":  dict(size=(1.1, 1.6, 1.5), hand=True),
+    "doll_small":   dict(size=(0.9, 0.7, 1.8), hand=True),
+    "trash_can":    dict(size=(2.6, 2.6, 3.0)),
+    "wall_chunk":   dict(size=(2.4, 0.8, 2.4)),
+    "dollhouse":    dict(size=(1.0, 1.0, 0.2)),
+    # aura battles
+    "banana_peel":  dict(size=(2.2, 2.2, 0.7)),
+    "lone_shoe":    dict(size=(0.75, 1.5, 0.9)),
+    "fake_aura":    dict(size=(4.4, 0.15, 1.3)),
+    "medal":        dict(size=(1.0, 0.2, 1.8), hand=True),
+    # the guard booth (gate_booth set)
+    "lamp_post":    dict(size=(1.2, 2.4, 11.0)),
+    "moon_tear":    dict(size=(1.4, 1.4, 2.2)),
+    # worn on the head: {"who": "mayor", "do": "wear", "item": "bucket_hat"}
+    "bucket_hat":   dict(size=(2.0, 2.0, 1.9)),
+    "sunglasses":   dict(size=(1.4, 0.5, 0.5)),
+    "win_leaf":     dict(size=(4.0, 0.3, 9.0)),
+    "hd_door":      dict(size=(5.0, 0.4, 9.6)),
+    "lollipop":     dict(size=(1.7, 0.4, 3.6), hand=True),
+    "hockey_stick": dict(size=(0.3, 1.6, 5.4), hand=True, grip=(0.0, 0.0, -1.7)),
+    "glue_bottle":  dict(size=(0.9, 0.6, 1.9), hand=True),
+    "dentures":     dict(size=(1.5, 0.9, 0.9), hand=True),
+    "baby_tooth":   dict(size=(1.1, 1.0, 1.6)),
+    "tooth_string": dict(size=(1.0, 0.05, 0.1)),
+    "pillow_hd":    dict(size=(4.2, 2.6, 1.1)),
+    "hockey_puck":  dict(size=(1.0, 1.0, 0.35)),
+    "mustache":     dict(size=(1.5, 0.4, 0.5)),
+    "can_lid":      dict(size=(3.1, 3.1, 1.6)),
+    "disco_hat":    dict(size=(2.5, 2.5, 3.0)),
+    "soccer_ball_hd": dict(size=(1.3, 1.3, 1.3)),
+    "dodgeball":    dict(size=(1.6, 1.6, 1.6)),
+    "lever_box":    dict(size=(1.5, 1.1, 2.7)),
+    "lever":        dict(size=(0.8, 0.8, 2.2)),
+    "glowing_brick": dict(size=(1.3, 0.75, 0.65), hand=True),
+    "booth_door":   dict(size=(4.0, 0.5, 7.4)),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
+WEAR = ("bucket_hat", "sunglasses", "mustache", "can_lid", "disco_hat")          # origin = the middle of the head
 
 # Furniture tops per set: name -> (x0, y0, x1, y1, z). A prop "on" one gets z = top and x/y clamped inside.
 SURFACES = {

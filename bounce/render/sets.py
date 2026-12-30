@@ -62,6 +62,16 @@ LOOKS = {
         ambient=dict(color="#f2e4ec", strength=0.9),
     ),
 }
+LOOKS["moon_night"] = dict(LOOKS["night"], night=True, contrast=0.08, haze=dict(color="#0c1a2c", start=60.0, scale=160.0, max=0.35),   # Mister Moon stays sharp
+                           dof=((18.0, 0.0), (10.0, 1.2), (5.5, 3.0)))
+LOOKS["space"] = dict(LOOKS["night"], night=True, haze=None, dof=((18.0, 0.0), (10.0, 1.0), (5.5, 2.5)),
+                      sun=dict(energy=4.2, elev=42.0, az=35.0, color="#fff6e6", angle=0.6), ambient=dict(color="#7f86c8", strength=0.42))
+LOOKS["nice_day"] = dict(LOOKS["day"], haze=dict(color="#cfe6f7", start=90.0, scale=260.0, max=0.45),   # detailed town: warm morning sun on the house fronts
+                         sun=dict(energy=3.3, elev=37.0, az=-30.0, color="#ffeccd", angle=1.2), ambient=dict(color="#c3d0f2", strength=0.6),
+                         dof=((18.0, 0.0), (10.0, 0.8), (5.5, 2.5)))
+LOOKS["storm_day"] = dict(LOOKS["nice_day"], exposure=-0.12, haze=dict(color="#6f7a94", start=70.0, scale=200.0, max=0.6),   # the sky goes dark
+                          sun=dict(energy=1.5, elev=45.0, az=-25.0, color="#cfd8ff", angle=6.0), ambient=dict(color="#8f9cc8", strength=0.55),
+                          sky=[(0.0, "#8a93ab"), (0.1, "#6a7590"), (0.4, "#434d68"), (1.0, "#262d42")], clouds=[(0.4, "#3b4358"), (0.75, "#7d879f")])
 LOOKS["hall"] = dict(          # school interiors: bright even fluorescent key, clean whites, colour from the props
     exposure=0.05, sat=1.05, contrast=0.04, lift=(0.0, 0.0, 0.0),
     bloom=0.35, bloom_threshold=0.92, bloom_size=0.5, haze=None,
@@ -80,6 +90,14 @@ LOOKS["room"] = dict(          # bedroom: warm lamp + window daylight
     dof=((16.0, 0.0), (10.0, 3.0), (5.5, 5.5)),
     sun=dict(energy=0.0, elev=40.0, az=-30.0, color="#fff1dc", angle=4.0, shadow=False),
     ambient=dict(color="#f6ecf0", strength=0.6), lights=1.0)
+LOOKS["high_sky"] = dict(LOOKS["nice_day"], sun=dict(LOOKS["nice_day"]["sun"], shadow=False))
+LOOKS["toy_room"] = dict(LOOKS["room"], exposure=0.1, sun=dict(energy=2.2, elev=48.0, az=-32.0, color="#ffe6c4", angle=5.0), ambient=dict(color="#d8cdea", strength=0.55),
+                         dof=((18.0, 0.0), (10.0, 1.0), (5.5, 3.0)))
+LOOKS["fairy_room"] = dict(LOOKS["night"], night=True, haze=None, bloom=0.5, dof=((18.0, 0.0), (10.0, 0.8), (5.5, 2.5)), exposure=0.15,      # bedroom at midnight
+                           sun=dict(energy=0.9, elev=42.0, az=28.0, color="#aebfff", angle=4.0), ambient=dict(color="#7f8fe0", strength=0.42))
+LOOKS["fairy_hall"] = dict(LOOKS["fairy_room"], exposure=0.1, sun=dict(energy=1.1, elev=48.0, az=-30.0, color="#d9c8ff", angle=5.0), ambient=dict(color="#9a7fd6", strength=0.45))
+LOOKS["fairy_sky"] = dict(LOOKS["space"], sun=dict(energy=2.2, elev=40.0, az=35.0, color="#dfe4ff", angle=1.0, shadow=False), ambient=dict(color="#8f8fe0", strength=0.5))
+LOOKS["nice_night"] = dict(LOOKS["moon_night"], sun=dict(energy=1.7, elev=42.0, az=-32.0, color="#b9c8ff", angle=2.0), ambient=dict(color="#6a7ad0", strength=0.5), exposure=0.1)
 LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long shadows (the maze gates closing)
     exposure=0.05, sat=1.15, contrast=0.06, lift=(0.01, 0.0, 0.0),
     bloom=0.45, bloom_threshold=0.85, bloom_size=0.6,
@@ -1228,7 +1246,7 @@ def _sign(p, fps):
     rim = box("sign_rim", (0, -0.03, 0), (w + 0.3, 0.2, 1.7 * sz + 0.3), emit_mat("sign_rim", p.get("color", "#facc15"), 1.5),
               bevel=0.4)
     rim.parent = root
-    t = sets_school.text(txt, (0, 0.2, -0.45 * sz), 1.15 * sz, "#ffffff", emit=2.5)
+    t = sets_school.text(txt, (0, 0.2, -0.03 * sz), 1.15 * sz, "#ffffff", emit=2.5)
     t.parent = root
     root.location = (x, y, z)
     s0 = p.get("show", 0.0)
@@ -1238,7 +1256,42 @@ def _sign(p, fps):
     return root
 
 
+def _aura(p, fps):
+    """Aura number over a head (plan "aura"): glowing text on a dark pill, turned to the camera, following the body."""
+    import sets_school
+    keys, path = p["keys"], p["track"]
+    for i, (t0, txt, col) in enumerate(keys):
+        t1 = keys[i + 1][0] if i + 1 < len(keys) else 1e9
+        if p.get("off") is not None:
+            t1 = min(t1, p["off"])
+        root = bpy.data.objects.new("aura", None)
+        bpy.context.scene.collection.objects.link(root)
+        w = 0.44 * len(txt) - 0.24 * txt.count(",") + 0.55
+        parts = [box("aura_rim", (0, -0.04, 0), (w + 0.2, 0.1, 1.2), emit_mat("aura_rim", col, 1.4), bevel=0.05),
+                 box("aura_pan", (0, 0, 0), (w, 0.14, 1.0), emit_mat("aura_pan", "#0b1020", 1.0), bevel=0.05),
+                 sets_school.text(txt, (0, 0.12, -0.03), 0.72, col, emit=2.2)]
+        for o in parts:
+            o.parent = root
+            o.visible_shadow = False
+        c = root.constraints.new("LOCKED_TRACK")
+        c.target, c.track_axis, c.lock_axis = bpy.context.scene.camera, "TRACK_Y", "LOCK_Z"
+        f0, f1 = int(round(t0 * fps)), int(round(min(t1, len(path) / fps) * fps))
+        for f in range(max(0, f0), max(f0 + 1, f1)):
+            x, y, z = path[min(f, len(path) - 1)]
+            u = (f - f0) / fps
+            s = (1.0 if i == 0 else 1.0 + 0.45 * max(0.0, 1 - u / 0.22))
+            root.location, root.scale = (x, y, z + 6.75), (s, s, s)
+            root.keyframe_insert("location", frame=f + 1)
+            root.keyframe_insert("scale", frame=f + 1)
+        for o in parts:
+            for f, hid in ((0, True), (f0 + 1, False), (f1 + 1, True)):
+                o.hide_render = hid
+                o.keyframe_insert("hide_render", frame=f)
+
+
 def prop(p, fps=24):
+    if p.get("kind") == "aura":
+        return _aura(p, fps)
     if p.get("kind") == "sign":
         r = _sign(p, fps)
         obs = _all_children(r)
@@ -1265,6 +1318,8 @@ def prop(p, fps=24):
             import creatures
             if creatures.is_bug(p.get("style", "turkey")):        # cooties bugs (render/creatures.py)
                 r = creatures.build(p["style"], (x, y, z), p.get("yaw", 0), p.get("scale", 1.0))
+                if p.get("anim"):                              # Mister Moon: face / hand numbers for every frame
+                    (creatures.fairy_kit if p["style"].startswith("fairy") else creatures.claw_kit if p["style"].startswith("claw") else creatures.moon_giant).animate(r, p["anim"], p.get("anim_fps", 24))
             else:
                 import sets_school
                 r = sets_school.turkey((x, y, z), p.get("yaw", 0), p.get("scale", 1.0), p.get("style", "turkey"))
@@ -1296,7 +1351,7 @@ def prop(p, fps=24):
         if p.get("kind") == "turkey" and p.get("path"):
             sc = p.get("scale", 1.0) * (p.get("size_mult", 1.0))
             MOVERS.append(dict(objs=_all_children(r), keys=[(k[0], k[1], k[2], k[4] if len(k) > 4 else z)
-                                                             for k in p["path"]], half=(1.6 * sc, 1.6 * sc, 1.9 * sc),
+                                                             for k in p["path"]], half=(0.01, 0.01, 0.01) if str(p.get("style")).startswith(("moon", "claw", "fairy")) else (1.6 * sc, 1.6 * sc, 1.9 * sc),
                                vis=p.get("vis")))
         if p.get("vis") and p.get("kind") != "turkey":   # timed visibility keys (turkeys: per-frame, see MOVERS)
             obs = _all_children(r)

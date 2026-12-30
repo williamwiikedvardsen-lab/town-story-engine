@@ -1,0 +1,7 @@
+# She Never SMILES
+rule: if you lose a tooth, the Tooth Fairy takes you too
+loophole: the fairy can't touch fake teeth -> Grandpa's false teeth beat her
+cast: I (Leo = red), Lily (little sister), Dad, Grandpa, the Tooth Fairy (new creature, mouth stays shut until the reveal)
+
+## Script
+In this town, if you lose a tooth, the Tooth Fairy takes you too. She comes at midnight. And nobody has ever seen her smile. So we never eat candy. We never play hockey. And my dad glued his teeth in. I'm Leo, and my little sister Lily had a wobbly tooth. "Whatever you do, don't sneeze," I said. She sneezed. The tooth flew across the room. Then the clock hit midnight. The window opened. Long, bony fingers came in. And there she was. She grabbed Lily, and flew off into the night. Mom screamed. Dad fainted. But Grandpa just laughed. "She can't touch fake teeth," he said. And he gave me his. So I tied my tooth to the door. Slam! I put it under my pillow. And I waited. "Take me too," I whispered. She did. We flew past the moon, to a castle made of teeth. All the missing kids were trapped in giant jars. "Leo!" Lily yelled. The fairy leaned in close. She reached for me. So I pulled out Grandpa's teeth. She screamed! The teeth jumped out of my hand. They chased her around the castle. And they bit her right on the nose. Crash! Every jar broke. We were free! Then the fairy started to cry. "I just wanted teeth of my own," she said. She opened her mouth. It was empty. So I gave her Grandpa's. She flew us all home. Now the Tooth Fairy smiles every night. And that's even scarier.

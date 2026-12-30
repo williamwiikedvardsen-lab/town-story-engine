@@ -186,7 +186,7 @@ ROOF_COLS = ("#b5452f", "#3f5f8a", "#6b4a2f", "#2f6b4a")
 
 def houses(B, m, rng, spots, night=False):
     """Simple chunky houses: spots (x, y, yaw_deg in 0/90/180/270, scale). Front door faces local +y."""
-    win = emit_mat("mz_window", "#ffd98a", 2.4 if night else 0.6)
+    win = m.get("window") or emit_mat("mz_window", "#ffd98a", 2.4 if night else 0.6)
     for (x, y, yaw, s) in spots:
         w, d, h = 12 * s, 10 * s, 8 * s
         if yaw % 180:

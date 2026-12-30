@@ -54,8 +54,11 @@ if not args.only_post:
         if args.quality:
             cmd += ["--quality", args.quality]
         env = dict(os.environ, SEG=str(i))
-        r = subprocess.run(cmd, env=env, capture_output=True, text=True)
-        ok = "done ->" in r.stdout
+        for attempt in range(3):            # Blender can crash at random without a graphics card: try again
+            r = subprocess.run(cmd, env=env, capture_output=True, text=True)
+            ok = "done ->" in r.stdout
+            if ok:
+                break
         print("segment %d %s %s" % (i, story.SEGMENTS[i][0], "ok" if ok else "FAILED"), flush=True)
         if not ok:
             print(r.stdout[-2000:], r.stderr[-2000:], flush=True)
@@ -112,6 +115,11 @@ caps = []
 for k, w in enumerate(words):
     t0 = times[k][0]
     t1 = times[k + 1][0] if k + 1 < len(words) else tm["duration"]
+    for g0, g1 in tm.get("gaps", []):          # dance breaks carry no captions
+        if t0 < g1 and t1 > g0:
+            t1 = min(t1, g0)
+    if t1 <= t0:
+        continue
     text = w.strip('".,!?;:¿¡').lower()
     if text:
         caps.append([t0, t1, text, "word"])

@@ -1,0 +1,25 @@
+{
+ "use": "guard's room at the entry of a town in the sky: foggy window, lever, door, deciding who to let in; look day / dusk",
+ "look": "day",
+ "surface": "wood",
+ "ambience": null,
+ "stage": [
+  -10,
+  -10,
+  10,
+  12
+ ],
+ "lanes": [],
+ "spots": [],
+ "regions": [
+  [
+   [
+    -300,
+    -300,
+    300,
+    0
+   ],
+   "grass"
+  ]
+ ]
+}

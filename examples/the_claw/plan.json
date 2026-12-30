@@ -1,0 +1,7179 @@
+{
+ "cast": {
+  "dad": "dad",
+  "kai2": "kai",
+  "grandma": "grandma",
+  "milo2": "milo",
+  "milo": "milo",
+  "skye": "skye",
+  "ivy": "ivy",
+  "kai": "kai",
+  "zoe": "zoe",
+  "nora": "nora",
+  "jax": "jax",
+  "nora2": "nora",
+  "leo": "red",
+  "theo": "theo",
+  "theo2": "theo",
+  "ben": "ben",
+  "mia": "mia",
+  "rosa": "rosa",
+  "dex": "dex",
+  "lily": "lily",
+  "tess2": "tess",
+  "remy": "remy",
+  "tess": "tess"
+ },
+ "beats": [
+  {
+   "text": "In this town, a giant claw takes one kid every day.",
+   "set": "nice_street",
+   "place": {
+    "milo": [
+     0,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "milo",
+     "do": "look",
+     "at": 0,
+     "nod": -28
+    },
+    {
+     "who": "milo",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": "w3",
+     "pose": "hands_on_head",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "milo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       "w6",
+       0
+      ],
+      [
+       "w9",
+       36
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:grab",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w6"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      3,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       17
+      ],
+      [
+       0.7,
+       0
+      ],
+      [
+       "w6",
+       0
+      ],
+      [
+       "w9",
+       36
+      ]
+     ],
+     "open": [
+      [
+       "w4",
+       0,
+       0.3
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.9
+      ]
+     ],
+     "shake": [
+      [
+       "w4+0.2",
+       "w6"
+      ]
+     ],
+     "blink": false
+    }
+   ],
+   "frames": [
+    {
+     "name": "grab",
+     "pos": [
+      0,
+      3,
+      0
+     ],
+     "size": [
+      9,
+      2,
+      15
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0.1,
+     1.0
+    ],
+    [
+     "thud",
+     0.7,
+     1.2
+    ],
+    [
+     "whoosh",
+     "w6",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "And they never come back.",
+   "set": "nice_street",
+   "place": {
+    "nora": [
+     -42,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "nora",
+     "do": "look",
+     "at": 0,
+     "nod": -28
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": "w3",
+     "pose": "hands_on_face",
+     "face": "terror",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "nora",
+     "size": "medium",
+     "at": 0,
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      -33,
+      -14,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 22,
+     "z_keys": [
+      [
+       0,
+       16
+      ],
+      [
+       1.3,
+       60
+      ]
+     ],
+     "open": [
+      [
+       0,
+       0,
+       0.01
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "So every morning, everyone tries to look boring.",
+   "set": "nice_street",
+   "place": {
+    "ben": [
+     37.6,
+     2.6,
+     0
+    ],
+    "nora": [
+     42,
+     3.4,
+     0
+    ],
+    "dad": [
+     46.4,
+     2.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ben",
+     "do": "face",
+     "at": 0,
+     "face": "neutral"
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "at": 0,
+     "face": "neutral"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "at": 0,
+     "face": "neutral"
+    },
+    {
+     "who": "ben",
+     "do": "pose",
+     "at": "w4",
+     "pose": "arms_crossed",
+     "keep": true,
+     "face": "bored"
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": "w5",
+     "pose": "shrug",
+     "keep": true
+    },
+    {
+     "who": "dad",
+     "do": "look",
+     "at": 0,
+     "turn": 18
+    },
+    {
+     "who": "dad",
+     "do": "look",
+     "at": "w5",
+     "turn": -18
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "ben",
+      "nora",
+      "dad"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "punch": "w6",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "Max dresses up as a trash can.",
+   "set": "nice_street",
+   "place": {
+    "jax": [
+     42,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "jax",
+     "do": "wear",
+     "at": 0,
+     "item": "can_lid"
+    },
+    {
+     "who": "jax",
+     "do": "face",
+     "at": 0,
+     "face": "neutral"
+    },
+    {
+     "who": "jax",
+     "do": "look",
+     "at": "w2",
+     "turn": 22
+    },
+    {
+     "who": "jax",
+     "do": "look",
+     "at": "w4",
+     "turn": -22
+    },
+    {
+     "who": "jax",
+     "do": "face",
+     "at": "w5",
+     "face": "smug"
+    }
+   ],
+   "shots": [
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w5"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "can",
+     "at": [
+      42,
+      4,
+      0
+     ],
+     "style": "clawcan",
+     "scale": 1
+    }
+   ],
+   "sfx": [
+    [
+     "hit_soft_light",
+     0.1,
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "Zoe hides in the mailbox.",
+   "set": "nice_street",
+   "place": {
+    "zoe": [
+     -42,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "zoe",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "zoe",
+     "do": "look",
+     "at": "w1",
+     "turn": 24
+    },
+    {
+     "who": "zoe",
+     "do": "look",
+     "at": "w3",
+     "turn": -20
+    }
+   ],
+   "shots": [
+    {
+     "on": "zoe",
+     "size": "medium",
+     "at": 0,
+     "az": -7,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "post",
+     "at": [
+      -42,
+      4,
+      0
+     ],
+     "style": "clawpost",
+     "scale": 1
+    }
+   ]
+  },
+  {
+   "text": "And Grandma wears a fake mustache, just in case.",
+   "set": "nice_street",
+   "place": {
+    "grandma": [
+     -42,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "grandma",
+     "do": "wear",
+     "at": 0,
+     "item": "mustache"
+    },
+    {
+     "who": "grandma",
+     "do": "face",
+     "at": 0,
+     "face": "neutral"
+    },
+    {
+     "who": "grandma",
+     "do": "pose",
+     "at": "w2",
+     "pose": "hips",
+     "keep": true
+    },
+    {
+     "who": "grandma",
+     "do": "look",
+     "at": "w5",
+     "turn": 16,
+     "nod": 5
+    },
+    {
+     "who": "grandma",
+     "do": "face",
+     "at": "w5",
+     "face": "smug"
+    }
+   ],
+   "shots": [
+    {
+     "on": "grandma",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "grandma",
+     "size": "close",
+     "at": "w4",
+     "az": -5,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "ding",
+     "w5",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "I'm Leo, and I never get picked.",
+   "set": "nice_street",
+   "place": {
+    "leo": [
+     42,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wave",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w3",
+     "pose": "shrug",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w3",
+     "face": "sad"
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": -6,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "Not for soccer.",
+   "set": "nice_street",
+   "place": {
+    "kai": [
+     -88.8,
+     2.6,
+     -20
+    ],
+    "tess": [
+     -85.6,
+     3.2,
+     -12
+    ],
+    "leo": [
+     -79.2,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "high_five",
+     "at": 0.1,
+     "to": "tess"
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "tess",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "sad"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": 14
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "kai",
+      "tess",
+      "leo"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "soccer_ball_hd",
+     "name": "soccer_ball",
+     "pos": [
+      -82.4,
+      5.2,
+      0.2
+     ],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "text": "Not for dodgeball.",
+   "set": "nice_street",
+   "place": {
+    "leo": [
+     -82.4,
+     3.4,
+     20
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "leo",
+     "do": "fall_back",
+     "at": "w2",
+     "face": "dizzy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:db",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "db",
+     "pos": [
+      -82.6,
+      2,
+      0
+     ],
+     "size": [
+      10,
+      2,
+      12
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "dodgeball",
+     "name": "ball",
+     "pos": [
+      -93,
+      5,
+      3
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       -94,
+       6,
+       0,
+       3.2
+      ],
+      [
+       "w2",
+       -83.2,
+       4.4,
+       200,
+       3.4
+      ],
+      [
+       "w2+0.35",
+       -88.5,
+       6.6,
+       500,
+       0.2
+      ],
+      [
+       30,
+       -90,
+       7,
+       560,
+       0.2
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "hit_soft_light",
+     "w2",
+     1.1
+    ]
+   ]
+  },
+  {
+   "text": "Not even by the claw.",
+   "set": "nice_street",
+   "place": {
+    "leo": [
+     0,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -22
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "happy",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w3",
+     "face": "sad"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w4",
+     "nod": 12
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:grab",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 6,
+     "look": [
+      [
+       0,
+       0,
+       -0.8
+      ],
+      [
+       "w2",
+       0.9,
+       0
+      ],
+      [
+       "w3",
+       0,
+       0.9
+      ]
+     ],
+     "z_keys": [
+      [
+       0,
+       7
+      ],
+      [
+       "w2",
+       6
+      ],
+      [
+       "w4+0.3",
+       24
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       0.55,
+       0.01
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "grab",
+     "pos": [
+      0,
+      3,
+      0
+     ],
+     "size": [
+      9,
+      2,
+      16
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w3",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "My best friend Mia always gets picked first.",
+   "set": "nice_street",
+   "place": {
+    "mia": [
+     -39.6,
+     4.2,
+     0
+    ],
+    "leo": [
+     -44.8,
+     3.0,
+     -10
+    ],
+    "kai": [
+     -35,
+     2.4,
+     30
+    ],
+    "tess": [
+     -49,
+     2,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "mia",
+     "do": "wave",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "kai",
+     "do": "point",
+     "at": "w4",
+     "xy": [
+      -39.6,
+      4.2
+     ],
+     "face": "joy"
+    },
+    {
+     "who": "tess",
+     "do": "point",
+     "at": "w4+0.15",
+     "xy": [
+      -39.6,
+      4.2
+     ],
+     "face": "joy"
+    },
+    {
+     "who": "leo",
+     "do": "point",
+     "at": "w5",
+     "xy": [
+      -39.6,
+      4.2
+     ],
+     "face": "happy"
+    },
+    {
+     "who": "mia",
+     "do": "pose",
+     "at": "w5",
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "mia"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": [
+      "tess",
+      "leo",
+      "mia",
+      "kai"
+     ],
+     "size": "medium",
+     "at": "w4",
+     "az": -3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w6",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "And there's one weird rule: the claw can only carry one kid.",
+   "set": "nice_street",
+   "place": {
+    "nora": [
+     42,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "nora",
+     "do": "look",
+     "at": 0,
+     "nod": -20
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": "w8",
+     "pose": "hands_on_head",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "nora",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       "w9",
+       0
+      ],
+      [
+       "w11+0.3",
+       9
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "nora",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:grab",
+     "size": "medium",
+     "at": "w5",
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      42,
+      3,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       24
+      ],
+      [
+       "w5",
+       12
+      ],
+      [
+       "w7",
+       0
+      ],
+      [
+       "w9",
+       0
+      ],
+      [
+       "w11+0.3",
+       9
+      ]
+     ],
+     "open": [
+      [
+       "w8",
+       0,
+       0.25
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.9
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "grab",
+     "pos": [
+      42,
+      3,
+      0
+     ],
+     "size": [
+      9,
+      2,
+      15
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w7",
+     0.8
+    ]
+   ],
+   "signs": [
+    {
+     "text": "1 KID",
+     "pos": [
+      42,
+      5.6,
+      3.6
+     ],
+     "show": "w10",
+     "size": 1.5,
+     "color": "#ffd23f",
+     "sfx": "ui_pop"
+    }
+   ]
+  },
+  {
+   "text": "On Monday, it grabbed two.",
+   "set": "nice_street",
+   "place": {
+    "kai": [
+     120.1,
+     3,
+     0
+    ],
+    "tess": [
+     123.9,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "tess",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": "w2",
+     "pose": "hands_on_head",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "tess",
+     "do": "pose",
+     "at": "w2",
+     "pose": "hands_on_head",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "kai",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       "w3",
+       0
+      ],
+      [
+       "w4+0.4",
+       7
+      ]
+     ]
+    },
+    {
+     "who": "tess",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       "w3",
+       0
+      ],
+      [
+       "w4+0.4",
+       7
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:grab",
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      122,
+      3,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.35,
+     "z": -1.0,
+     "z_keys": [
+      [
+       0,
+       12
+      ],
+      [
+       "w2",
+       -1
+      ],
+      [
+       "w3",
+       -1
+      ],
+      [
+       "w4+0.4",
+       6
+      ]
+     ],
+     "open": [
+      [
+       "w3",
+       0.25,
+       0.2
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.9
+      ]
+     ],
+     "shake": [
+      [
+       "w3",
+       9
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "grab",
+     "pos": [
+      122,
+      3,
+      0
+     ],
+     "size": [
+      11,
+      2,
+      20
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w2",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "It dropped them both on the bakery.",
+   "set": "nice_street",
+   "place": {
+    "kai": [
+     77.4,
+     -17.4,
+     0
+    ],
+    "tess": [
+     90.6,
+     -17.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "tess",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "kai",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       44
+      ],
+      [
+       0.35,
+       44
+      ],
+      [
+       "w5",
+       16.2
+      ]
+     ]
+    },
+    {
+     "who": "tess",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       44
+      ],
+      [
+       0.35,
+       44
+      ],
+      [
+       "w5",
+       16.2
+      ]
+     ]
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "at": "w5+0.2",
+     "face": "dizzy"
+    },
+    {
+     "who": "tess",
+     "do": "face",
+     "at": "w5+0.2",
+     "face": "dizzy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:bake",
+     "size": "medium",
+     "at": 0,
+     "az": -3,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w5"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      84,
+      -17,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.6,
+     "z": 40,
+     "z_keys": [
+      [
+       0,
+       40
+      ],
+      [
+       "w5",
+       50
+      ]
+     ],
+     "open": [
+      [
+       0,
+       0.2,
+       0.01
+      ],
+      [
+       0.3,
+       1,
+       0.2
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -1
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "bake",
+     "pos": [
+      84,
+      -14,
+      0
+     ],
+     "size": [
+      22,
+      2,
+      34
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0.3,
+     0.9
+    ],
+    [
+     "thud",
+     "w5",
+     1.3
+    ]
+   ]
+  },
+  {
+   "text": "Then on Friday, the sky went dark.",
+   "set": "nice_street_dark",
+   "place": {
+    "leo": [
+     -2.4,
+     4,
+     0
+    ],
+    "mia": [
+     2.4,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w4",
+     "nod": -28
+    },
+    {
+     "who": "mia",
+     "do": "look",
+     "at": "w4",
+     "nod": -28
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "mia",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w6"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:st",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "st",
+     "pos": [
+      0,
+      3,
+      0
+     ],
+     "size": [
+      11,
+      2,
+      18
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "The claw came down.",
+   "set": "nice_street_dark",
+   "place": {
+    "leo": [
+     -4.6,
+     4,
+     0
+    ],
+    "mia": [
+     2.4,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -28
+    },
+    {
+     "who": "mia",
+     "do": "look",
+     "at": 0,
+     "nod": -28
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "mia",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:st",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 8,
+     "z_keys": [
+      [
+       0,
+       34
+      ],
+      [
+       "w3+0.35",
+       9
+      ]
+     ],
+     "turn": [
+      [
+       0,
+       -30,
+       0.01
+      ],
+      [
+       "w3",
+       0,
+       0.5
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.9
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "st",
+     "pos": [
+      0,
+      2,
+      0
+     ],
+     "size": [
+      13,
+      2,
+      24
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "And it stopped right above Mia.",
+   "set": "nice_street_dark",
+   "place": {
+    "mia": [
+     0,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mia",
+     "do": "look",
+     "at": 0,
+     "nod": -30
+    },
+    {
+     "who": "mia",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "mia",
+     "do": "dance",
+     "at": "w3",
+     "kind": "shiver"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:grab",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      3,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 5,
+     "z_keys": [
+      [
+       0,
+       8
+      ],
+      [
+       "w2",
+       5
+      ]
+     ],
+     "walk": [],
+     "look": [
+      [
+       0,
+       0.7,
+       -0.5
+      ],
+      [
+       "w3",
+       0,
+       -0.9
+      ]
+     ],
+     "lid": [
+      [
+       "w4",
+       0.6,
+       0.3
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "grab",
+     "pos": [
+      0,
+      3,
+      0
+     ],
+     "size": [
+      8,
+      2,
+      16
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w2",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "\"Leo, help!\"",
+   "set": "nice_street_dark",
+   "place": {
+    "mia": [
+     0,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mia",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "mia",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "rarm.swing": 95,
+      "larm.swing": 95
+     },
+     "face": "scream",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "mia",
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w1"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      3,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 0.2,
+     "open": [
+      [
+       0,
+       0.35,
+       0.01
+      ],
+      [
+       0.2,
+       0,
+       0.2
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "It grabbed her, and pulled her up into the clouds.",
+   "set": "nice_street_dark",
+   "place": {
+    "mia": [
+     0,
+     3,
+     0
+    ],
+    "leo": [
+     -5.6,
+     4,
+     -40
+    ]
+   },
+   "do": [
+    {
+     "who": "mia",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "mia",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       "w3",
+       0
+      ],
+      [
+       "w9+0.2",
+       44
+      ]
+     ]
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -10
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w4",
+     "nod": -30
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w4",
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:st",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      3,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       0
+      ],
+      [
+       "w3",
+       0
+      ],
+      [
+       "w9+0.2",
+       44
+      ]
+     ],
+     "open": [
+      [
+       0,
+       0.3,
+       0.01
+      ],
+      [
+       0.05,
+       0,
+       0.2
+      ]
+     ],
+     "shake": [
+      [
+       0.2,
+       "w3"
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.8
+      ],
+      [
+       "w4",
+       0.8,
+       0
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "st",
+     "pos": [
+      -1,
+      3,
+      0
+     ],
+     "size": [
+      14,
+      2,
+      25
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     0.1,
+     1.0
+    ],
+    [
+     "whoosh",
+     "w3",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "Everyone ran inside.",
+   "set": "nice_street_dark",
+   "place": {
+    "ben": [
+     -3,
+     1,
+     0
+    ],
+    "nora": [
+     3,
+     1,
+     0
+    ],
+    "zoe": [
+     -8,
+     -3,
+     0
+    ],
+    "dad": [
+     8,
+     -3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ben",
+     "do": "run",
+     "at": 0.0,
+     "to": [
+      -16,
+      6
+     ]
+    },
+    {
+     "who": "nora",
+     "do": "run",
+     "at": 0.04,
+     "to": [
+      16,
+      6
+     ]
+    },
+    {
+     "who": "zoe",
+     "do": "run",
+     "at": 0.08,
+     "to": [
+      -22,
+      -3
+     ]
+    },
+    {
+     "who": "dad",
+     "do": "run",
+     "at": 0.12,
+     "to": [
+      22,
+      -3
+     ]
+    },
+    {
+     "who": "ben",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "zoe",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "ben",
+     "do": "pose",
+     "at": 0.0,
+     "pose": {
+      "arms.swing": [
+       165,
+       165
+      ]
+     },
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": 0.05,
+     "pose": {
+      "arms.swing": [
+       165,
+       165
+      ]
+     },
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "zoe",
+     "do": "pose",
+     "at": 0.1,
+     "pose": {
+      "arms.swing": [
+       165,
+       165
+      ]
+     },
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "dad",
+     "do": "pose",
+     "at": 0.15000000000000002,
+     "pose": {
+      "arms.swing": [
+       165,
+       165
+      ]
+     },
+     "face": "scream",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:st",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "st",
+     "pos": [
+      0,
+      2,
+      0
+     ],
+     "size": [
+      16,
+      2,
+      20
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "But I didn't.",
+   "set": "nice_street_dark",
+   "place": {
+    "leo": [
+     0,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "angry"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w1",
+     "pose": "hips",
+     "face": "angry",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": -5,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w2"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "I put on the shiniest thing I had.",
+   "set": "nice_street_dark",
+   "place": {
+    "leo": [
+     0,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": "w2",
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "smug"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w4",
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w4",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "\"Hey, claw!",
+   "set": "nice_street_dark",
+   "place": {
+    "leo": [
+     0,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -20
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "leo",
+     "do": "wave",
+     "at": 0,
+     "face": "scream"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:st",
+     "size": "medium",
+     "at": 0,
+     "az": -3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      7,
+      -16,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.3,
+     "z": 22,
+     "open": [
+      [
+       0,
+       0.2,
+       0.01
+      ]
+     ],
+     "turn": [
+      [
+       0,
+       150,
+       0.01
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "st",
+     "pos": [
+      1.5,
+      2,
+      0
+     ],
+     "size": [
+      12,
+      2,
+      19
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Pick me!\"",
+   "set": "nice_street_dark",
+   "place": {
+    "leo": [
+     0,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -14
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w1"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "It turned around.",
+   "set": "nice_street_dark",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:eye",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      -3,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 13,
+     "turn": [
+      [
+       0,
+       170,
+       0.01
+      ],
+      [
+       "w1",
+       0,
+       0.55
+      ]
+     ],
+     "look": [
+      [
+       "w2",
+       0,
+       0
+      ]
+     ],
+     "blink": false
+    }
+   ],
+   "frames": [
+    {
+     "name": "eye",
+     "pos": [
+      0,
+      -2,
+      16
+     ],
+     "size": [
+      10,
+      2,
+      14
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ui_toggle",
+     "w1",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "It looked at me.",
+   "set": "nice_street_dark",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:eye",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      -3,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 13,
+     "look": [
+      [
+       0,
+       0.7,
+       0
+      ],
+      [
+       "w1",
+       0,
+       -0.6
+      ]
+     ],
+     "lid": [
+      [
+       "w1",
+       0.35,
+       0.2
+      ],
+      [
+       "w3",
+       1,
+       0.15
+      ]
+     ],
+     "blink": false
+    }
+   ],
+   "frames": [
+    {
+     "name": "eye",
+     "pos": [
+      0,
+      -2,
+      19.5
+     ],
+     "size": [
+      4.5,
+      2,
+      7
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w3",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "And for the first time ever, I got picked.",
+   "set": "nice_street_dark",
+   "place": {
+    "leo": [
+     0,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -20
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       "w8",
+       0
+      ],
+      [
+       "w8+1.2",
+       26
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:grab",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w7"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      3,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       20
+      ],
+      [
+       "w4",
+       0
+      ],
+      [
+       "w8",
+       0
+      ],
+      [
+       "w8+1.2",
+       26
+      ]
+     ],
+     "open": [
+      [
+       "w5",
+       0,
+       0.3
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.9
+      ]
+     ],
+     "shake": [
+      [
+       "w6",
+       "w8"
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "grab",
+     "pos": [
+      0,
+      3,
+      0
+     ],
+     "size": [
+      9,
+      2,
+      15
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     0.9
+    ],
+    [
+     "thud",
+     "w4",
+     1.1
+    ],
+    [
+     "sparkle",
+     "w7",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "Up past the roofs.",
+   "set": "nice_street_dark",
+   "place": {
+    "leo": [
+     0,
+     -2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       8
+      ],
+      [
+       "w3+0.4",
+       30
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:up",
+     "size": "medium",
+     "at": 0,
+     "az": -5,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      -2,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       8
+      ],
+      [
+       "w3+0.4",
+       30
+      ]
+     ],
+     "open": [
+      [
+       0,
+       0,
+       0.01
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.7
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "up",
+     "pos": [
+      0,
+      -2,
+      6
+     ],
+     "size": [
+      18,
+      2,
+      38
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "Up past the clouds.",
+   "set": "claw_sky",
+   "place": {
+    "leo": [
+     0,
+     -3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       -26
+      ],
+      [
+       "w3+0.4",
+       0
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:up",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      -3,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       -26
+      ],
+      [
+       "w3+0.4",
+       0
+      ]
+     ],
+     "open": [
+      [
+       0,
+       0,
+       0.01
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.7
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "up",
+     "pos": [
+      0,
+      -3,
+      -10
+     ],
+     "size": [
+      14,
+      2,
+      26
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "Then I hit something hard.",
+   "set": "claw_glass",
+   "place": {
+    "leo": [
+     0,
+     -5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "leo",
+     "do": "slide",
+     "at": 0.25,
+     "to": [
+      0,
+      2.2
+     ]
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w2+0.1",
+     "pose": {
+      "arms.raise": [
+       75,
+       75
+      ],
+      "legs.raise": [
+       18,
+       18
+      ]
+     },
+     "face": "dizzy",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:gl",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w2"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "gl",
+     "pos": [
+      0,
+      2,
+      -1.5
+     ],
+     "size": [
+      7,
+      2,
+      10
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w2",
+     1.4
+    ]
+   ]
+  },
+  {
+   "text": "It was glass.",
+   "set": "claw_glass",
+   "place": {
+    "leo": [
+     0,
+     2.1,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "arms.raise": [
+       75,
+       75
+      ],
+      "legs.raise": [
+       18,
+       18
+      ]
+     },
+     "face": "dizzy",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w2",
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "close",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "ding",
+     "w2",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "That's when I realized.",
+   "set": "claw_glass",
+   "place": {
+    "leo": [
+     0,
+     2.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "turn": -24
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w2",
+     "turn": 22
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "Our whole town was inside a claw machine!",
+   "set": "claw_room",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:town",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:mach",
+     "size": "medium",
+     "at": "w4",
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      -2,
+      0,
+      0
+     ],
+     "style": "claw:short",
+     "scale": 1.0,
+     "z": 40,
+     "sway": [
+      [
+       0,
+       1.2,
+       0.01
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0.5,
+       -0.7
+      ],
+      [
+       "w4",
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "town",
+     "pos": [
+      -1,
+      8,
+      26
+     ],
+     "size": [
+      22,
+      2,
+      22
+     ]
+    },
+    {
+     "name": "mach",
+     "pos": [
+      0,
+      14,
+      -3
+     ],
+     "size": [
+      37,
+      2,
+      100
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     0.8
+    ],
+    [
+     "thud",
+     "w4",
+     1.4
+    ]
+   ]
+  },
+  {
+   "text": "The claw dropped me in the prize box.",
+   "set": "claw_prize",
+   "place": {
+    "leo": [
+     0,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       20
+      ],
+      [
+       "w2",
+       18
+      ],
+      [
+       "w4",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w4",
+     "face": "dizzy"
+    },
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w4+0.1"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:in",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      2,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.0,
+     "z": 0,
+     "z_keys": [
+      [
+       0,
+       20
+      ],
+      [
+       "w2",
+       18
+      ],
+      [
+       "w5",
+       30
+      ]
+     ],
+     "open": [
+      [
+       0,
+       0,
+       0.01
+      ],
+      [
+       "w2",
+       1,
+       0.2
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -1
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "in",
+     "pos": [
+      0,
+      1,
+      0
+     ],
+     "size": [
+      13,
+      2,
+      22
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w2",
+     0.9
+    ],
+    [
+     "thud",
+     "w4",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "And there was Mia, with all the missing kids.",
+   "set": "claw_prize",
+   "place": {
+    "mia": [
+     0,
+     3.4,
+     0
+    ],
+    "milo": [
+     -6.0,
+     1.0,
+     0
+    ],
+    "nora": [
+     6.0,
+     1.0,
+     0
+    ],
+    "theo": [
+     -3.4,
+     -2.0,
+     0
+    ],
+    "skye": [
+     3.4,
+     -2.0,
+     0
+    ],
+    "remy": [
+     0,
+     -5.4,
+     0
+    ],
+    "rosa": [
+     9.4,
+     -2.0,
+     0
+    ],
+    "dex": [
+     -9.4,
+     -2.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mia",
+     "do": "wave",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": "w5+0.00",
+     "pose": "both_arms_up",
+     "face": "joy"
+    },
+    {
+     "who": "nora",
+     "do": "wave",
+     "at": "w5+0.08",
+     "face": "joy"
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": "w5+0.16",
+     "pose": "both_arms_up",
+     "face": "joy"
+    },
+    {
+     "who": "skye",
+     "do": "wave",
+     "at": "w5+0.24",
+     "face": "joy"
+    },
+    {
+     "who": "remy",
+     "do": "pose",
+     "at": "w5+0.32",
+     "pose": "both_arms_up",
+     "face": "joy"
+    },
+    {
+     "who": "rosa",
+     "do": "wave",
+     "at": "w5+0.40",
+     "face": "joy"
+    },
+    {
+     "who": "dex",
+     "do": "pose",
+     "at": "w5+0.48",
+     "pose": "both_arms_up",
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "mia",
+     "size": "medium",
+     "at": 0,
+     "az": -5,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:all",
+     "size": "medium",
+     "at": "w4",
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "all",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      17,
+      2,
+      18
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w3",
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "\"How do we get home?\"",
+   "set": "claw_prize",
+   "place": {
+    "mia": [
+     2.0,
+     3,
+     20
+    ],
+    "leo": [
+     -2.2,
+     3,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "mia",
+     "do": "pose",
+     "at": 0.1,
+     "pose": "shrug",
+     "face": "worried",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "mia"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "not_shown": {
+    "home": "they only ask how to get home; the picture is the prize box"
+   }
+  },
+  {
+   "text": "she asked.",
+   "set": "claw_prize",
+   "place": {
+    "mia": [
+     0,
+     3,
+     12
+    ]
+   },
+   "do": [
+    {
+     "who": "mia",
+     "do": "face",
+     "at": 0,
+     "face": "teary"
+    }
+   ],
+   "shots": [
+    {
+     "on": "mia",
+     "size": "close",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "Then I remembered the rule.",
+   "set": "claw_prize",
+   "place": {
+    "leo": [
+     0,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "neutral"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "turn": 14,
+     "nod": -10
+    },
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w3",
+     "face": "smug"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:id",
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w2"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "id",
+     "pos": [
+      0,
+      3,
+      -0.3
+     ],
+     "size": [
+      8,
+      2,
+      14
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ding",
+     "w2",
+     1.0
+    ]
+   ],
+   "signs": [
+    {
+     "text": "1 KID",
+     "pos": [
+      0,
+      2.4,
+      10.6
+     ],
+     "show": "w4",
+     "size": 1.3,
+     "color": "#ffd23f",
+     "sfx": "ui_pop"
+    }
+   ]
+  },
+  {
+   "text": "\"Everybody, grab the claw!\"",
+   "set": "claw_prize",
+   "place": {
+    "leo": [
+     -3,
+     4.6,
+     0
+    ],
+    "milo": [
+     -6.0,
+     1.0,
+     0
+    ],
+    "nora": [
+     6.0,
+     1.0,
+     0
+    ],
+    "theo": [
+     -3.4,
+     -2.0,
+     0
+    ],
+    "skye": [
+     3.4,
+     -2.0,
+     0
+    ],
+    "remy": [
+     0,
+     -5.4,
+     0
+    ],
+    "rosa": [
+     9.4,
+     -2.0,
+     0
+    ],
+    "dex": [
+     -9.4,
+     -2.0,
+     0
+    ],
+    "mia": [
+     3.0,
+     4.2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "point",
+     "at": 0.05,
+     "xy": [
+      0,
+      -4
+     ],
+     "face": "scream"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -10
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": "w1+0.00",
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": "w1+0.06",
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": "w1+0.12",
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "skye",
+     "do": "pose",
+     "at": "w1+0.18",
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "remy",
+     "do": "pose",
+     "at": "w1+0.24",
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "rosa",
+     "do": "pose",
+     "at": "w1+0.30",
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "dex",
+     "do": "pose",
+     "at": "w1+0.36",
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "mia",
+     "do": "pose",
+     "at": "w1+0.42",
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:all",
+     "size": "medium",
+     "at": 0,
+     "az": -3,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w1"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      -1,
+      0
+     ],
+     "style": "claw",
+     "scale": 1.6,
+     "z": 6,
+     "z_keys": [
+      [
+       0,
+       20
+      ],
+      [
+       "w2",
+       6
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.8
+      ]
+     ],
+     "open": [
+      [
+       0,
+       0.7,
+       0.01
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "all",
+     "pos": [
+      0,
+      1,
+      0
+     ],
+     "size": [
+      17,
+      2,
+      24
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "Ten kids.",
+   "set": "claw_prize",
+   "place": {
+    "leo": [
+     0,
+     4.6,
+     0
+    ],
+    "milo": [
+     -2.6,
+     2.0,
+     0
+    ],
+    "nora": [
+     2.6,
+     2.0,
+     0
+    ],
+    "theo": [
+     -5.2,
+     -0.6,
+     0
+    ],
+    "skye": [
+     5.2,
+     -0.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       2.0
+      ],
+      [
+       30,
+       2.0
+      ]
+     ]
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "milo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       5.8
+      ],
+      [
+       30,
+       5.8
+      ]
+     ]
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "nora",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       5.8
+      ],
+      [
+       30,
+       5.8
+      ]
+     ]
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "theo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       9.4
+      ],
+      [
+       30,
+       9.4
+      ]
+     ]
+    },
+    {
+     "who": "skye",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "skye",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       9.4
+      ],
+      [
+       30,
+       9.4
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:pl",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w1"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      -0.5,
+      0
+     ],
+     "style": "claw",
+     "scale": 2.2,
+     "z": 2.5,
+     "open": [
+      [
+       0,
+       0.5,
+       0.01
+      ]
+     ],
+     "look": [
+      [
+       0,
+       -0.6,
+       -0.6
+      ]
+     ],
+     "shake": [],
+     "lid": [
+      [
+       0,
+       1,
+       0.01
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "pl",
+     "pos": [
+      0,
+      1,
+      1.5
+     ],
+     "size": [
+      20,
+      2,
+      32
+     ]
+    }
+   ],
+   "signs": [
+    {
+     "text": "10 KIDS",
+     "pos": [
+      0,
+      4,
+      30.5
+     ],
+     "show": 0,
+     "size": 3.0,
+     "color": "#ffd23f"
+    }
+   ],
+   "sfx": [
+    [
+     "ui_pop",
+     0.05,
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "Twenty kids.",
+   "set": "claw_prize",
+   "place": {
+    "leo": [
+     0,
+     4.6,
+     0
+    ],
+    "milo": [
+     -2.6,
+     2.0,
+     0
+    ],
+    "nora": [
+     2.6,
+     2.0,
+     0
+    ],
+    "theo": [
+     -5.2,
+     -0.6,
+     0
+    ],
+    "skye": [
+     5.2,
+     -0.6,
+     0
+    ],
+    "remy": [
+     -5.2,
+     4.6,
+     0
+    ],
+    "rosa": [
+     5.2,
+     4.6,
+     0
+    ],
+    "dex": [
+     -7.8,
+     2.0,
+     0
+    ],
+    "kai": [
+     7.8,
+     2.0,
+     0
+    ],
+    "tess": [
+     -7.8,
+     -3.2,
+     0
+    ],
+    "lily": [
+     7.8,
+     -3.2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       2.0
+      ],
+      [
+       30,
+       2.0
+      ]
+     ]
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "milo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       5.8
+      ],
+      [
+       30,
+       5.8
+      ]
+     ]
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "nora",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       5.8
+      ],
+      [
+       30,
+       5.8
+      ]
+     ]
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "theo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       9.4
+      ],
+      [
+       30,
+       9.4
+      ]
+     ]
+    },
+    {
+     "who": "skye",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "skye",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       9.4
+      ],
+      [
+       30,
+       9.4
+      ]
+     ]
+    },
+    {
+     "who": "remy",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "remy",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       2.0
+      ],
+      [
+       30,
+       2.0
+      ]
+     ]
+    },
+    {
+     "who": "rosa",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "rosa",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       2.0
+      ],
+      [
+       30,
+       2.0
+      ]
+     ]
+    },
+    {
+     "who": "dex",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "dex",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       5.8
+      ],
+      [
+       30,
+       5.8
+      ]
+     ]
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "kai",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       5.8
+      ],
+      [
+       30,
+       5.8
+      ]
+     ]
+    },
+    {
+     "who": "tess",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "tess",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       13.0
+      ],
+      [
+       30,
+       13.0
+      ]
+     ]
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       13.0
+      ],
+      [
+       30,
+       13.0
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:pl",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w1"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      -0.5,
+      0
+     ],
+     "style": "claw",
+     "scale": 2.2,
+     "z": 2.5,
+     "open": [
+      [
+       0,
+       0.5,
+       0.01
+      ]
+     ],
+     "look": [
+      [
+       0,
+       -0.6,
+       -0.6
+      ]
+     ],
+     "shake": [
+      [
+       0,
+       9
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       1,
+       0.01
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "pl",
+     "pos": [
+      0,
+      1,
+      1.5
+     ],
+     "size": [
+      20,
+      2,
+      32
+     ]
+    }
+   ],
+   "signs": [
+    {
+     "text": "20 KIDS",
+     "pos": [
+      0,
+      4,
+      30.5
+     ],
+     "show": 0,
+     "size": 3.0,
+     "color": "#ffd23f"
+    }
+   ],
+   "sfx": [
+    [
+     "ui_pop",
+     0.05,
+     1.0
+    ],
+    [
+     "ui_pop",
+     0.25,
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "Fifty kids!",
+   "set": "claw_prize",
+   "place": {
+    "leo": [
+     0,
+     4.6,
+     0
+    ],
+    "milo": [
+     -2.6,
+     2.0,
+     0
+    ],
+    "nora": [
+     2.6,
+     2.0,
+     0
+    ],
+    "theo": [
+     -5.2,
+     -0.6,
+     0
+    ],
+    "skye": [
+     5.2,
+     -0.6,
+     0
+    ],
+    "remy": [
+     -5.2,
+     4.6,
+     0
+    ],
+    "rosa": [
+     5.2,
+     4.6,
+     0
+    ],
+    "dex": [
+     -7.8,
+     2.0,
+     0
+    ],
+    "kai": [
+     7.8,
+     2.0,
+     0
+    ],
+    "tess": [
+     -7.8,
+     -3.2,
+     0
+    ],
+    "lily": [
+     7.8,
+     -3.2,
+     0
+    ],
+    "ben": [
+     -10.4,
+     -0.6,
+     0
+    ],
+    "jax": [
+     10.4,
+     -0.6,
+     0
+    ],
+    "zoe": [
+     -10.4,
+     4.6,
+     0
+    ],
+    "mia": [
+     10.4,
+     4.6,
+     0
+    ],
+    "ivy": [
+     0,
+     -0.6,
+     0
+    ],
+    "milo2": [
+     -2.6,
+     -3.2,
+     0
+    ],
+    "nora2": [
+     2.6,
+     -3.2,
+     0
+    ],
+    "kai2": [
+     0,
+     -5.9,
+     0
+    ],
+    "tess2": [
+     -5.2,
+     -5.9,
+     0
+    ],
+    "theo2": [
+     5.2,
+     -5.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       2.0
+      ],
+      [
+       30,
+       2.0
+      ]
+     ]
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "milo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       5.8
+      ],
+      [
+       30,
+       5.8
+      ]
+     ]
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "nora",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       5.8
+      ],
+      [
+       30,
+       5.8
+      ]
+     ]
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "theo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       9.4
+      ],
+      [
+       30,
+       9.4
+      ]
+     ]
+    },
+    {
+     "who": "skye",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "skye",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       9.4
+      ],
+      [
+       30,
+       9.4
+      ]
+     ]
+    },
+    {
+     "who": "remy",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "remy",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       2.0
+      ],
+      [
+       30,
+       2.0
+      ]
+     ]
+    },
+    {
+     "who": "rosa",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "rosa",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       2.0
+      ],
+      [
+       30,
+       2.0
+      ]
+     ]
+    },
+    {
+     "who": "dex",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "dex",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       5.8
+      ],
+      [
+       30,
+       5.8
+      ]
+     ]
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "kai",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       5.8
+      ],
+      [
+       30,
+       5.8
+      ]
+     ]
+    },
+    {
+     "who": "tess",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "tess",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       13.0
+      ],
+      [
+       30,
+       13.0
+      ]
+     ]
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       13.0
+      ],
+      [
+       30,
+       13.0
+      ]
+     ]
+    },
+    {
+     "who": "ben",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "ben",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       9.4
+      ],
+      [
+       30,
+       9.4
+      ]
+     ]
+    },
+    {
+     "who": "jax",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "jax",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       9.4
+      ],
+      [
+       30,
+       9.4
+      ]
+     ]
+    },
+    {
+     "who": "zoe",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "zoe",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       2.4
+      ],
+      [
+       30,
+       2.4
+      ]
+     ]
+    },
+    {
+     "who": "mia",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "mia",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       2.4
+      ],
+      [
+       30,
+       2.4
+      ]
+     ]
+    },
+    {
+     "who": "ivy",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "ivy",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       10.2
+      ],
+      [
+       30,
+       10.2
+      ]
+     ]
+    },
+    {
+     "who": "milo2",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "milo2",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       13.6
+      ],
+      [
+       30,
+       13.6
+      ]
+     ]
+    },
+    {
+     "who": "nora2",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "nora2",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       13.6
+      ],
+      [
+       30,
+       13.6
+      ]
+     ]
+    },
+    {
+     "who": "kai2",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "kai2",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       16.6
+      ],
+      [
+       30,
+       16.6
+      ]
+     ]
+    },
+    {
+     "who": "tess2",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "tess2",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       16.6
+      ],
+      [
+       30,
+       16.6
+      ]
+     ]
+    },
+    {
+     "who": "theo2",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    },
+    {
+     "who": "theo2",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       16.6
+      ],
+      [
+       30,
+       16.6
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:pl",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w1"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      -0.5,
+      0
+     ],
+     "style": "claw",
+     "scale": 2.2,
+     "z": 2.5,
+     "open": [
+      [
+       0,
+       0.5,
+       0.01
+      ]
+     ],
+     "look": [
+      [
+       0,
+       -0.6,
+       -0.6
+      ]
+     ],
+     "shake": [
+      [
+       0,
+       9
+      ]
+     ],
+     "lid": [
+      [
+       0,
+       1,
+       0.01
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "pl",
+     "pos": [
+      0,
+      1,
+      1.5
+     ],
+     "size": [
+      20,
+      2,
+      32
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ui_pop",
+     0.05,
+     1.0
+    ],
+    [
+     "ui_pop",
+     0.2,
+     1.0
+    ],
+    [
+     "ui_pop",
+     0.35,
+     1.0
+    ]
+   ],
+   "signs": [
+    {
+     "text": "50 KIDS",
+     "pos": [
+      0,
+      4,
+      30.5
+     ],
+     "show": 0,
+     "size": 3.0,
+     "color": "#ffd23f"
+    }
+   ]
+  },
+  {
+   "text": "The claw shook.",
+   "set": "claw_sky",
+   "place": {
+    "leo": [
+     0,
+     4.6,
+     0
+    ],
+    "milo": [
+     -2.6,
+     2.0,
+     0
+    ],
+    "nora": [
+     2.6,
+     2.0,
+     0
+    ],
+    "theo": [
+     -5.2,
+     -0.6,
+     0
+    ],
+    "skye": [
+     5.2,
+     -0.6,
+     0
+    ],
+    "remy": [
+     -5.2,
+     4.6,
+     0
+    ],
+    "rosa": [
+     5.2,
+     4.6,
+     0
+    ],
+    "dex": [
+     -7.8,
+     2.0,
+     0
+    ],
+    "kai": [
+     7.8,
+     2.0,
+     0
+    ],
+    "tess": [
+     -7.8,
+     -3.2,
+     0
+    ],
+    "lily": [
+     7.8,
+     -3.2,
+     0
+    ],
+    "ben": [
+     -10.4,
+     -0.6,
+     0
+    ],
+    "jax": [
+     10.4,
+     -0.6,
+     0
+    ],
+    "zoe": [
+     -10.4,
+     4.6,
+     0
+    ],
+    "mia": [
+     10.4,
+     4.6,
+     0
+    ],
+    "ivy": [
+     0,
+     -0.6,
+     0
+    ],
+    "milo2": [
+     -2.6,
+     -3.2,
+     0
+    ],
+    "nora2": [
+     2.6,
+     -3.2,
+     0
+    ],
+    "kai2": [
+     0,
+     -5.9,
+     0
+    ],
+    "tess2": [
+     -5.2,
+     -5.9,
+     0
+    ],
+    "theo2": [
+     5.2,
+     -5.9,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       9.5
+      ],
+      [
+       30,
+       9.5
+      ]
+     ]
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "milo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       13.3
+      ],
+      [
+       30,
+       13.3
+      ]
+     ]
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "nora",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       13.3
+      ],
+      [
+       30,
+       13.3
+      ]
+     ]
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "theo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       16.9
+      ],
+      [
+       30,
+       16.9
+      ]
+     ]
+    },
+    {
+     "who": "skye",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "skye",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       16.9
+      ],
+      [
+       30,
+       16.9
+      ]
+     ]
+    },
+    {
+     "who": "remy",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "remy",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       9.5
+      ],
+      [
+       30,
+       9.5
+      ]
+     ]
+    },
+    {
+     "who": "rosa",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "rosa",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       9.5
+      ],
+      [
+       30,
+       9.5
+      ]
+     ]
+    },
+    {
+     "who": "dex",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "dex",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       13.3
+      ],
+      [
+       30,
+       13.3
+      ]
+     ]
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "kai",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       13.3
+      ],
+      [
+       30,
+       13.3
+      ]
+     ]
+    },
+    {
+     "who": "tess",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "tess",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       20.5
+      ],
+      [
+       30,
+       20.5
+      ]
+     ]
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       20.5
+      ],
+      [
+       30,
+       20.5
+      ]
+     ]
+    },
+    {
+     "who": "ben",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "ben",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       16.9
+      ],
+      [
+       30,
+       16.9
+      ]
+     ]
+    },
+    {
+     "who": "jax",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "jax",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       16.9
+      ],
+      [
+       30,
+       16.9
+      ]
+     ]
+    },
+    {
+     "who": "zoe",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "zoe",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       9.9
+      ],
+      [
+       30,
+       9.9
+      ]
+     ]
+    },
+    {
+     "who": "mia",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "mia",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       9.9
+      ],
+      [
+       30,
+       9.9
+      ]
+     ]
+    },
+    {
+     "who": "ivy",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "ivy",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       17.7
+      ],
+      [
+       30,
+       17.7
+      ]
+     ]
+    },
+    {
+     "who": "milo2",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "milo2",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       21.1
+      ],
+      [
+       30,
+       21.1
+      ]
+     ]
+    },
+    {
+     "who": "nora2",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "nora2",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       21.1
+      ],
+      [
+       30,
+       21.1
+      ]
+     ]
+    },
+    {
+     "who": "kai2",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "kai2",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       24.1
+      ],
+      [
+       30,
+       24.1
+      ]
+     ]
+    },
+    {
+     "who": "tess2",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "tess2",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       24.1
+      ],
+      [
+       30,
+       24.1
+      ]
+     ]
+    },
+    {
+     "who": "theo2",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "theo2",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       24.1
+      ],
+      [
+       30,
+       24.1
+      ]
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:pl",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w2"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      -0.5,
+      0
+     ],
+     "style": "claw",
+     "scale": 2.2,
+     "z": 10,
+     "open": [
+      [
+       0,
+       0.5,
+       0.01
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0.7,
+       -0.5
+      ],
+      [
+       0.3,
+       -0.7,
+       -0.5
+      ],
+      [
+       0.6,
+       0.7,
+       -0.5
+      ]
+     ],
+     "shake": [
+      [
+       0,
+       9
+      ]
+     ],
+     "blink": false
+    }
+   ],
+   "frames": [
+    {
+     "name": "pl",
+     "pos": [
+      0,
+      1,
+      8
+     ],
+     "size": [
+      24,
+      2,
+      34
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "It bent.",
+   "set": "claw_sky",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:eye",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w1"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "claw",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "style": "claw",
+     "scale": 2.2,
+     "z": 0,
+     "open": [
+      [
+       0,
+       0.5,
+       0.01
+      ],
+      [
+       "w1",
+       1.35,
+       0.25
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.4
+      ],
+      [
+       "w1",
+       0,
+       -1
+      ]
+     ],
+     "shake": [
+      [
+       0,
+       9
+      ]
+     ],
+     "sway": [
+      [
+       "w1",
+       1.2,
+       0.3
+      ]
+     ],
+     "blink": false
+    }
+   ],
+   "frames": [
+    {
+     "name": "eye",
+     "pos": [
+      0,
+      2,
+      4
+     ],
+     "size": [
+      24,
+      2,
+      34
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w1",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "And it dropped us all right back in town!",
+   "set": "nice_street",
+   "place": {
+    "leo": [
+     0,
+     5.4,
+     0
+    ],
+    "mia": [
+     5.4,
+     4.6,
+     0
+    ],
+    "milo": [
+     -5.4,
+     4.6,
+     0
+    ],
+    "nora": [
+     -8.0,
+     1.4,
+     0
+    ],
+    "theo": [
+     8.0,
+     1.4,
+     0
+    ],
+    "kai": [
+     -2.7,
+     1.4,
+     0
+    ],
+    "tess": [
+     2.7,
+     1.4,
+     0
+    ],
+    "remy": [
+     -5.4,
+     -1.8,
+     0
+    ],
+    "skye": [
+     5.4,
+     -2.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "mia",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "tess",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "remy",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "skye",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       30
+      ],
+      [
+       0.3,
+       28
+      ],
+      [
+       "w5+0.00",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "mia",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       33
+      ],
+      [
+       0.3,
+       31
+      ],
+      [
+       "w5+0.09",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "milo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       36
+      ],
+      [
+       0.3,
+       34
+      ],
+      [
+       "w5+0.18",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "nora",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       39
+      ],
+      [
+       0.3,
+       37
+      ],
+      [
+       "w5+0.27",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "theo",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       30
+      ],
+      [
+       0.3,
+       28
+      ],
+      [
+       "w5+0.36",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "kai",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       33
+      ],
+      [
+       0.3,
+       31
+      ],
+      [
+       "w5+0.45",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "tess",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       36
+      ],
+      [
+       0.3,
+       34
+      ],
+      [
+       "w5+0.54",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "remy",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       39
+      ],
+      [
+       0.3,
+       37
+      ],
+      [
+       "w5+0.63",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "skye",
+     "do": "raise",
+     "at": 0,
+     "keys": [
+      [
+       0,
+       30
+      ],
+      [
+       0.3,
+       28
+      ],
+      [
+       "w5+0.72",
+       0
+      ]
+     ]
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w7",
+     "face": "joy"
+    },
+    {
+     "who": "mia",
+     "do": "face",
+     "at": "w7",
+     "face": "joy"
+    },
+    {
+     "who": "milo",
+     "do": "face",
+     "at": "w7",
+     "face": "joy"
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "at": "w7",
+     "face": "joy"
+    },
+    {
+     "who": "theo",
+     "do": "face",
+     "at": "w7",
+     "face": "joy"
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "at": "w7",
+     "face": "joy"
+    },
+    {
+     "who": "tess",
+     "do": "face",
+     "at": "w7",
+     "face": "joy"
+    },
+    {
+     "who": "remy",
+     "do": "face",
+     "at": "w7",
+     "face": "joy"
+    },
+    {
+     "who": "skye",
+     "do": "face",
+     "at": "w7",
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:st",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w6"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "st",
+     "pos": [
+      0,
+      2,
+      0
+     ],
+     "size": [
+      16,
+      2,
+      26
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     1.0
+    ],
+    [
+     "thud",
+     "w5",
+     1.2
+    ],
+    [
+     "thud",
+     "w5+0.4",
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "Everyone cheered.",
+   "set": "nice_street",
+   "place": {
+    "leo": [
+     0,
+     5.4,
+     0
+    ],
+    "mia": [
+     5.4,
+     4.6,
+     0
+    ],
+    "milo": [
+     -5.4,
+     4.6,
+     0
+    ],
+    "nora": [
+     -8.0,
+     1.4,
+     0
+    ],
+    "theo": [
+     8.0,
+     1.4,
+     0
+    ],
+    "kai": [
+     -2.7,
+     1.4,
+     0
+    ],
+    "tess": [
+     2.7,
+     1.4,
+     0
+    ],
+    "remy": [
+     -5.4,
+     -1.8,
+     0
+    ],
+    "skye": [
+     5.4,
+     -2.4,
+     0
+    ],
+    "grandma": [
+     0,
+     -1.8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "grandma",
+     "do": "wear",
+     "at": 0,
+     "item": "mustache"
+    },
+    {
+     "who": "leo",
+     "do": "hop",
+     "at": 0.0,
+     "face": "joy"
+    },
+    {
+     "who": "mia",
+     "do": "hop",
+     "at": 0.07,
+     "face": "joy"
+    },
+    {
+     "who": "milo",
+     "do": "hop",
+     "at": 0.14,
+     "face": "joy"
+    },
+    {
+     "who": "nora",
+     "do": "hop",
+     "at": 0.21000000000000002,
+     "face": "joy"
+    },
+    {
+     "who": "theo",
+     "do": "hop",
+     "at": 0.0,
+     "face": "joy"
+    },
+    {
+     "who": "kai",
+     "do": "hop",
+     "at": 0.07,
+     "face": "joy"
+    },
+    {
+     "who": "tess",
+     "do": "hop",
+     "at": 0.14,
+     "face": "joy"
+    },
+    {
+     "who": "remy",
+     "do": "hop",
+     "at": 0.21000000000000002,
+     "face": "joy"
+    },
+    {
+     "who": "skye",
+     "do": "hop",
+     "at": 0.0,
+     "face": "joy"
+    },
+    {
+     "who": "grandma",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:st",
+     "size": "medium",
+     "at": 0,
+     "az": 3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "st",
+     "pos": [
+      0,
+      2,
+      0
+     ],
+     "size": [
+      17,
+      2,
+      17
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "Then a giant shadow covered the street.",
+   "set": "nice_street",
+   "place": {
+    "leo": [
+     0,
+     4.4,
+     0
+    ],
+    "mia": [
+     4.0,
+     3.8,
+     0
+    ],
+    "milo": [
+     -4.0,
+     3.8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "mia",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "milo",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w3",
+     "nod": -26
+    },
+    {
+     "who": "mia",
+     "do": "look",
+     "at": "w3",
+     "nod": -26
+    },
+    {
+     "who": "milo",
+     "do": "look",
+     "at": "w3",
+     "nod": -26
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w3",
+     "face": "shock"
+    },
+    {
+     "who": "mia",
+     "do": "face",
+     "at": "w3",
+     "face": "shock"
+    },
+    {
+     "who": "milo",
+     "do": "face",
+     "at": "w3",
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:st",
+     "size": "medium",
+     "at": 0,
+     "az": -3,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "baby",
+     "at": [
+      40,
+      69,
+      180
+     ],
+     "style": "clawbaby",
+     "scale": 7.4,
+     "z": 14,
+     "z_keys": [
+      [
+       "w1",
+       -61
+      ],
+      [
+       "w5",
+       14
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "st",
+     "pos": [
+      0,
+      3,
+      0
+     ],
+     "size": [
+      15,
+      2,
+      23
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "We finally saw who was playing.",
+   "set": "nice_street_dark",
+   "place": {
+    "leo": [
+     0,
+     4.4,
+     0
+    ],
+    "mia": [
+     4.0,
+     3.8,
+     0
+    ],
+    "milo": [
+     -4.0,
+     3.8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -26
+    },
+    {
+     "who": "mia",
+     "do": "look",
+     "at": 0,
+     "nod": -26
+    },
+    {
+     "who": "milo",
+     "do": "look",
+     "at": 0,
+     "nod": -26
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w4",
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    },
+    {
+     "who": "mia",
+     "do": "pose",
+     "at": "w4",
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": "w4",
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "mia",
+      "milo"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "punch": "w4",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "It was a baby.",
+   "set": "nice_street",
+   "place": {
+    "leo": [
+     -2,
+     6,
+     0
+    ],
+    "mia": [
+     2,
+     6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wear",
+     "at": 0,
+     "item": "disco_hat"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -22
+    },
+    {
+     "who": "mia",
+     "do": "look",
+     "at": 0,
+     "nod": -22
+    },
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "mia",
+     "do": "shock",
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:big",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "baby",
+     "at": [
+      0,
+      -74,
+      0
+     ],
+     "style": "clawbaby",
+     "scale": 7.4,
+     "z": -8,
+     "z_keys": [
+      [
+       0,
+       -70
+      ],
+      [
+       "w3",
+       -8
+      ]
+     ],
+     "look": [
+      [
+       0,
+       0,
+       -0.9
+      ]
+     ],
+     "laugh": [
+      [
+       "w3",
+       9
+      ]
+     ],
+     "smile": [
+      [
+       "w3",
+       1,
+       0.2
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "big",
+     "pos": [
+      0,
+      -14,
+      0
+     ],
+     "size": [
+      32,
+      2,
+      54
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w3",
+     1.5
+    ]
+   ]
+  },
+  {
+   "text": "And he had one more coin.",
+   "set": "claw_room",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:bb",
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w5"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "baby",
+     "at": [
+      -4,
+      64,
+      0
+     ],
+     "style": "clawbaby:coin",
+     "scale": 6.6,
+     "z": 0,
+     "look": [
+      [
+       0,
+       0.0,
+       -0.1
+      ],
+      [
+       "w3",
+       -0.9,
+       -0.1
+      ]
+     ],
+     "smile": [
+      [
+       "w4",
+       1,
+       0.3
+      ]
+     ],
+     "op": [
+      [
+       "w4",
+       0.75,
+       0.3
+      ]
+     ],
+     "tilt": [
+      [
+       "w3",
+       7,
+       0.4
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "bb",
+     "pos": [
+      -13,
+      64,
+      16
+     ],
+     "size": [
+      56,
+      2,
+      66
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ding",
+     "w5",
+     1.3
+    ]
+   ]
+  }
+ ]
+}

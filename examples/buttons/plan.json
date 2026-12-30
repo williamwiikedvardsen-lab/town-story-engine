@@ -1,0 +1,3412 @@
+{
+ "cast": {
+  "ben": "ben",
+  "zoe": "zoe",
+  "mia": "mia",
+  "nora": "nora",
+  "kai": "kai",
+  "milo": "milo",
+  "lily": "lily",
+  "leo": "red"
+ },
+ "beats": [
+  {
+   "text": "In this town, every toy you throw away comes back at midnight. Bigger.",
+   "set": "toy_street",
+   "place": {
+    "ben": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ben",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "ben",
+     "do": "jump",
+     "at": 0.05,
+     "dx": 0,
+     "dy": 3.0,
+     "height": 2.0
+    },
+    {
+     "who": "ben",
+     "do": "pose",
+     "at": "w5",
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "ben",
+     "size": "wide",
+     "at": 0,
+     "az": 8,
+     "height": "ground",
+     "world_az": true
+    },
+    {
+     "on": "prop:duck",
+     "size": "medium",
+     "at": "w5",
+     "az": -10,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:all",
+     "size": "medium",
+     "at": "w10",
+     "az": 6,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w11"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      0,
+      -9.5,
+      0
+     ],
+     "style": "duck",
+     "scale": 3.6,
+     "z_keys": [
+      [
+       0,
+       14
+      ],
+      [
+       0.4,
+       0
+      ]
+     ],
+     "pecks": [
+      "w11"
+     ]
+    },
+    {
+     "id": "u",
+     "at": [
+      -10.5,
+      -9,
+      20
+     ],
+     "style": "doll",
+     "scale": 1.9,
+     "z_keys": [
+      [
+       "w5",
+       22
+      ],
+      [
+       "w7",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "v",
+     "at": [
+      10.5,
+      -9,
+      -20
+     ],
+     "style": "clown",
+     "scale": 1.7,
+     "z_keys": [
+      [
+       "w6",
+       22
+      ],
+      [
+       "w8",
+       0
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "duck",
+     "pos": [
+      0,
+      -6,
+      7
+     ],
+     "size": [
+      11,
+      2,
+      11
+     ]
+    },
+    {
+     "name": "all",
+     "pos": [
+      0,
+      -8,
+      0
+     ],
+     "size": [
+      25,
+      2,
+      20
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     0.4,
+     1.0
+    ],
+    [
+     "thud",
+     "w7",
+     0.9
+    ],
+    [
+     "thud",
+     "w8",
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "Ben threw away his rubber duck.",
+   "set": "toy_street",
+   "place": {
+    "ben": [
+     -1.8,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ben",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "rarm.swing": 80,
+      "rarm.raise": 18
+     },
+     "face": "happy"
+    },
+    {
+     "who": "ben",
+     "do": "pose",
+     "at": "w2+0.1",
+     "pose": {
+      "rarm.swing": 120,
+      "rarm.raise": 30
+     },
+     "face": "smug"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "ben",
+      "prop:trash can"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "day",
+   "props": [
+    {
+     "prop": "trash_can",
+     "name": "trash can",
+     "pos": [
+      1.9,
+      2.4,
+      0.1
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "rubber_duck",
+     "name": "rubber duck",
+     "pos": [
+      -0.2,
+      4.0,
+      3.6
+     ],
+     "path": [
+      [
+       0,
+       -0.2,
+       4.0,
+       0,
+       3.6
+      ],
+      [
+       "w2",
+       -0.2,
+       4.0,
+       0,
+       3.6
+      ],
+      [
+       "w2+0.2",
+       0.85,
+       3.2,
+       120,
+       6.4
+      ],
+      [
+       "w2+0.42",
+       1.9,
+       2.4,
+       240,
+       2.2
+      ],
+      [
+       "w2+0.5",
+       1.9,
+       2.4,
+       240,
+       0.4
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w2",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "It came back the size of a bus.",
+   "set": "toy_street",
+   "place": {
+    "ben": [
+     1.5,
+     3.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ben",
+     "do": "look",
+     "at": 0,
+     "turn": 30,
+     "nod": -15
+    },
+    {
+     "who": "ben",
+     "do": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "ben",
+     "do": "pose",
+     "at": "w5",
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "ben",
+     "size": "wide",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:duck",
+     "size": "medium",
+     "at": "w5",
+     "az": -10,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      -2,
+      -7.5,
+      -8
+     ],
+     "style": "duck",
+     "scale": 3.4,
+     "z_keys": [
+      [
+       0,
+       20
+      ],
+      [
+       "w2",
+       0
+      ]
+     ],
+     "pecks": [
+      "w5"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "bus",
+     "name": "bus",
+     "pos": [
+      11.5,
+      -9.5,
+      0
+     ],
+     "yaw": 90
+    }
+   ],
+   "frames": [
+    {
+     "name": "duck",
+     "pos": [
+      1.2,
+      -4,
+      0
+     ],
+     "size": [
+      17,
+      2,
+      18
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w2",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "Zoe threw away her doll.",
+   "set": "toy_street",
+   "place": {
+    "zoe": [
+     -1.8,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "zoe",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "rarm.swing": 80,
+      "rarm.raise": 18
+     },
+     "face": "smug"
+    },
+    {
+     "who": "zoe",
+     "do": "pose",
+     "at": "w2",
+     "pose": {
+      "rarm.swing": 120,
+      "rarm.raise": 30
+     },
+     "face": "smug"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "zoe",
+      "prop:trash can"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "day",
+   "props": [
+    {
+     "prop": "trash_can",
+     "name": "trash can",
+     "pos": [
+      1.9,
+      2.4,
+      0.1
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "doll_small",
+     "name": "doll",
+     "pos": [
+      -0.2,
+      4.0,
+      3.6
+     ],
+     "path": [
+      [
+       0,
+       -0.2,
+       4.0,
+       0,
+       3.6
+      ],
+      [
+       "w1",
+       -0.2,
+       4.0,
+       0,
+       3.6
+      ],
+      [
+       "w1+0.2",
+       0.85,
+       3.2,
+       120,
+       6.4
+      ],
+      [
+       "w1+0.42",
+       1.9,
+       2.4,
+       240,
+       2.2
+      ],
+      [
+       "w1+0.5",
+       1.9,
+       2.4,
+       240,
+       0.4
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w1",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "Now Zoe lives in the dollhouse.",
+   "set": "toy_street",
+   "place": {
+    "zoe": [
+     0,
+     1.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "zoe",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "zoe",
+     "do": "wave",
+     "at": "w2",
+     "face": "teary"
+    },
+    {
+     "who": "zoe",
+     "do": "pose",
+     "at": "w4",
+     "pose": "hands_on_face",
+     "face": "scream",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "zoe",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:doll",
+     "size": "medium",
+     "at": "w3",
+     "az": 8,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "dollhouse",
+     "name": "dollhouse",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "u",
+     "at": [
+      0,
+      -7.5,
+      0
+     ],
+     "style": "doll",
+     "scale": 2.3,
+     "pecks": [
+      "w4"
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "doll",
+     "pos": [
+      0,
+      -1,
+      0
+     ],
+     "size": [
+      14,
+      2,
+      20
+     ]
+    }
+   ]
+  },
+  {
+   "text": "So nobody throws away toys. Nobody except me.",
+   "set": "toy_street",
+   "place": {
+    "mia": [
+     -6.0,
+     0.6,
+     0
+    ],
+    "nora": [
+     -2.1,
+     0,
+     0
+    ],
+    "kai": [
+     2.1,
+     0,
+     0
+    ],
+    "milo": [
+     6.0,
+     0.6,
+     0
+    ],
+    "leo": [
+     0,
+     4.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mia",
+     "do": "hold",
+     "at": 0,
+     "item": "teddy_small"
+    },
+    {
+     "who": "nora",
+     "do": "hold",
+     "at": 0,
+     "item": "rubber_duck"
+    },
+    {
+     "who": "kai",
+     "do": "hold",
+     "at": 0,
+     "item": "doll_small"
+    },
+    {
+     "who": "milo",
+     "do": "hold",
+     "at": 0,
+     "item": "teddy_small"
+    },
+    {
+     "who": "mia",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "leo",
+     "do": "hide",
+     "at": 0
+    },
+    {
+     "who": "leo",
+     "do": "show",
+     "at": "w5"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w5",
+     "pose": "shrug",
+     "face": "worried",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "nora",
+      "kai"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": "w5",
+     "az": -6,
+     "height": "chest",
+     "punch": "w7"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "day"
+  },
+  {
+   "text": "I'm Leo. When I was five, I threw away my teddy bear, Mr. Buttons.",
+   "set": "toy_street",
+   "place": {
+    "leo": [
+     -1.8,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "wave",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w5",
+     "pose": {
+      "rarm.swing": 80,
+      "rarm.raise": 18
+     },
+     "face": "sad"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w7",
+     "pose": {
+      "rarm.swing": 120,
+      "rarm.raise": 30
+     },
+     "face": "smug"
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": -8,
+     "height": "chest"
+    },
+    {
+     "on": [
+      "leo",
+      "prop:trash can"
+     ],
+     "size": "medium",
+     "at": "w2",
+     "az": 4,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:can",
+     "size": "medium",
+     "at": "w11",
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "day",
+   "props": [
+    {
+     "prop": "trash_can",
+     "name": "trash can",
+     "pos": [
+      1.9,
+      2.4,
+      0.1
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "teddy_small",
+     "name": "teddy bear",
+     "pos": [
+      -0.2,
+      4.0,
+      3.6
+     ],
+     "path": [
+      [
+       0,
+       -0.2,
+       4.0,
+       0,
+       3.6
+      ],
+      [
+       "w7",
+       -0.2,
+       4.0,
+       0,
+       3.6
+      ],
+      [
+       "w7+0.2",
+       0.85,
+       3.2,
+       120,
+       6.4
+      ],
+      [
+       "w7+0.42",
+       1.9,
+       2.4,
+       240,
+       2.2
+      ],
+      [
+       "w7+0.5",
+       1.9,
+       2.4,
+       240,
+       0.4
+      ]
+     ],
+     "show": "w5"
+    },
+    {
+     "prop": "teddy_small",
+     "name": "teddy buttons",
+     "pos": [
+      1.9,
+      2.6,
+      2.35
+     ],
+     "yaw": -15,
+     "show": "w11"
+    }
+   ],
+   "frames": [
+    {
+     "name": "can",
+     "pos": [
+      1.9,
+      2.4,
+      0
+     ],
+     "size": [
+      4,
+      2,
+      5.2
+     ]
+    }
+   ],
+   "signs": [
+    {
+     "text": "7 YEARS AGO",
+     "pos": [
+      0.4,
+      -2,
+      8.6
+     ],
+     "show": "w2",
+     "hide": "w11",
+     "size": 0.5
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w7",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "I told him, \"I'm too big for you now.\"",
+   "set": "toy_street",
+   "place": {
+    "leo": [
+     -1.0,
+     2,
+     -15
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "arms_crossed",
+     "face": "smug",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w3",
+     "turn": -15,
+     "nod": 12
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "prop:trash can"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 8,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:can",
+     "size": "medium",
+     "at": "w5",
+     "az": -8,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "day",
+   "props": [
+    {
+     "prop": "trash_can",
+     "name": "trash can",
+     "pos": [
+      2.6,
+      2.6,
+      0.1
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "teddy_small",
+     "name": "teddy",
+     "pos": [
+      2.6,
+      2.8,
+      2.35
+     ],
+     "yaw": 10
+    }
+   ],
+   "frames": [
+    {
+     "name": "can",
+     "pos": [
+      2.6,
+      2.6,
+      0.6
+     ],
+     "size": [
+      3.6,
+      2,
+      4.6
+     ]
+    }
+   ]
+  },
+  {
+   "text": "But he never came back.",
+   "set": "night_room",
+   "place": {
+    "leo": [
+     -4,
+     -1,
+     20
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "turn": 20
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w2",
+     "pose": "shrug",
+     "face": "worried",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": 8,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "And there's one weird rule: the longer a toy waits, the bigger it gets.",
+   "set": "toy_street",
+   "place": {
+    "leo": [
+     -7.4,
+     2.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w5",
+     "turn": -25,
+     "nod": -10
+    },
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w10"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:grow",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:grow",
+     "size": "medium",
+     "at": "w7",
+     "az": 8,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w11"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      0,
+      0.5,
+      0
+     ],
+     "style": "teddy",
+     "scale": 1.0,
+     "scale_keys": [
+      [
+       0,
+       0.22
+      ],
+      [
+       "w4",
+       0.22
+      ],
+      [
+       "w6",
+       0.55
+      ],
+      [
+       "w7",
+       0.55
+      ],
+      [
+       "w9",
+       0.95
+      ],
+      [
+       "w10",
+       0.95
+      ],
+      [
+       "w12",
+       1.5
+      ]
+     ],
+     "pecks": [
+      "w12"
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "grow",
+     "pos": [
+      -1,
+      1,
+      0
+     ],
+     "size": [
+      13,
+      2,
+      15
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     "w5",
+     0.6
+    ],
+    [
+     "rise",
+     "w8",
+     0.6
+    ],
+    [
+     "rise",
+     "w11",
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "It's been seven years.",
+   "set": "night_room",
+   "place": {
+    "leo": [
+     -3,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w2",
+     "pose": "hands_on_face",
+     "face": "terror",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "punch": "w2"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "Last night, at midnight, the ground shook. Boom. Boom. Boom.",
+   "set": "night_room",
+   "place": {
+    "leo": [
+     -3,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "leo",
+     "do": "dance",
+     "at": "w5",
+     "kind": "shiver"
+    },
+    {
+     "who": "leo",
+     "do": "hop",
+     "at": "w7",
+     "face": "scream"
+    },
+    {
+     "who": "leo",
+     "do": "hop",
+     "at": "w8",
+     "face": "scream"
+    },
+    {
+     "who": "leo",
+     "do": "hop",
+     "at": "w9",
+     "face": "scream"
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "wide",
+     "at": 0,
+     "az": -10,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:feet",
+     "size": "medium",
+     "at": "w6",
+     "az": 8,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w7"
+    },
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": "w8",
+     "az": 6,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w9"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [],
+   "sfx": [
+    [
+     "thud",
+     "w7",
+     1.1
+    ],
+    [
+     "thud",
+     "w8",
+     1.2
+    ],
+    [
+     "thud",
+     "w9",
+     1.3
+    ]
+   ],
+   "frames": [
+    {
+     "name": "feet",
+     "pos": [
+      -3,
+      1.5,
+      0
+     ],
+     "size": [
+      6,
+      2,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "text": "I looked out the window. And a giant button eye looked back.",
+   "set": "night_room",
+   "place": {
+    "leo": [
+     2.4,
+     -1.5,
+     50
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w8"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "prop:window"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:eye",
+     "size": "medium",
+     "at": "w5",
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w8"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      -1.4,
+      -17.5,
+      0
+     ],
+     "style": "teddy",
+     "scale": 3.0,
+     "z_keys": [
+      [
+       0,
+       -34
+      ],
+      [
+       "w4",
+       -34
+      ],
+      [
+       "w6",
+       -16.0
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "window",
+     "pos": [
+      -3,
+      -7.6,
+      2.5
+     ],
+     "size": [
+      8,
+      2,
+      7.5
+     ]
+    },
+    {
+     "name": "eye",
+     "pos": [
+      -3,
+      -7.6,
+      2.2
+     ],
+     "size": [
+      7,
+      2,
+      8
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "rise",
+     "w5",
+     0.5
+    ],
+    [
+     "thud",
+     "w8",
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "He was taller than my house!",
+   "set": "toy_street",
+   "place": {
+    "leo": [
+     0,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "hands_on_head",
+     "face": "scream",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:big",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "not_shown": {
+    "house": "my house is in the picture: the town street set has it, with the teddy towering behind"
+   },
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      6,
+      -33,
+      -6
+     ],
+     "style": "teddy",
+     "scale": 4.1,
+     "pecks": [
+      "w2"
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "big",
+     "pos": [
+      2,
+      -10,
+      0
+     ],
+     "size": [
+      24,
+      2,
+      36
+     ]
+    }
+   ]
+  },
+  {
+   "text": "So I grabbed my little sister, Lily, and locked the door.",
+   "set": "night_room",
+   "place": {
+    "leo": [
+     -7,
+     1.5,
+     -40
+    ],
+    "lily": [
+     2.4,
+     2.0,
+     20
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "leo",
+     "do": "run",
+     "at": 0,
+     "to": [
+      -2.2,
+      3.0
+     ]
+    },
+    {
+     "who": "leo",
+     "do": "turn",
+     "at": "w5",
+     "yaw": 0
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w5",
+     "face": "worried"
+    },
+    {
+     "who": "leo",
+     "do": "point",
+     "at": "w8",
+     "xy": [
+      -6,
+      8
+     ],
+     "face": "scream"
+    },
+    {
+     "who": "lily",
+     "do": "shock",
+     "at": "w7"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "lily"
+     ],
+     "size": "wide",
+     "at": 0,
+     "az": -12,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": [
+      "leo",
+      "lily"
+     ],
+     "size": "medium",
+     "at": "w5",
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:doorway",
+     "size": "medium",
+     "at": "w7",
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w9"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "doorway",
+     "pos": [
+      -7.4,
+      -6.4,
+      0
+     ],
+     "size": [
+      7,
+      2,
+      8.5
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "hit_soft_light",
+     "w9",
+     0.9
+    ]
+   ],
+   "props": [
+    {
+     "prop": "door_leaf",
+     "name": "door",
+     "pos": [
+      -9.4,
+      -6.6,
+      0.1
+     ],
+     "yaw": 0
+    }
+   ]
+  },
+  {
+   "text": "Then he whispered, \"Leo. Get away from the bed.\"",
+   "set": "night_room",
+   "place": {
+    "leo": [
+     -5.6,
+     2.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "leo",
+     "do": "dance",
+     "at": 0,
+     "kind": "shiver"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:mouth",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": "w3",
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:mouth",
+     "size": "medium",
+     "at": "w5",
+     "az": 5,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      -3,
+      -17.5,
+      0
+     ],
+     "style": "teddy",
+     "scale": 3.0,
+     "z": -14.6,
+     "pecks": [
+      "w5"
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "mouth",
+     "pos": [
+      -3,
+      -7.6,
+      2.0
+     ],
+     "size": [
+      7.4,
+      2,
+      8.2
+     ]
+    }
+   ]
+  },
+  {
+   "text": "The bed?",
+   "set": "night_room",
+   "place": {
+    "leo": [
+     -2.2,
+     2.5,
+     -40
+    ],
+    "lily": [
+     1.2,
+     3.2,
+     -10
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "turn": -20
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "lily"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 8,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "That's when I heard it. Something was breathing. Under my bed.",
+   "set": "night_room",
+   "place": {
+    "leo": [
+     -1.2,
+     3,
+     0
+    ],
+    "lily": [
+     1.4,
+     3.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w2",
+     "turn": -25
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:under",
+     "size": "medium",
+     "at": "w5",
+     "az": -10,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:under",
+     "size": "medium",
+     "at": "w8",
+     "az": 6,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w10"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "under",
+     "pos": [
+      6.4,
+      2.4,
+      -0.6
+     ],
+     "size": [
+      6,
+      2,
+      6.4
+     ]
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "text": "Two red eyes opened. And a long, long hand grabbed Lily.",
+   "set": "night_room",
+   "place": {
+    "lily": [
+     1.2,
+     6.2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "lily",
+     "do": "shock",
+     "at": "w5"
+    },
+    {
+     "who": "lily",
+     "do": "fall",
+     "at": "w9",
+     "face": "scream"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:under",
+     "size": "medium",
+     "at": 0,
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "lily",
+     "size": "wide",
+     "at": "w4",
+     "az": -8,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "e",
+     "at": [
+      6.5,
+      0.9,
+      0
+     ],
+     "style": "eyes",
+     "scale": 1.0,
+     "show": "w1"
+    },
+    {
+     "id": "a",
+     "at": [
+      5.4,
+      1.4,
+      38
+     ],
+     "style": "arm",
+     "scale": 1.0,
+     "walk": [
+      [
+       "w4",
+       3.4,
+       4.6
+      ]
+     ],
+     "speed": 7
+    }
+   ],
+   "frames": [
+    {
+     "name": "under",
+     "pos": [
+      6.4,
+      2.4,
+      -0.6
+     ],
+     "size": [
+      6,
+      2,
+      6.4
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ui_pop",
+     "w1",
+     0.8
+    ],
+    [
+     "whoosh",
+     "w8",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "\"Leo!\"",
+   "set": "night_room",
+   "place": {
+    "lily": [
+     1.6,
+     5.5,
+     0
+    ],
+    "leo": [
+     -4,
+     4,
+     -40
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    }
+   ],
+   "shots": [
+    {
+     "on": "lily",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w0"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "e",
+     "at": [
+      6.5,
+      0.9,
+      0
+     ],
+     "style": "eyes",
+     "scale": 1.0
+    },
+    {
+     "id": "a",
+     "at": [
+      3.9,
+      3.9,
+      38
+     ],
+     "style": "arm",
+     "scale": 1.0
+    }
+   ]
+  },
+  {
+   "text": "Crash! Mr. Buttons smashed through the wall.",
+   "set": "night_room_broken",
+   "place": {
+    "leo": [
+     -7.2,
+     6,
+     0
+    ],
+    "lily": [
+     -2.4,
+     6.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "hands_on_head",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:hole",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:hole",
+     "size": "medium",
+     "at": "w3",
+     "az": -10,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      -0.5,
+      -19,
+      0
+     ],
+     "style": "teddy:reach",
+     "scale": 1.75,
+     "z": 0,
+     "walk": [
+      [
+       0,
+       -0.5,
+       -11.5
+      ]
+     ],
+     "speed": 11
+    }
+   ],
+   "props": [
+    {
+     "prop": "wall_chunk",
+     "name": "chunk0",
+     "pos": [
+      -7.0,
+      -7.6,
+      1
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       -7.0,
+       -7.6,
+       0,
+       1.0
+      ],
+      [
+       0.28,
+       -8.049999999999999,
+       -3.2918557307876966,
+       140,
+       4.412664136922864
+      ],
+      [
+       0.62,
+       -9.1,
+       -0.41182527216795684,
+       300,
+       0.05
+      ],
+      [
+       30,
+       -9.1,
+       0.4,
+       300,
+       0.05
+      ]
+     ]
+    },
+    {
+     "prop": "wall_chunk",
+     "name": "chunk1",
+     "pos": [
+      -5.3,
+      -7.6,
+      3
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       -5.3,
+       -7.6,
+       0,
+       3.2
+      ],
+      [
+       0.28,
+       -6.095,
+       -3.535083187592769,
+       140,
+       4.26606038271836
+      ],
+      [
+       0.62,
+       -6.89,
+       -0.39522695654477535,
+       300,
+       0.05
+      ],
+      [
+       30,
+       -6.89,
+       0.4,
+       300,
+       0.05
+      ]
+     ]
+    },
+    {
+     "prop": "wall_chunk",
+     "name": "chunk2",
+     "pos": [
+      -3.6,
+      -7.6,
+      5
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       -3.6,
+       -7.6,
+       0,
+       5.4
+      ],
+      [
+       0.28,
+       -4.14,
+       -1.2461348707368431,
+       140,
+       7.201809405983234
+      ],
+      [
+       0.62,
+       -4.680000000000001,
+       0.6954878075163152,
+       300,
+       0.05
+      ],
+      [
+       30,
+       -4.680000000000001,
+       0.4,
+       300,
+       0.05
+      ]
+     ]
+    },
+    {
+     "prop": "wall_chunk",
+     "name": "chunk3",
+     "pos": [
+      -1.9000000000000004,
+      -7.6,
+      7
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       -1.9000000000000004,
+       -7.6,
+       0,
+       7.6000000000000005
+      ],
+      [
+       0.28,
+       -2.185,
+       -3.334215472929047,
+       140,
+       6.146720032699254
+      ],
+      [
+       0.62,
+       -2.4700000000000006,
+       -0.7699520696756493,
+       300,
+       0.05
+      ],
+      [
+       30,
+       -2.4700000000000006,
+       0.4,
+       300,
+       0.05
+      ]
+     ]
+    },
+    {
+     "prop": "wall_chunk",
+     "name": "chunk4",
+     "pos": [
+      -0.20000000000000018,
+      -7.6,
+      1
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       -0.20000000000000018,
+       -7.6,
+       0,
+       1.0
+      ],
+      [
+       0.28,
+       -0.23000000000000018,
+       -3.4820064121438934,
+       140,
+       4.424733169726121
+      ],
+      [
+       0.62,
+       -0.26000000000000023,
+       -0.9567987022632506,
+       300,
+       0.05
+      ],
+      [
+       30,
+       -0.26000000000000023,
+       0.4,
+       300,
+       0.05
+      ]
+     ]
+    },
+    {
+     "prop": "wall_chunk",
+     "name": "chunk5",
+     "pos": [
+      1.5,
+      -7.6,
+      3
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       1.5,
+       -7.6,
+       0,
+       3.2
+      ],
+      [
+       0.28,
+       1.7249999999999999,
+       -1.2175731057158186,
+       140,
+       7.315680195113678
+      ],
+      [
+       0.62,
+       1.9500000000000002,
+       0.8199570401069703,
+       300,
+       0.05
+      ],
+      [
+       30,
+       1.9500000000000002,
+       0.4,
+       300,
+       0.05
+      ]
+     ]
+    },
+    {
+     "prop": "wall_chunk",
+     "name": "chunk6",
+     "pos": [
+      3.1999999999999993,
+      -7.6,
+      5
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       3.1999999999999993,
+       -7.6,
+       0,
+       5.4
+      ],
+      [
+       0.28,
+       3.679999999999999,
+       -1.5986564843711015,
+       140,
+       4.77374247207696
+      ],
+      [
+       0.62,
+       4.159999999999999,
+       -0.6704501281013932,
+       300,
+       0.05
+      ],
+      [
+       30,
+       4.159999999999999,
+       0.4,
+       300,
+       0.05
+      ]
+     ]
+    },
+    {
+     "prop": "wall_chunk",
+     "name": "chunk7",
+     "pos": [
+      4.9,
+      -7.6,
+      7
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       4.9,
+       -7.6,
+       0,
+       7.6000000000000005
+      ],
+      [
+       0.28,
+       5.635,
+       -2.1190731927606095,
+       140,
+       6.927578835514872
+      ],
+      [
+       0.62,
+       6.370000000000001,
+       0.9639450739740415,
+       300,
+       0.05
+      ],
+      [
+       30,
+       6.370000000000001,
+       0.4,
+       300,
+       0.05
+      ]
+     ]
+    },
+    {
+     "prop": "wall_chunk",
+     "name": "chunk8",
+     "pos": [
+      6.6,
+      -7.6,
+      1
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       0,
+       6.6,
+       -7.6,
+       0,
+       1.0
+      ],
+      [
+       0.28,
+       7.589999999999999,
+       -1.3598477459164018,
+       140,
+       4.346873010539687
+      ],
+      [
+       0.62,
+       8.58,
+       0.2175556511596396,
+       300,
+       0.05
+      ],
+      [
+       30,
+       8.58,
+       0.4,
+       300,
+       0.05
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "hole",
+     "pos": [
+      -1.5,
+      -4,
+      0
+     ],
+     "size": [
+      15,
+      2,
+      18.5
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     0,
+     1.4
+    ],
+    [
+     "hit_soft_light",
+     0.25,
+     1
+    ],
+    [
+     "thud",
+     0.5,
+     1.1
+    ]
+   ]
+  },
+  {
+   "text": "He grabbed the monster,",
+   "set": "night_room_broken",
+   "place": {
+    "leo": [
+     -6.4,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "turn": -20
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:grab",
+     "size": "medium",
+     "at": 0,
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      0,
+      -11.5,
+      0
+     ],
+     "style": "teddy:up",
+     "scale": 1.75
+    },
+    {
+     "id": "m",
+     "at": [
+      0,
+      -9.6,
+      0
+     ],
+     "style": "underbed:tall",
+     "scale": 0.9,
+     "z_keys": [
+      [
+       0,
+       3
+      ],
+      [
+       0.45,
+       14.2
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "grab",
+     "pos": [
+      0,
+      -7,
+      4
+     ],
+     "size": [
+      16,
+      2,
+      20
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "and threw it all the way to the moon.",
+   "set": "toy_street",
+   "place": {
+    "leo": [
+     -4,
+     5,
+     0
+    ],
+    "lily": [
+     0,
+     5.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "nod": -20,
+     "turn": 15
+    },
+    {
+     "who": "lily",
+     "do": "look",
+     "at": 0,
+     "nod": -20,
+     "turn": 15
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:throw",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:moon",
+     "size": "medium",
+     "at": "w4",
+     "az": 0,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w7"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      8,
+      -14,
+      0
+     ],
+     "style": "teddy:up",
+     "scale": 2.2
+    },
+    {
+     "id": "m",
+     "at": [
+      8,
+      -11,
+      0
+     ],
+     "style": "underbed:tall",
+     "scale": 1.3,
+     "walk": [
+      [
+       "w1",
+       -34,
+       -120
+      ]
+     ],
+     "speed": 135,
+     "z_keys": [
+      [
+       "w1",
+       19
+      ],
+      [
+       "w5",
+       66
+      ],
+      [
+       "w7",
+       70
+      ]
+     ],
+     "scale_keys": [
+      [
+       "w1",
+       1
+      ],
+      [
+       "w7",
+       1.5
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "throw",
+     "pos": [
+      4,
+      -9,
+      0
+     ],
+     "size": [
+      20,
+      2,
+      30
+     ]
+    },
+    {
+     "name": "moon",
+     "pos": [
+      -34,
+      -128,
+      58
+     ],
+     "size": [
+      42,
+      2,
+      42
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w1",
+     1.0
+    ],
+    [
+     "fall",
+     "w3",
+     0.6
+    ],
+    [
+     "ui_pop",
+     "w7",
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "That's when I realized. He didn't come back to hurt us.",
+   "set": "night_room_broken",
+   "place": {
+    "leo": [
+     -3,
+     4.4,
+     0
+    ],
+    "lily": [
+     0,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": "w5",
+     "face": "teary"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "lily"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 8,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:ted",
+     "size": "medium",
+     "at": "w4",
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      -1,
+      -11.5,
+      0
+     ],
+     "style": "teddy",
+     "scale": 1.7,
+     "pecks": [
+      "w8"
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "ted",
+     "pos": [
+      -1,
+      -8,
+      6.5
+     ],
+     "size": [
+      11,
+      2,
+      11.5
+     ]
+    }
+   ]
+  },
+  {
+   "text": "He never even left.",
+   "set": "night_room_broken",
+   "place": {
+    "leo": [
+     -3,
+     5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "teary"
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": 0,
+     "turn": 8,
+     "nod": -6
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      -1,
+      -11.5,
+      0
+     ],
+     "style": "teddy",
+     "scale": 1.7
+    }
+   ]
+  },
+  {
+   "text": "For seven years, he hid in the forest, watching my window, keeping the monsters away.",
+   "set": "toy_street",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:forest",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:forest",
+     "size": "medium",
+     "at": "w5",
+     "az": 8,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:fight",
+     "size": "medium",
+     "at": "w10",
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      -15,
+      -52,
+      8
+     ],
+     "style": "teddy",
+     "scale": 3.4,
+     "hide": "w10",
+     "z_keys": [
+      [
+       0,
+       -20
+      ],
+      [
+       "w3",
+       -20
+      ],
+      [
+       "w5",
+       -2
+      ]
+     ]
+    },
+    {
+     "id": "t2",
+     "at": [
+      -3,
+      -10,
+      -40
+     ],
+     "style": "teddy:up",
+     "scale": 1.6,
+     "show": "w10"
+    },
+    {
+     "id": "m1",
+     "at": [
+      7,
+      -3,
+      35
+     ],
+     "style": "underbed",
+     "scale": 1.1,
+     "show": "w10",
+     "walk": [
+      [
+       "w13",
+       11.5,
+       -1
+      ]
+     ],
+     "speed": 6
+    },
+    {
+     "id": "m2",
+     "at": [
+      10,
+      -7,
+      50
+     ],
+     "style": "underbed",
+     "scale": 1.0,
+     "show": "w10",
+     "walk": [
+      [
+       "w12",
+       14,
+       -6
+      ]
+     ],
+     "speed": 6
+    }
+   ],
+   "frames": [
+    {
+     "name": "forest",
+     "pos": [
+      -9,
+      -20,
+      0
+     ],
+     "size": [
+      26,
+      2,
+      34
+     ]
+    },
+    {
+     "name": "fight",
+     "pos": [
+      3.5,
+      -5,
+      0
+     ],
+     "size": [
+      25,
+      2,
+      18
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w12",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "I hugged his giant paw. \"I'm sorry I threw you away.\"",
+   "set": "night_room_broken",
+   "place": {
+    "leo": [
+     -1.0,
+     1.0,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "arms.swing": [
+       85,
+       85
+      ],
+      "arms.raise": [
+       10,
+       10
+      ]
+     },
+     "face": "cry",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "look",
+     "at": "w5",
+     "turn": 10,
+     "nod": -12
+    }
+   ],
+   "shots": [
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": 0,
+     "az": 10,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "leo",
+     "size": "wide",
+     "at": "w5",
+     "az": -8,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "not_shown": {
+    "hugged": "arms wrapped around the giant paw (a pose; the hug verb needs two people)"
+   },
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      2.4,
+      -7.6,
+      12
+     ],
+     "style": "teddy:reach",
+     "scale": 1.55
+    }
+   ],
+   "frames": []
+  },
+  {
+   "text": "He smiled. \"It's okay, Leo. You'll never be too big for me.\"",
+   "set": "night_room_broken",
+   "place": {
+    "leo": [
+     -3.0,
+     3.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "teary"
+    },
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": "w8",
+     "pose": "both_arms_up",
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:ted",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": "w5",
+     "az": -6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:ted",
+     "size": "medium",
+     "at": "w9",
+     "az": -4,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "t",
+     "at": [
+      0,
+      -10.5,
+      0
+     ],
+     "style": "teddy",
+     "scale": 1.7,
+     "pecks": [
+      0,
+      "w7"
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "ted",
+     "pos": [
+      0,
+      -7,
+      6.5
+     ],
+     "size": [
+      11,
+      2,
+      11.5
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "sparkle",
+     "w6",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "Then Lily said, \"Leo? Yesterday, I threw away my clown.\"",
+   "set": "toy_street",
+   "place": {
+    "leo": [
+     -3.2,
+     4,
+     -10
+    ],
+    "lily": [
+     1.8,
+     4,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "leo",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": "w4",
+     "pose": "shrug",
+     "face": "worried",
+     "keep": true
+    },
+    {
+     "who": "leo",
+     "do": "shock",
+     "at": "w8"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "leo",
+      "lily"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "lily",
+     "size": "medium",
+     "at": "w4",
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "leo",
+     "size": "medium",
+     "at": "w8",
+     "az": -6,
+     "height": "chest",
+     "punch": "w8"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "Boom.",
+   "set": "toy_street",
+   "place": {
+    "leo": [
+     -3.2,
+     4,
+     0
+    ],
+    "lily": [
+     1.8,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "leo",
+     "do": "pose",
+     "at": 0,
+     "pose": "hands_on_head",
+     "face": "scream",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "scream",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "prop:clown",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "c",
+     "at": [
+      0,
+      -12,
+      0
+     ],
+     "style": "clown",
+     "scale": 2.6,
+     "z_keys": [
+      [
+       0,
+       16
+      ],
+      [
+       0.16,
+       0
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "clown",
+     "pos": [
+      0,
+      -4,
+      0
+     ],
+     "size": [
+      19,
+      2,
+      27
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     0.14,
+     1.5
+    ]
+   ]
+  }
+ ]
+}

@@ -157,7 +157,13 @@
     "teeth"
    ],
    "need": [
-    "held:toothbrush"
+    "held:toothbrush",
+    "held:dentures",
+    "creature:fairyteeth",
+    "creature:fairy",
+    "held:glue_bottle",
+    "set:tooth_castle",
+    "set:tooth_hall"
    ]
   },
   {
@@ -201,9 +207,12 @@
     "verb:open_door",
     "set:school_hall",
     "set:bedroom",
+    "set:night_room",
+    "set:night_room_broken",
     "set:maze_deadend",
     "set:maze_exit",
-    "prop:door_leaf"
+    "prop:door_leaf",
+    "prop:hd_door"
    ]
   },
   {
@@ -257,6 +266,8 @@
    ],
    "need": [
     "set:bedroom",
+    "set:night_room",
+    "set:night_room_broken",
     "prop:desk"
    ]
   },
@@ -265,7 +276,10 @@
     "bed"
    ],
    "need": [
-    "set:bedroom"
+    "set:bedroom",
+    "set:night_room",
+    "set:night_room_broken",
+    "set:nice_bedroom"
    ]
   },
   {
@@ -274,6 +288,8 @@
    ],
    "need": [
     "set:bedroom",
+    "set:night_room",
+    "set:night_room_broken",
     "prop:mirror"
    ]
   },
@@ -389,7 +405,10 @@
     "room"
    ],
    "need": [
-    "set:bedroom"
+    "set:bedroom",
+    "set:night_room",
+    "set:night_room_broken",
+    "set:nice_bedroom"
    ]
   },
   {
@@ -411,7 +430,12 @@
    ],
    "need": [
     "set:school_front",
-    "set:driveway"
+    "set:toy_street",
+    "set:moon_street",
+    "set:moon_street_dark",
+    "set:driveway",
+    "set:nice_street",
+    "set:nice_street_dark"
    ]
   },
   {
@@ -421,9 +445,17 @@
     "home"
    ],
    "need": [
+    "set:moon_street",
+    "set:moon_street_dark",
     "set:driveway",
     "set:bedroom",
-    "set:dining_room"
+    "set:night_room",
+    "set:night_room_broken",
+    "set:dining_room",
+    "set:nice_street",
+    "set:nice_street_dark",
+    "set:nice_bedroom",
+    "set:nice_street_night"
    ]
   },
   {
@@ -556,7 +588,8 @@
    ],
    "need": [
     "verb:jump",
-    "verb:hop"
+    "verb:hop",
+    "creature:fairyteeth"
    ]
   },
   {
@@ -630,7 +663,8 @@
    "need": [
     "face:cry",
     "face:sob",
-    "face:teary"
+    "face:teary",
+    "creature:fairy"
    ]
   },
   {
@@ -787,7 +821,9 @@
    "need": [
     "verb:fly",
     "verb:land",
-    "creature:firefly"
+    "creature:firefly",
+    "creature:fairy",
+    "prop:baby_tooth"
    ]
   },
   {
@@ -946,7 +982,8 @@
     "set:maze_deadend",
     "set:maze_exit",
     "set:maze_aerial",
-    "prop:maze_slab"
+    "prop:maze_slab",
+    "set:night_room_broken"
    ]
   },
   {
@@ -994,6 +1031,70 @@
     "verb:rock_race",
     "verb:run",
     "prop:finish_ribbon"
+   ]
+  },
+  {
+   "words": [
+    "tooth"
+   ],
+   "need": [
+    "prop:baby_tooth",
+    "creature:fairy",
+    "prop:tooth_string"
+   ]
+  },
+  {
+   "words": [
+    "fairy"
+   ],
+   "need": [
+    "creature:fairy",
+    "creature:fairy:grin",
+    "creature:fairyarm"
+   ]
+  },
+  {
+   "words": [
+    "candy"
+   ],
+   "need": [
+    "prop:lollipop",
+    "held:lollipop"
+   ]
+  },
+  {
+   "words": [
+    "hockey"
+   ],
+   "need": [
+    "prop:hockey_stick",
+    "held:hockey_stick"
+   ]
+  },
+  {
+   "words": [
+    "pillow"
+   ],
+   "need": [
+    "prop:pillow_hd"
+   ]
+  },
+  {
+   "words": [
+    "castle"
+   ],
+   "need": [
+    "set:tooth_castle",
+    "set:tooth_hall"
+   ]
+  },
+  {
+   "words": [
+    "jar",
+    "jars"
+   ],
+   "need": [
+    "creature:fairyjar"
    ]
   }
  ]

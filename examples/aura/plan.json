@@ -1,0 +1,3962 @@
+{
+ "cast": {
+  "theo": "theo",
+  "lily": "lily",
+  "jax": "jax",
+  "ben": "ben",
+  "kai": "kai",
+  "teach": "teacher",
+  "mayor": "mayor",
+  "dex": "dex",
+  "zoe": "zoe",
+  "milo": "milo",
+  "mia": "mia",
+  "nora": "nora",
+  "skye": "skye",
+  "c1": "ivy",
+  "c2": "remy",
+  "c3": "tess",
+  "c4": "rosa",
+  "c5": "dad",
+  "c6": "fogg"
+ },
+ "beats": [
+  {
+   "text": "In this town, hit zero aura and the Aura Monster eats you.",
+   "set": "school_front",
+   "place": {
+    "dex": [
+     0,
+     2.5,
+     0
+    ],
+    "zoe": [
+     -6,
+     2.0,
+     -40
+    ],
+    "milo": [
+     6.5,
+     2.0,
+     40
+    ]
+   },
+   "do": [
+    {
+     "who": "dex",
+     "do": "face",
+     "at": 0.12,
+     "face": "scream"
+    },
+    {
+     "who": "dex",
+     "do": "pose",
+     "at": 0.12,
+     "pose": "both_arms_up",
+     "keep": true
+    },
+    {
+     "who": "dex",
+     "do": "fly",
+     "at": 0.12,
+     "h": 7.54,
+     "dur": 0.35
+    },
+    {
+     "who": "dex",
+     "do": "vanish",
+     "at": 0.47
+    },
+    {
+     "who": "zoe",
+     "do": "shock",
+     "at": 0.3
+    },
+    {
+     "who": "milo",
+     "do": "shock",
+     "at": 0.4
+    }
+   ],
+   "shots": [
+    {
+     "on": {
+      "x": 0,
+      "y": -0.5,
+      "yaw": 0
+     },
+     "size": "wide",
+     "at": 0,
+     "az": 8,
+     "height": "chest"
+    },
+    {
+     "on": "prop:beak",
+     "size": "medium",
+     "at": "w5",
+     "az": -10,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "zoe",
+     "size": "medium",
+     "at": "w9",
+     "az": 10,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "a",
+     "at": [
+      0,
+      -1.2000000000000002,
+      0
+     ],
+     "style": "pigeonino:open",
+     "scale": 1.45,
+     "hide": 0.47
+    },
+    {
+     "id": "b",
+     "at": [
+      0,
+      -1.2000000000000002,
+      0
+     ],
+     "style": "pigeonino",
+     "scale": 1.45,
+     "show": 0.47,
+     "pecks": [
+      0.47
+     ]
+    }
+   ],
+   "aura": {
+    "dex": [
+     [
+      0,
+      "0",
+      "#ef4444"
+     ]
+    ],
+    "zoe": [
+     [
+      0,
+      "640"
+     ]
+    ],
+    "milo": [
+     [
+      0,
+      "1,150"
+     ]
+    ]
+   },
+   "props": [
+    {
+     "prop": "lone_shoe",
+     "name": "shoe",
+     "pos": [
+      0,
+      2.5,
+      9.2
+     ],
+     "path": [
+      [
+       0,
+       0,
+       -1.2000000000000002,
+       0,
+       9.6
+      ],
+      [
+       1.5,
+       0,
+       -1.2000000000000002,
+       0,
+       9.6
+      ],
+      [
+       1.75,
+       1.2,
+       3.1,
+       120,
+       11
+      ],
+      [
+       2.05,
+       2.0,
+       4.7,
+       300,
+       0.05
+      ],
+      [
+       30,
+       2.0,
+       4.7,
+       300,
+       0.05
+      ]
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "beak",
+     "pos": [
+      0,
+      -1.2,
+      8.7
+     ],
+     "size": [
+      7,
+      3,
+      5.4
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w0",
+     0.7
+    ],
+    [
+     "thud",
+     0.5,
+     0.9
+    ],
+    [
+     "ui_pop",
+     1.5,
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "Everyone has a number over their head.",
+   "set": "school_front",
+   "place": {
+    "mia": [
+     -3.4,
+     1,
+     0
+    ],
+    "nora": [
+     0.2,
+     2,
+     0
+    ],
+    "teach": [
+     3.8,
+     1,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mia",
+     "do": "wave",
+     "at": 0.2
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "teach",
+     "do": "hop",
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "mia",
+      "nora",
+      "teach"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "nora",
+     "size": "medium",
+     "at": "w4",
+     "az": 8,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    2,
+    0
+   ],
+   "aura": {
+    "mia": [
+     [
+      0,
+      "820"
+     ]
+    ],
+    "nora": [
+     [
+      0,
+      "2,400",
+      "#4ade80"
+     ]
+    ],
+    "teach": [
+     [
+      0,
+      "55"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Hold the door? Plus one hundred.",
+   "set": "school_hall",
+   "place": {
+    "kai": [
+     -1.5,
+     1,
+     0
+    ],
+    "lily": [
+     2.6,
+     0.5,
+     30
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0,
+     "pose": {
+      "rarm.swing": 88,
+      "rarm.raise": 30
+     },
+     "face": "happy",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "wave",
+     "at": "w1"
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": "w3",
+     "pose": "both_arms_up",
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "kai",
+      "lily"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "kai",
+     "size": "medium",
+     "at": "w3",
+     "az": 0,
+     "height": "chest",
+     "punch": "w3"
+    }
+   ],
+   "life": [
+    2,
+    0
+   ],
+   "aura": {
+    "kai": [
+     [
+      0,
+      "300"
+     ],
+     [
+      "w3",
+      "400",
+      "#4ade80"
+     ]
+    ]
+   },
+   "sfx": [
+    [
+     "ding",
+     "w3",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "Trip in the hallway? Minus five hundred.",
+   "set": "school_hall",
+   "place": {
+    "zoe": [
+     2.6,
+     -3.0,
+     20
+    ]
+   },
+   "do": [
+    {
+     "who": "zoe",
+     "do": "run",
+     "at": 0,
+     "to": [
+      0.2,
+      1.0
+     ]
+    },
+    {
+     "who": "zoe",
+     "do": "fall",
+     "at": "w3",
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "on": "zoe",
+     "size": "wide",
+     "at": 0,
+     "az": 12,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": {
+      "x": -1.2,
+      "y": 1.4,
+      "yaw": 0
+     },
+     "size": "wide",
+     "at": "w3+0.15",
+     "az": -14,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "aura": {
+    "zoe": [
+     [
+      0,
+      "640"
+     ],
+     [
+      "w4",
+      "140",
+      "#ef4444"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Ben called his teacher \"Mom.\" Minus ten thousand.",
+   "set": "school_hall",
+   "place": {
+    "ben": [
+     -2.2,
+     1.2,
+     -25
+    ],
+    "teach": [
+     2.2,
+     1.0,
+     25
+    ]
+   },
+   "do": [
+    {
+     "who": "ben",
+     "do": "wave",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "teach",
+     "do": "shock",
+     "at": "w4"
+    },
+    {
+     "who": "ben",
+     "do": "pose",
+     "at": "w4+0.1",
+     "pose": "hands_on_face",
+     "face": "terror",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "ben",
+      "teach"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "ben",
+     "size": "medium",
+     "at": "w4",
+     "az": 10,
+     "height": "chest",
+     "punch": "w5"
+    }
+   ],
+   "life": [
+    2,
+    0
+   ],
+   "aura": {
+    "ben": [
+     [
+      0,
+      "9,000"
+     ],
+     [
+      "w5",
+      "-1,000",
+      "#ef4444"
+     ]
+    ],
+    "teach": [
+     [
+      0,
+      "55"
+     ]
+    ]
+   },
+   "sfx": [
+    [
+     "ui_error",
+     "w5",
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "Gulp.",
+   "set": "school_front",
+   "place": {
+    "ben": [
+     0,
+     2.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ben",
+     "do": "face",
+     "at": 0.02,
+     "face": "scream"
+    },
+    {
+     "who": "ben",
+     "do": "pose",
+     "at": 0.02,
+     "pose": "both_arms_up",
+     "keep": true
+    },
+    {
+     "who": "ben",
+     "do": "fly",
+     "at": 0.02,
+     "h": 7.54,
+     "dur": 0.25
+    },
+    {
+     "who": "ben",
+     "do": "vanish",
+     "at": 0.27
+    }
+   ],
+   "shots": [
+    {
+     "on": {
+      "x": 0,
+      "y": -0.5,
+      "yaw": 0
+     },
+     "size": "wide",
+     "at": 0,
+     "az": -10,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "a",
+     "at": [
+      0,
+      -1.2000000000000002,
+      0
+     ],
+     "style": "pigeonino:open",
+     "scale": 1.45,
+     "hide": 0.27
+    },
+    {
+     "id": "b",
+     "at": [
+      0,
+      -1.2000000000000002,
+      0
+     ],
+     "style": "pigeonino",
+     "scale": 1.45,
+     "show": 0.27,
+     "pecks": [
+      0.27
+     ]
+    }
+   ],
+   "aura": {
+    "ben": [
+     [
+      0,
+      "-1,000",
+      "#ef4444"
+     ]
+    ]
+   },
+   "sfx": [
+    [
+     "boing",
+     0.25,
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "That's Pigeonino Sneakerino.",
+   "set": "aura_arena",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": {
+      "x": 0,
+      "y": 0,
+      "yaw": 0
+     },
+     "size": "wide",
+     "at": 0,
+     "az": 14,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "p",
+     "at": [
+      0,
+      -1,
+      0
+     ],
+     "style": "pigeonino",
+     "scale": 1.45,
+     "pecks": [
+      "w1"
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "thud",
+     "w1",
+     1.0
+    ]
+   ]
+  },
+  {
+   "text": "Giant pigeon. Human legs. Banana hat. Nobody knows why.",
+   "set": "aura_arena",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "on": "prop:all",
+     "size": "medium",
+     "at": 0,
+     "az": -14,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:legs",
+     "size": "medium",
+     "at": "w2",
+     "az": 12,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w2"
+    },
+    {
+     "on": "prop:hat",
+     "size": "medium",
+     "at": "w4",
+     "az": -8,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w4"
+    },
+    {
+     "on": "prop:all",
+     "size": "medium",
+     "at": "w6",
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "p",
+     "at": [
+      0,
+      -1,
+      0
+     ],
+     "style": "pigeonino",
+     "scale": 1.45,
+     "pecks": [
+      "w7"
+     ]
+    }
+   ],
+   "frames": [
+    {
+     "name": "legs",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      7,
+      3,
+      5.5
+     ]
+    },
+    {
+     "name": "hat",
+     "pos": [
+      0,
+      0,
+      9.2
+     ],
+     "size": [
+      4.6,
+      2,
+      4.6
+     ]
+    },
+    {
+     "name": "all",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      10,
+      3,
+      13.5
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "ui_pop",
+     "w2",
+     0.7
+    ],
+    [
+     "ui_pop",
+     "w4",
+     0.7
+    ],
+    [
+     "boing",
+     "w7",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "I'm Theo, and I have three aura. Three.",
+   "set": "school_front",
+   "place": {
+    "theo": [
+     0,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "theo",
+     "do": "wave",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": "w7",
+     "pose": "shrug",
+     "face": "sad",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": 0,
+     "az": -10,
+     "height": "chest"
+    },
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": "w5",
+     "az": 8,
+     "height": "chest",
+     "punch": "w7"
+    }
+   ],
+   "life": [
+    2,
+    0
+   ],
+   "aura": {
+    "theo": [
+     [
+      0,
+      "3",
+      "#ef4444"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "And there's one weird rule: the harder you try to look cool, the less aura you get.",
+   "set": "school_front",
+   "place": {
+    "skye": [
+     0,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "skye",
+     "do": "pose",
+     "at": 0,
+     "pose": "hips",
+     "face": "smug"
+    },
+    {
+     "who": "skye",
+     "do": "pose",
+     "at": "w5",
+     "pose": "flex_r",
+     "face": "smug"
+    },
+    {
+     "who": "skye",
+     "do": "pose",
+     "at": "w9",
+     "pose": "arms_crossed",
+     "face": "smug",
+     "keep": true
+    },
+    {
+     "who": "skye",
+     "do": "shock",
+     "at": "w13"
+    }
+   ],
+   "shots": [
+    {
+     "on": "skye",
+     "size": "medium",
+     "at": 0,
+     "az": 12,
+     "height": "chest"
+    },
+    {
+     "on": "skye",
+     "size": "medium",
+     "at": "w5",
+     "az": -12,
+     "height": "chest"
+    },
+    {
+     "on": "skye",
+     "size": "medium",
+     "at": "w11",
+     "az": 5,
+     "height": "chest",
+     "punch": "w13"
+    }
+   ],
+   "life": [
+    3,
+    0
+   ],
+   "aura": {
+    "skye": [
+     [
+      0,
+      "5,000"
+     ],
+     [
+      "w6",
+      "3,000",
+      "#fb923c"
+     ],
+     [
+      "w10",
+      "900",
+      "#fb923c"
+     ],
+     [
+      "w13",
+      "12",
+      "#ef4444"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "If you want more, you have to win an aura battle.",
+   "set": "aura_arena",
+   "place": {
+    "c1": [
+     -11.2,
+     -5.6,
+     0
+    ],
+    "c2": [
+     -6.8,
+     -7.8,
+     0
+    ],
+    "c3": [
+     -2.4,
+     -5.8,
+     0
+    ],
+    "c4": [
+     2.4,
+     -7.8,
+     0
+    ],
+    "c5": [
+     6.8,
+     -5.8,
+     0
+    ],
+    "c6": [
+     11.2,
+     -7.8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "c1",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c1",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 0.0
+    },
+    {
+     "who": "c2",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c2",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 1.0
+    },
+    {
+     "who": "c3",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c3",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 0.0
+    },
+    {
+     "who": "c4",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c4",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 1.0
+    },
+    {
+     "who": "c5",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c5",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 0.0
+    },
+    {
+     "who": "c6",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c6",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 1.0
+    }
+   ],
+   "shots": [
+    {
+     "on": {
+      "x": 0,
+      "y": -7,
+      "yaw": 0
+     },
+     "size": "wide",
+     "at": 0,
+     "az": 0,
+     "height": "chest"
+    },
+    {
+     "on": [
+      "c3",
+      "c4"
+     ],
+     "size": "medium",
+     "at": "w6",
+     "az": 10,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "Two people dance. The winner takes everything. The loser gets eaten.",
+   "set": "aura_arena",
+   "place": {
+    "nora": [
+     -3,
+     1.5,
+     0
+    ],
+    "milo": [
+     3,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "nora",
+     "do": "dance",
+     "at": 0,
+     "kind": "floss",
+     "until": "w4"
+    },
+    {
+     "who": "milo",
+     "do": "dance",
+     "at": 0,
+     "kind": "pump",
+     "until": "w4"
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "at": "w4",
+     "pose": "both_arms_up",
+     "face": "joy"
+    },
+    {
+     "who": "milo",
+     "do": "face",
+     "at": "w4",
+     "face": "terror"
+    },
+    {
+     "who": "milo",
+     "do": "face",
+     "at": "w9",
+     "face": "scream"
+    },
+    {
+     "who": "milo",
+     "do": "pose",
+     "at": "w9",
+     "pose": "both_arms_up",
+     "keep": true
+    },
+    {
+     "who": "milo",
+     "do": "fly",
+     "at": "w9",
+     "h": 7.54,
+     "dur": 0.35
+    },
+    {
+     "who": "milo",
+     "do": "vanish",
+     "at": "w9+0.35"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "nora",
+      "milo"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "nora",
+     "size": "medium",
+     "at": "w4",
+     "az": -8,
+     "height": "chest"
+    },
+    {
+     "on": {
+      "x": 3,
+      "y": -1.2,
+      "yaw": 0
+     },
+     "size": "wide",
+     "at": "w7",
+     "az": 0,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "a",
+     "at": [
+      3,
+      -2.2,
+      0
+     ],
+     "style": "pigeonino:open",
+     "scale": 1.45,
+     "hide": "w9+0.35"
+    },
+    {
+     "id": "b",
+     "at": [
+      3,
+      -2.2,
+      0
+     ],
+     "style": "pigeonino",
+     "scale": 1.45,
+     "show": "w9+0.35",
+     "pecks": [
+      "w9+0.35"
+     ]
+    }
+   ],
+   "aura": {
+    "nora": [
+     [
+      0,
+      "2,400"
+     ],
+     [
+      "w5",
+      "5,900",
+      "#4ade80"
+     ]
+    ],
+    "milo": [
+     [
+      0,
+      "3,500"
+     ],
+     [
+      "w5",
+      "0",
+      "#ef4444"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "And nobody beats Jax. He has nine million aura.",
+   "set": "aura_arena",
+   "place": {
+    "jax": [
+     0,
+     2,
+     0
+    ],
+    "c2": [
+     -6.2,
+     -6.4,
+     0
+    ],
+    "c5": [
+     6.2,
+     -6.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "jax",
+     "do": "pose",
+     "at": 0,
+     "pose": "arms_crossed",
+     "face": "smug",
+     "keep": true
+    },
+    {
+     "who": "c2",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype"
+    },
+    {
+     "who": "c5",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 1
+    }
+   ],
+   "shots": [
+    {
+     "on": "jax",
+     "size": "wide",
+     "at": 0,
+     "az": 10,
+     "height": "chest"
+    },
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": "w4",
+     "az": -8,
+     "height": "chest",
+     "punch": "w6"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "aura": {
+    "jax": [
+     [
+      0,
+      "9,000,000"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "First, he battled Kai.",
+   "set": "aura_arena",
+   "place": {
+    "jax": [
+     -3,
+     1.5,
+     -20
+    ],
+    "kai": [
+     3,
+     1.5,
+     20
+    ]
+   },
+   "do": [
+    {
+     "who": "jax",
+     "do": "face",
+     "at": 0,
+     "face": "smug"
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0,
+     "pose": "hips",
+     "face": "angry",
+     "keep": true
+    },
+    {
+     "who": "jax",
+     "do": "point",
+     "at": "w1",
+     "xy": [
+      3,
+      4
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "jax",
+      "kai"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "aura": {
+    "jax": [
+     [
+      0,
+      "9,000,000"
+     ]
+    ],
+    "kai": [
+     [
+      0,
+      "400"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "",
+   "set": "aura_arena",
+   "place": {
+    "jax": [
+     -3,
+     2,
+     0
+    ],
+    "kai": [
+     3,
+     2,
+     0
+    ],
+    "c1": [
+     -11.2,
+     -5.6,
+     0
+    ],
+    "c2": [
+     -6.8,
+     -7.8,
+     0
+    ],
+    "c3": [
+     -2.4,
+     -5.8,
+     0
+    ],
+    "c4": [
+     2.4,
+     -7.8,
+     0
+    ],
+    "c5": [
+     6.8,
+     -5.8,
+     0
+    ],
+    "c6": [
+     11.2,
+     -7.8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "c1",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c1",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 0.0
+    },
+    {
+     "who": "c2",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c2",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 1.0
+    },
+    {
+     "who": "c3",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c3",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 0.0
+    },
+    {
+     "who": "c4",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c4",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 1.0
+    },
+    {
+     "who": "c5",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c5",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 0.0
+    },
+    {
+     "who": "c6",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c6",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 1.0
+    },
+    {
+     "who": "jax",
+     "do": "face",
+     "at": 0,
+     "face": "smug"
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "jax",
+     "do": "dance",
+     "at": 0,
+     "kind": "pump",
+     "until": 2
+    },
+    {
+     "who": "kai",
+     "do": "dance",
+     "at": 0,
+     "kind": "robot",
+     "until": 2
+    },
+    {
+     "who": "jax",
+     "do": "dance",
+     "at": 2,
+     "kind": "spin",
+     "until": 4
+    },
+    {
+     "who": "kai",
+     "do": "dance",
+     "at": 2,
+     "kind": "floss",
+     "until": 4
+    },
+    {
+     "who": "jax",
+     "do": "dance",
+     "at": 4,
+     "kind": "star",
+     "until": 6
+    },
+    {
+     "who": "kai",
+     "do": "dance",
+     "at": 4,
+     "kind": "wave",
+     "until": 6
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "at": 4,
+     "face": "worried"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "jax",
+      "kai"
+     ],
+     "size": "wide",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "kai",
+     "size": "medium",
+     "at": 1,
+     "az": -10,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": 2,
+     "az": 12,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": [
+      "jax",
+      "kai"
+     ],
+     "size": "medium",
+     "at": 3,
+     "az": -12,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": [
+      "jax",
+      "kai"
+     ],
+     "size": "wide",
+     "at": 4,
+     "az": 14,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": 5,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "gap": 6,
+   "aura": {
+    "jax": [
+     [
+      0,
+      "9,000,000"
+     ]
+    ],
+    "kai": [
+     [
+      0,
+      "400"
+     ],
+     [
+      4,
+      "150",
+      "#fb923c"
+     ],
+     [
+      5,
+      "0",
+      "#ef4444"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Gulp.",
+   "set": "aura_arena",
+   "place": {
+    "kai": [
+     2,
+     2.0,
+     0
+    ],
+    "jax": [
+     -4,
+     2.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "face",
+     "at": 0.02,
+     "face": "scream"
+    },
+    {
+     "who": "kai",
+     "do": "pose",
+     "at": 0.02,
+     "pose": "both_arms_up",
+     "keep": true
+    },
+    {
+     "who": "kai",
+     "do": "fly",
+     "at": 0.02,
+     "h": 7.54,
+     "dur": 0.25
+    },
+    {
+     "who": "kai",
+     "do": "vanish",
+     "at": 0.27
+    },
+    {
+     "who": "jax",
+     "do": "face",
+     "at": 0,
+     "face": "smug"
+    }
+   ],
+   "shots": [
+    {
+     "on": {
+      "x": 2,
+      "y": -1,
+      "yaw": 0
+     },
+     "size": "wide",
+     "at": 0,
+     "az": -10,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "a",
+     "at": [
+      2,
+      -1.7000000000000002,
+      0
+     ],
+     "style": "pigeonino:open",
+     "scale": 1.45,
+     "hide": 0.27
+    },
+    {
+     "id": "b",
+     "at": [
+      2,
+      -1.7000000000000002,
+      0
+     ],
+     "style": "pigeonino",
+     "scale": 1.45,
+     "show": 0.27,
+     "pecks": [
+      0.27
+     ]
+    }
+   ],
+   "aura": {
+    "kai": [
+     [
+      0,
+      "0",
+      "#ef4444"
+     ]
+    ]
+   },
+   "sfx": [
+    [
+     "boing",
+     0.25,
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "Then he pointed at my little sister, Lily.",
+   "set": "aura_arena",
+   "place": {
+    "jax": [
+     -3.4,
+     1.5,
+     -15
+    ],
+    "lily": [
+     3.4,
+     1.5,
+     20
+    ]
+   },
+   "do": [
+    {
+     "who": "jax",
+     "do": "point",
+     "at": "w2",
+     "xy": [
+      3.4,
+      5.5
+     ],
+     "face": "evil"
+    },
+    {
+     "who": "lily",
+     "do": "shock",
+     "at": "w5"
+    }
+   ],
+   "shots": [
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": 0,
+     "az": 5,
+     "height": "chest"
+    },
+    {
+     "on": "lily",
+     "size": "medium",
+     "at": "w4",
+     "az": -5,
+     "height": "chest",
+     "punch": "w7"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "aura": {
+    "jax": [
+     [
+      0,
+      "9,000,000"
+     ]
+    ],
+    "lily": [
+     [
+      0,
+      "12",
+      "#ef4444"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "She was shaking.",
+   "set": "aura_arena",
+   "place": {
+    "lily": [
+     0,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "lily",
+     "do": "dance",
+     "at": 0,
+     "kind": "shiver"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "teary"
+    }
+   ],
+   "shots": [
+    {
+     "on": "lily",
+     "size": "close",
+     "at": 0,
+     "az": 8,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "aura": {
+    "lily": [
+     [
+      0,
+      "12",
+      "#ef4444"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "So I jumped in front of her.",
+   "set": "aura_arena",
+   "place": {
+    "theo": [
+     6.4,
+     2.6,
+     30
+    ],
+    "lily": [
+     2.6,
+     -1.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "theo",
+     "do": "jump",
+     "at": 0.05,
+     "dx": -7.4,
+     "height": 3.5
+    },
+    {
+     "who": "theo",
+     "do": "turn",
+     "at": "w4",
+     "yaw": 0
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": "w5",
+     "pose": {
+      "arms.raise": [
+       80,
+       80
+      ]
+     },
+     "face": "angry",
+     "keep": true
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "theo",
+      "lily"
+     ],
+     "size": "wide",
+     "at": 0,
+     "az": 14,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "aura": {
+    "theo": [
+     [
+      0,
+      "3",
+      "#ef4444"
+     ]
+    ]
+   },
+   "sfx": [
+    [
+     "whoosh",
+     0.05,
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "\"Battle me instead!\"",
+   "set": "aura_arena",
+   "place": {
+    "theo": [
+     0,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "theo",
+     "do": "point",
+     "at": "w0",
+     "xy": [
+      2,
+      14
+     ],
+     "face": "scream"
+    }
+   ],
+   "shots": [
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": 0,
+     "az": -10,
+     "height": "chest",
+     "punch": "w1"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "aura": {
+    "theo": [
+     [
+      0,
+      "3",
+      "#ef4444"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Everybody laughed.",
+   "set": "aura_arena",
+   "place": {
+    "c1": [
+     -11.2,
+     -5.6,
+     0
+    ],
+    "c2": [
+     -6.8,
+     -7.8,
+     0
+    ],
+    "c3": [
+     -2.4,
+     -5.8,
+     0
+    ],
+    "c4": [
+     2.4,
+     -7.8,
+     0
+    ],
+    "c5": [
+     6.8,
+     -5.8,
+     0
+    ],
+    "c6": [
+     11.2,
+     -7.8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "c1",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c1",
+     "do": "dance",
+     "at": 0,
+     "kind": "shiver",
+     "phase": 0
+    },
+    {
+     "who": "c2",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c2",
+     "do": "dance",
+     "at": 0,
+     "kind": "shiver",
+     "phase": 0
+    },
+    {
+     "who": "c3",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c3",
+     "do": "dance",
+     "at": 0,
+     "kind": "shiver",
+     "phase": 0
+    },
+    {
+     "who": "c4",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c4",
+     "do": "dance",
+     "at": 0,
+     "kind": "shiver",
+     "phase": 0
+    },
+    {
+     "who": "c5",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c5",
+     "do": "dance",
+     "at": 0,
+     "kind": "shiver",
+     "phase": 0
+    },
+    {
+     "who": "c6",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c6",
+     "do": "dance",
+     "at": 0,
+     "kind": "shiver",
+     "phase": 0
+    },
+    {
+     "who": "c3",
+     "do": "point",
+     "at": "w0",
+     "xy": [
+      0,
+      10
+     ],
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "on": [
+      "c2",
+      "c3",
+      "c4"
+     ],
+     "size": "medium",
+     "at": 0,
+     "az": 8,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "That cost me two aura. Now I had one.",
+   "set": "aura_arena",
+   "place": {
+    "theo": [
+     0,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "theo",
+     "do": "face",
+     "at": 0,
+     "face": "sad"
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": "w5",
+     "pose": {
+      "head.nod": 16
+     },
+     "face": "teary",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": 0,
+     "az": 10,
+     "height": "chest"
+    },
+    {
+     "on": "theo",
+     "size": "close",
+     "at": "w5",
+     "az": -6,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "aura": {
+    "theo": [
+     [
+      0,
+      "3",
+      "#ef4444"
+     ],
+     [
+      "w3",
+      "1",
+      "#ef4444"
+     ]
+    ]
+   },
+   "sfx": [
+    [
+     "ui_error",
+     "w3",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "",
+   "set": "aura_arena",
+   "place": {
+    "jax": [
+     0,
+     2,
+     0
+    ],
+    "c1": [
+     -11.2,
+     -5.6,
+     0
+    ],
+    "c2": [
+     -6.8,
+     -7.8,
+     0
+    ],
+    "c3": [
+     -2.4,
+     -5.8,
+     0
+    ],
+    "c4": [
+     2.4,
+     -7.8,
+     0
+    ],
+    "c5": [
+     6.8,
+     -5.8,
+     0
+    ],
+    "c6": [
+     11.2,
+     -7.8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "c1",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c1",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 0.0
+    },
+    {
+     "who": "c2",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c2",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 1.0
+    },
+    {
+     "who": "c3",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c3",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 0.0
+    },
+    {
+     "who": "c4",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c4",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 1.0
+    },
+    {
+     "who": "c5",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c5",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 0.0
+    },
+    {
+     "who": "c6",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c6",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 1.0
+    },
+    {
+     "who": "jax",
+     "do": "face",
+     "at": 0,
+     "face": "smug"
+    },
+    {
+     "who": "jax",
+     "do": "dance",
+     "at": 0,
+     "kind": "pump",
+     "until": 2
+    },
+    {
+     "who": "jax",
+     "do": "dance",
+     "at": 2,
+     "kind": "floss",
+     "until": 3.5
+    },
+    {
+     "who": "jax",
+     "do": "dance",
+     "at": 3.5,
+     "kind": "spin",
+     "until": 5.5
+    },
+    {
+     "who": "jax",
+     "do": "dance",
+     "at": 5.5,
+     "kind": "star",
+     "until": 6.5
+    },
+    {
+     "who": "jax",
+     "do": "dance",
+     "at": 6.5,
+     "kind": "robot",
+     "until": 8
+    }
+   ],
+   "shots": [
+    {
+     "on": "jax",
+     "size": "wide",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": 1.5,
+     "az": 14,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": 3,
+     "az": -14,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "jax",
+     "size": "wide",
+     "at": 4.5,
+     "az": 10,
+     "height": "ground",
+     "world_az": true
+    },
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": 6,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "jax",
+     "size": "wide",
+     "at": 7,
+     "az": -8,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "gap": 8,
+   "aura": {
+    "jax": [
+     [
+      0,
+      "9,000,000"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "He was perfect. The crowd went crazy.",
+   "set": "aura_arena",
+   "place": {
+    "jax": [
+     0,
+     2.5,
+     0
+    ],
+    "c1": [
+     -11.2,
+     -5.6,
+     0
+    ],
+    "c2": [
+     -6.8,
+     -7.8,
+     0
+    ],
+    "c3": [
+     -2.4,
+     -5.8,
+     0
+    ],
+    "c4": [
+     2.4,
+     -7.8,
+     0
+    ],
+    "c5": [
+     6.8,
+     -5.8,
+     0
+    ],
+    "c6": [
+     11.2,
+     -7.8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "c1",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c1",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 0.0
+    },
+    {
+     "who": "c2",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c2",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 1.0
+    },
+    {
+     "who": "c3",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c3",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 0.0
+    },
+    {
+     "who": "c4",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c4",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 1.0
+    },
+    {
+     "who": "c5",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c5",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 0.0
+    },
+    {
+     "who": "c6",
+     "do": "face",
+     "at": 0,
+     "face": "joy"
+    },
+    {
+     "who": "c6",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype",
+     "phase": 1.0
+    },
+    {
+     "who": "jax",
+     "do": "pose",
+     "at": 0,
+     "pose": "arms_crossed",
+     "face": "smug",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": 0,
+     "az": -8,
+     "height": "chest"
+    },
+    {
+     "on": [
+      "c4",
+      "c5"
+     ],
+     "size": "medium",
+     "at": "w3",
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "aura": {
+    "jax": [
+     [
+      0,
+      "9,000,000"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "Then it was my turn. I took one step, and slipped on a banana peel.",
+   "set": "aura_arena",
+   "place": {
+    "theo": [
+     2.6,
+     -2.5,
+     15
+    ]
+   },
+   "do": [
+    {
+     "who": "theo",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "theo",
+     "do": "walk",
+     "at": "w5",
+     "to": [
+      0.4,
+      2.6
+     ]
+    },
+    {
+     "who": "theo",
+     "do": "fall",
+     "at": "w13",
+     "face": "scream"
+    }
+   ],
+   "shots": [
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": 0,
+     "az": -10,
+     "height": "chest"
+    },
+    {
+     "on": "theo",
+     "size": "wide",
+     "at": "w5",
+     "az": 10,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": [
+      "theo",
+      "prop:banana peel"
+     ],
+     "size": "wide",
+     "at": "w10",
+     "az": 10,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "banana_peel",
+     "name": "banana peel",
+     "pos": [
+      -0.4,
+      4.0,
+      0.1
+     ]
+    }
+   ],
+   "aura": {
+    "theo": [
+     [
+      0,
+      "1",
+      "#ef4444"
+     ]
+    ]
+   },
+   "sfx": [
+    [
+     "whoosh",
+     "w9",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "I spun. I flew. And I landed on my feet.",
+   "set": "aura_arena",
+   "place": {
+    "theo": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "theo",
+     "do": "face",
+     "at": 0,
+     "face": "scream"
+    },
+    {
+     "who": "theo",
+     "do": "dance",
+     "at": 0,
+     "kind": "spin",
+     "until": "w3"
+    },
+    {
+     "who": "theo",
+     "do": "fly",
+     "at": "w2",
+     "h": 5.5,
+     "dur": 0.35
+    },
+    {
+     "who": "theo",
+     "do": "land",
+     "at": "w6",
+     "dur": 0.35
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": "w8",
+     "pose": "both_arms_up",
+     "face": "shock",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "theo",
+     "size": "wide",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "theo",
+     "size": "wide",
+     "at": "w4",
+     "az": 10,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": "w7",
+     "az": -6,
+     "height": "chest",
+     "world_az": true,
+     "punch": "w8"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "aura": {
+    "theo": [
+     [
+      0,
+      "1",
+      "#ef4444"
+     ]
+    ]
+   },
+   "sfx": [
+    [
+     "whoosh",
+     "w0",
+     0.6
+    ],
+    [
+     "rise",
+     "w2",
+     0.6
+    ],
+    [
+     "thud",
+     "w7",
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "",
+   "set": "aura_arena",
+   "place": {
+    "theo": [
+     0,
+     2,
+     0
+    ],
+    "lily": [
+     -5.2,
+     0.4,
+     0
+    ],
+    "c1": [
+     -11.2,
+     -5.6,
+     0
+    ],
+    "c2": [
+     -6.8,
+     -7.8,
+     0
+    ],
+    "c3": [
+     -2.4,
+     -5.8,
+     0
+    ],
+    "c4": [
+     2.4,
+     -7.8,
+     0
+    ],
+    "c5": [
+     6.8,
+     -5.8,
+     0
+    ],
+    "c6": [
+     11.2,
+     -7.8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "c1",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "c1",
+     "do": "face",
+     "at": 4.0,
+     "face": "joy"
+    },
+    {
+     "who": "c1",
+     "do": "dance",
+     "at": 4.0,
+     "kind": "wave",
+     "until": 6
+    },
+    {
+     "who": "c1",
+     "do": "dance",
+     "at": 6,
+     "kind": "hype",
+     "until": 8
+    },
+    {
+     "who": "c1",
+     "do": "dance",
+     "at": 8,
+     "kind": "noodle",
+     "until": 12
+    },
+    {
+     "who": "c2",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "c2",
+     "do": "face",
+     "at": 4.1,
+     "face": "joy"
+    },
+    {
+     "who": "c2",
+     "do": "dance",
+     "at": 4.12,
+     "kind": "wave",
+     "until": 6
+    },
+    {
+     "who": "c2",
+     "do": "dance",
+     "at": 6,
+     "kind": "hype",
+     "until": 8
+    },
+    {
+     "who": "c2",
+     "do": "dance",
+     "at": 8,
+     "kind": "noodle",
+     "until": 12
+    },
+    {
+     "who": "c3",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "c3",
+     "do": "face",
+     "at": 4.2,
+     "face": "joy"
+    },
+    {
+     "who": "c3",
+     "do": "dance",
+     "at": 4.24,
+     "kind": "wave",
+     "until": 6
+    },
+    {
+     "who": "c3",
+     "do": "dance",
+     "at": 6,
+     "kind": "hype",
+     "until": 8
+    },
+    {
+     "who": "c3",
+     "do": "dance",
+     "at": 8,
+     "kind": "noodle",
+     "until": 12
+    },
+    {
+     "who": "c4",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "c4",
+     "do": "face",
+     "at": 4.3,
+     "face": "joy"
+    },
+    {
+     "who": "c4",
+     "do": "dance",
+     "at": 4.36,
+     "kind": "wave",
+     "until": 6
+    },
+    {
+     "who": "c4",
+     "do": "dance",
+     "at": 6,
+     "kind": "hype",
+     "until": 8
+    },
+    {
+     "who": "c4",
+     "do": "dance",
+     "at": 8,
+     "kind": "noodle",
+     "until": 12
+    },
+    {
+     "who": "c5",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "c5",
+     "do": "face",
+     "at": 4.4,
+     "face": "joy"
+    },
+    {
+     "who": "c5",
+     "do": "dance",
+     "at": 4.48,
+     "kind": "wave",
+     "until": 6
+    },
+    {
+     "who": "c5",
+     "do": "dance",
+     "at": 6,
+     "kind": "hype",
+     "until": 8
+    },
+    {
+     "who": "c5",
+     "do": "dance",
+     "at": 8,
+     "kind": "noodle",
+     "until": 12
+    },
+    {
+     "who": "c6",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "c6",
+     "do": "face",
+     "at": 4.5,
+     "face": "joy"
+    },
+    {
+     "who": "c6",
+     "do": "dance",
+     "at": 4.6,
+     "kind": "wave",
+     "until": 6
+    },
+    {
+     "who": "c6",
+     "do": "dance",
+     "at": 6,
+     "kind": "hype",
+     "until": 8
+    },
+    {
+     "who": "c6",
+     "do": "dance",
+     "at": 8,
+     "kind": "noodle",
+     "until": 12
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "lily",
+     "do": "dance",
+     "at": 4,
+     "kind": "hype"
+    },
+    {
+     "who": "lily",
+     "do": "face",
+     "at": 4,
+     "face": "joy"
+    },
+    {
+     "who": "theo",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "theo",
+     "do": "face",
+     "at": 4,
+     "face": "joy"
+    },
+    {
+     "who": "theo",
+     "do": "dance",
+     "at": 0,
+     "kind": "noodle",
+     "until": 4
+    },
+    {
+     "who": "theo",
+     "do": "dance",
+     "at": 4,
+     "kind": "wave",
+     "until": 6
+    },
+    {
+     "who": "theo",
+     "do": "dance",
+     "at": 6,
+     "kind": "spin",
+     "until": 8
+    },
+    {
+     "who": "theo",
+     "do": "dance",
+     "at": 8,
+     "kind": "noodle",
+     "until": 12
+    }
+   ],
+   "shots": [
+    {
+     "on": "theo",
+     "size": "wide",
+     "at": 0,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": 2,
+     "az": 12,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": [
+      "c5",
+      "c6"
+     ],
+     "size": "medium",
+     "at": 3.5,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "theo",
+     "size": "wide",
+     "at": 5,
+     "az": -10,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": 7,
+     "az": 8,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "theo",
+     "size": "wide",
+     "at": 8,
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": 9.5,
+     "az": -12,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "theo",
+     "size": "wide",
+     "at": 11,
+     "az": 6,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "gap": 12,
+   "aura": {
+    "theo": [
+     [
+      0,
+      "1",
+      "#ef4444"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "My number started going up. One thousand. One million. One billion! I wasn't even trying!",
+   "set": "aura_arena",
+   "place": {
+    "theo": [
+     0,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "theo",
+     "do": "look",
+     "at": 0,
+     "nod": -18
+    },
+    {
+     "who": "theo",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "theo",
+     "do": "shock",
+     "at": "w9"
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": "w11",
+     "pose": "shrug",
+     "face": "joy",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": 0,
+     "az": 8,
+     "height": "chest"
+    },
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": "w5",
+     "az": -8,
+     "height": "chest",
+     "punch": "w7"
+    },
+    {
+     "on": "theo",
+     "size": "wide",
+     "at": "w9",
+     "az": 0,
+     "height": "chest",
+     "punch": "w10"
+    },
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": "w11",
+     "az": 6,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "aura": {
+    "theo": [
+     [
+      0,
+      "1",
+      "#ef4444"
+     ],
+     [
+      "w2",
+      "120",
+      "#fb923c"
+     ],
+     [
+      "w5",
+      "1,000",
+      "#facc15"
+     ],
+     [
+      "w7",
+      "1,000,000",
+      "#4ade80"
+     ],
+     [
+      "w9",
+      "1,000,000,000",
+      "#4ade80"
+     ]
+    ]
+   },
+   "sfx": [
+    [
+     "rise",
+     "w5",
+     0.5
+    ],
+    [
+     "rise",
+     "w7",
+     0.6
+    ],
+    [
+     "sparkle",
+     "w9",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "But Jax's number didn't move.",
+   "set": "aura_arena",
+   "place": {
+    "jax": [
+     0,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "jax",
+     "do": "face",
+     "at": 0,
+     "face": "shock"
+    },
+    {
+     "who": "jax",
+     "do": "look",
+     "at": "w2",
+     "nod": -14
+    },
+    {
+     "who": "jax",
+     "do": "face",
+     "at": "w3",
+     "face": "worried"
+    }
+   ],
+   "shots": [
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": 0,
+     "az": -8,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "aura": {
+    "jax": [
+     [
+      0,
+      "9,000,000"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "That's when I saw the tape. His nine million was just cardboard.",
+   "set": "aura_arena",
+   "place": {
+    "jax": [
+     0,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "jax",
+     "do": "face",
+     "at": 0,
+     "face": "worried"
+    },
+    {
+     "who": "jax",
+     "do": "shock",
+     "at": "w9"
+    }
+   ],
+   "shots": [
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": 0,
+     "az": 8,
+     "height": "chest"
+    },
+    {
+     "on": "prop:headsign",
+     "size": "medium",
+     "at": "w3",
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "prop:headsign",
+     "size": "medium",
+     "at": "w6",
+     "az": -10,
+     "height": "chest",
+     "world_az": true
+    },
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": "w9",
+     "az": 6,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "name": "headsign",
+     "pos": [
+      0,
+      2,
+      4.2
+     ],
+     "size": [
+      5.2,
+      2,
+      3.6
+     ]
+    }
+   ],
+   "props": [
+    {
+     "prop": "fake_aura",
+     "name": "cardboard",
+     "pos": [
+      0,
+      2.0,
+      6.1
+     ],
+     "path": [
+      [
+       0,
+       0,
+       2.0,
+       0,
+       6.1
+      ],
+      [
+       "w8",
+       0,
+       2.0,
+       0,
+       6.1
+      ],
+      [
+       "w9",
+       0.8,
+       3.6,
+       20,
+       4.8,
+       -30
+      ],
+      [
+       "w10",
+       1.8,
+       4.4,
+       35,
+       0.25,
+       -88
+      ],
+      [
+       9,
+       1.8,
+       4.4,
+       35,
+       0.25,
+       -88
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "hit_soft_light",
+     "w10",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "His real aura was zero.",
+   "set": "aura_arena",
+   "place": {
+    "jax": [
+     0,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "jax",
+     "do": "pose",
+     "at": 0.1,
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "jax",
+     "size": "medium",
+     "at": 0,
+     "az": 6,
+     "height": "chest",
+     "punch": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "aura": {
+    "jax": [
+     [
+      0,
+      "???",
+      "#ef4444"
+     ],
+     [
+      "w4",
+      "0",
+      "#ef4444"
+     ]
+    ]
+   },
+   "sfx": [
+    [
+     "ui_error",
+     "w4",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "The ground shook. Gulp.",
+   "set": "aura_arena",
+   "place": {
+    "jax": [
+     0,
+     2.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "jax",
+     "do": "dance",
+     "at": 0,
+     "kind": "shiver",
+     "until": "w3"
+    },
+    {
+     "who": "jax",
+     "do": "face",
+     "at": 0,
+     "face": "terror"
+    },
+    {
+     "who": "jax",
+     "do": "face",
+     "at": "w3",
+     "face": "scream"
+    },
+    {
+     "who": "jax",
+     "do": "pose",
+     "at": "w3",
+     "pose": "both_arms_up",
+     "keep": true
+    },
+    {
+     "who": "jax",
+     "do": "fly",
+     "at": "w3",
+     "h": 7.54,
+     "dur": 0.3
+    },
+    {
+     "who": "jax",
+     "do": "vanish",
+     "at": "w3+0.30"
+    }
+   ],
+   "shots": [
+    {
+     "on": {
+      "x": 0,
+      "y": -1,
+      "yaw": 0
+     },
+     "size": "wide",
+     "at": 0,
+     "az": 8,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "a",
+     "at": [
+      0,
+      -1.7000000000000002,
+      0
+     ],
+     "style": "pigeonino:open",
+     "scale": 1.45,
+     "hide": "w3+0.30"
+    },
+    {
+     "id": "b",
+     "at": [
+      0,
+      -1.7000000000000002,
+      0
+     ],
+     "style": "pigeonino",
+     "scale": 1.45,
+     "show": "w3+0.30",
+     "pecks": [
+      "w3+0.30"
+     ]
+    }
+   ],
+   "aura": {
+    "jax": [
+     [
+      0,
+      "0",
+      "#ef4444"
+     ]
+    ]
+   },
+   "sfx": [
+    [
+     "thud",
+     "w1",
+     1.0
+    ],
+    [
+     "thud",
+     "w2",
+     1.0
+    ],
+    [
+     "boing",
+     "w3+0.3",
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "Now I have the most aura in town. The mayor gave me a medal,",
+   "set": "school_front",
+   "place": {
+    "theo": [
+     -2.0,
+     2,
+     -20
+    ],
+    "mayor": [
+     2.2,
+     2,
+     20
+    ],
+    "lily": [
+     -6,
+     -0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": 0,
+     "pose": "both_arms_up",
+     "face": "joy"
+    },
+    {
+     "who": "lily",
+     "do": "dance",
+     "at": 0,
+     "kind": "hype"
+    },
+    {
+     "who": "mayor",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "mayor",
+     "do": "give",
+     "at": "w10",
+     "to": "theo",
+     "item": "medal"
+    },
+    {
+     "who": "theo",
+     "do": "turn",
+     "at": "w8",
+     "yaw": -40
+    },
+    {
+     "who": "mayor",
+     "do": "turn",
+     "at": "w8",
+     "yaw": 40
+    }
+   ],
+   "shots": [
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": 0,
+     "az": 8,
+     "height": "chest"
+    },
+    {
+     "on": [
+      "theo",
+      "mayor"
+     ],
+     "size": "wide",
+     "at": "w8",
+     "az": 0,
+     "height": "chest",
+     "world_az": true
+    }
+   ],
+   "life": [
+    2,
+    0
+   ],
+   "aura": {
+    "theo": [
+     [
+      0,
+      "1,000,000,000",
+      "#4ade80"
+     ]
+    ]
+   },
+   "sfx": [
+    [
+     "sparkle",
+     "w12",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "and my teacher said, \"Great job, Theo!\"",
+   "set": "school_front",
+   "place": {
+    "theo": [
+     -2.0,
+     2,
+     -20
+    ],
+    "teach": [
+     2.2,
+     2,
+     15
+    ]
+   },
+   "do": [
+    {
+     "who": "theo",
+     "do": "hold",
+     "at": 0,
+     "item": "medal"
+    },
+    {
+     "who": "theo",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "teach",
+     "do": "wave",
+     "at": "w1",
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "on": "teach",
+     "size": "medium",
+     "at": 0,
+     "az": 0,
+     "height": "chest"
+    }
+   ],
+   "life": [
+    2,
+    0
+   ],
+   "aura": {
+    "teach": [
+     [
+      0,
+      "55"
+     ]
+    ]
+   }
+  },
+  {
+   "text": "And I said, \"Thanks, Mom.\"",
+   "set": "school_front",
+   "place": {
+    "theo": [
+     0,
+     2.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "theo",
+     "do": "face",
+     "at": 0,
+     "face": "happy"
+    },
+    {
+     "who": "theo",
+     "do": "wave",
+     "at": "w1"
+    },
+    {
+     "who": "theo",
+     "do": "pose",
+     "at": "w4",
+     "pose": "hands_on_head",
+     "face": "terror",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "on": "theo",
+     "size": "medium",
+     "at": 0,
+     "az": -6,
+     "height": "chest"
+    },
+    {
+     "on": "theo",
+     "size": "wide",
+     "at": "w4",
+     "az": 4,
+     "height": "chest",
+     "punch": "w4"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "p",
+     "at": [
+      2.6,
+      -6,
+      0
+     ],
+     "style": "pigeonino:open",
+     "scale": 1.3,
+     "show": "w4"
+    }
+   ],
+   "aura": {
+    "theo": [
+     [
+      0,
+      "1,000,000,000",
+      "#4ade80"
+     ],
+     [
+      "w4",
+      "0",
+      "#ef4444"
+     ]
+    ]
+   },
+   "sfx": [
+    [
+     "ui_error",
+     "w4",
+     0.8
+    ]
+   ]
+  }
+ ]
+}

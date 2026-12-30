@@ -1,0 +1,15 @@
+{
+ "use": "climbing the long rope ladder up to the sky (use flying heights 3..14)",
+ "look": "day",
+ "surface": "wood",
+ "ambience": null,
+ "stage": [
+  -6,
+  -4,
+  6,
+  6
+ ],
+ "lanes": [],
+ "spots": [],
+ "regions": []
+}

@@ -70,6 +70,12 @@ def _evidence(b):
         style = str(tk.get("style", "turkey"))
         ev.add("creature:" + style)
         ev.add("creature:" + style.partition(":")[0])
+        if style.startswith("moonhand") and tk.get("wave"):   # Mister Moon's giant hand waves / carries people
+            ev.add("verb:wave")
+        if style.startswith(("moonhand:palm", "claw")) and any(d.get("do") == "raise" for d in b.get("do", [])):
+            ev.add("verb:carry")
+        if style.startswith("pigeonino"):                # the Aura Monster is a giant pigeon
+            ev.add("creature:pigeon")
         if tk.get("walk"):                               # a creature walking counts as walking (the Gatekeeper)
             ev.update({"verb:walk", "verb:run"} if tk.get("speed", 5.5) > 7 else {"verb:walk"})
         if style.partition(":")[0] in ("beetle", "ladybug", "firefly", "cootie", "queen"):  # (dog is not a bug)
@@ -77,7 +83,7 @@ def _evidence(b):
     if b.get("bus") is not None:
         ev.add("bus")
     life = b.get("life", [0, 0])
-    if b.get("followers") or (life and sum(life) >= 6):
+    if b.get("followers") or (life and sum(life) >= 6) or len(b.get("place", {})) >= 6:
         ev.add("crowd")
     return ev
 
