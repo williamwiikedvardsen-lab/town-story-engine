@@ -164,24 +164,40 @@ def _st(a, b, x):
     return t * t * (3 - 2 * t)
 
 
+# The face is driven by numbers, so every in-between is a real sculpted face (no popping between models):
+# lid 0 shut .. 1 open | wide 0..1 surprised | smile -1.2..1 | worry brow tilt | op 0..1 mouth open | lx, lz gaze -1..1
+REST = dict(lid=1.0, wide=0.0, smile=0.10, worry=0.0, op=0.0, lx=0.0, lz=0.0)
+FACES = dict(closed=dict(lid=0.0), sleepy=dict(lid=0.5), wide=dict(wide=1.0), smile=dict(smile=0.62, worry=-0.10),
+             grin=dict(smile=0.95, worry=-0.10, op=1.0), sad=dict(smile=-1.15, worry=0.30), talk=dict(op=0.8),
+             mom=dict(worry=-0.28), neutral=dict())
+
+
+def params(opts):
+    p = dict(REST)
+    for q in opts:
+        p.update(FACES.get(q, {}))
+    return p
+
+
 EX, EZ, EW = 0.335, 0.17, 0.175          # eye centre and half width, head radius 1
 
 
-def _face(X, Z, front, o):
+def _face(X, Z, front, p):
     """Height of the face on a unit head (radial), plus the cavity shade."""
     ax = np.abs(X)
-    mom = "mom" in o
-    smile = 0.95 if "grin" in o else 0.62 if "smile" in o else -1.15 if "sad" in o else 0.10
-    lid = 0.0 if "closed" in o else 0.035 if "sleepy" in o else 0.115 if "wide" in o else 0.082
+    smile, wide = p["smile"], p["wide"]
+    sm = float(_st(0.10, 0.60, smile))
+    c = float(np.clip(p["lid"], 0, 1))
+    lid = 0.082 + 0.033 * wide
     h, cav = np.zeros_like(X), np.ones_like(X)
     ex, ez = ax - EX, Z - EZ
     # big forms
     h += 0.030 * _g(X, Z - 0.62, 0.55, 0.22)                                          # forehead
     h -= 0.105 * _g(ex + 0.02, ez, 0.23, 0.155)                                        # sockets
-    worry = 0.30 if "sad" in o else -0.10 if ("smile" in o or "grin" in o) else -0.28 if mom else 0.0
-    bz = Z - (0.395 - 0.75 * (ax - 0.27) ** 2 - worry * (ax - 0.27) + (0.03 if "wide" in o else 0))
+    worry = p["worry"]
+    bz = Z - (0.395 - 0.75 * (ax - 0.27) ** 2 - worry * (ax - 0.27) + 0.03 * wide - 0.012 * (1 - c))
     h += 0.085 * np.exp(-(bz / 0.062) ** 2) * _st(0.03, 0.14, ax) * (1 - _st(0.46, 0.66, ax))
-    h += (0.085 if smile > 0.3 else 0.055) * _g(ax - 0.47, Z + (0.10 if smile > 0.3 else 0.16), 0.17, 0.15)   # cheeks
+    h += (0.055 + 0.030 * sm) * _g(ax - 0.47, Z + 0.16 - 0.06 * sm, 0.17, 0.15)   # cheeks
     h -= 0.035 * _g(ax - 0.52, Z + 0.42, 0.13, 0.16)
     h += 0.075 * _g(X, Z + 0.70, 0.20, 0.13)                                           # chin
     # nose
@@ -198,16 +214,16 @@ def _face(X, Z, front, o):
     h -= 0.020 * crease
     # smile folds
     q = np.clip(-Z - 0.09, 0, 0.45)
-    fx = 0.165 + (0.98 if smile > 0.3 else 0.72) * q - (0.95 if smile > 0.3 else 0.70) * q ** 2 * 0.9
+    fx = 0.165 + (0.72 + 0.26 * sm) * q - (0.63 + 0.225 * sm) * q ** 2
     fold = np.exp(-((ax - fx) / 0.034) ** 2) * _st(-0.52, -0.30, Z) * (1 - _st(-0.20, -0.07, Z))
-    h -= (0.036 if smile > 0.3 else 0.022) * fold
+    h -= (0.022 + 0.014 * sm) * fold
     cav *= 1 - 0.20 * fold
     # mouth
-    mw = 0.33 if smile > 0.3 else 0.26
+    mw = 0.26 + 0.07 * sm - 0.03 * p["op"] * (1 - sm)
     mz = -0.42 + smile * 0.95 * (X ** 2 - 0.035)
     dz, u = Z - mz, np.clip(ax / mw, 0, 1.4)
     taper = np.sqrt(np.clip(1 - u ** 2, 0, 1))
-    op = (0.060 if "grin" in o else 0.050 if "talk" in o else 0.0) * taper
+    op = 0.060 * p["op"] * taper
     cup = 0.012 * np.exp(-(X / 0.035) ** 2)
     up = np.exp(-((dz - op * 0.3 - 0.034 + cup) / 0.034) ** 2) * taper
     lo = np.exp(-((dz + op + 0.046) / 0.044) ** 2) * taper
@@ -215,8 +231,8 @@ def _face(X, Z, front, o):
     line = np.exp(-(dz / 0.0105) ** 2) * (1 - _st(0.92, 1.12, u))
     h -= 0.050 * line
     cav *= 1 - 0.78 * line
-    if op.max() > 0:
-        inside = _st(0.0, 0.016, op * 0.55 + 0.004 - np.abs(dz + op * 0.35)) * (taper > 0.05)
+    if p["op"] > 0.01:
+        inside = _st(0.0, 0.016, op * 0.55 + 0.004 - np.abs(dz + op * 0.35)) * (taper > 0.05) * float(_st(0.0, 0.15, p["op"]))
         h -= 0.16 * inside
         cav *= 1 - 0.93 * inside
     h -= 0.030 * _g(ax - mw * 1.04, Z - (-0.42 + smile * 0.95 * (mw ** 2 - 0.035)), 0.035, 0.035)      # corners
@@ -226,22 +242,20 @@ def _face(X, Z, front, o):
     h += 0.088 * _g(ex, ez, 0.165, 0.118)
     ue = ex / EW
     arc = np.clip(1 - ue ** 2, 0, 1)
-    if lid > 0:
-        top, bot = lid * arc ** 0.62, -0.062 * arc ** 0.8 * min(1.0, 0.45 + lid * 7)
-        if smile > 0.3:
-            bot = bot * 0.55
-        d = np.minimum(ez - bot, top - ez)
-        hole = _st(-0.001, 0.010, d) * (np.abs(ue) < 1)
-        rim = np.exp(-((d + 0.011) / 0.011) ** 2) * (np.abs(ue) < 1.12)
-        h += 0.020 * rim
-        h -= 0.30 * hole
-        cav *= 1 - 0.9 * hole
-        cr = np.exp(-((ez - top - 0.042) / 0.010) ** 2) * (np.abs(ue) < 1.05) * arc ** 0.3
-    else:
-        shut = np.exp(-((ez + 0.045 * arc) / 0.0085) ** 2) * (np.abs(ue) < 1.02)
-        h -= 0.036 * shut
-        cav *= 1 - 0.75 * shut
-        cr = np.exp(-((ez - 0.085 * arc) / 0.010) ** 2) * (np.abs(ue) < 1.0) * arc ** 0.3
+    low = -0.045 * arc                                                                 # where the lids meet
+    top = low + (lid * arc ** 0.62 - low) * c
+    bot = low + (-0.062 * arc ** 0.8 * (1 - 0.45 * sm) - low) * c
+    d = np.minimum(ez - bot, top - ez)
+    k = float(_st(0.02, 0.16, c))
+    hole = _st(-0.001, 0.010, d) * (np.abs(ue) < 1) * k
+    rim = np.exp(-((d + 0.011) / 0.011) ** 2) * (np.abs(ue) < 1.12) * k
+    h += 0.020 * rim - 0.30 * hole
+    cav *= 1 - 0.9 * hole
+    shut = np.exp(-((ez - low) / 0.0085) ** 2) * (np.abs(ue) < 1.02) * (1 - k)
+    h -= 0.036 * shut
+    cav *= 1 - 0.75 * shut
+    fold_z = 0.085 * arc + (top + 0.042 - 0.085 * arc) * c
+    cr = np.exp(-((ez - fold_z) / 0.010) ** 2) * (np.abs(ue) < 1.03) * arc ** 0.3
     h -= 0.022 * cr
     cav *= 1 - 0.35 * cr
     for j, (dd, s) in enumerate(((0.040, 1.0), (0.066, 0.6))):                          # bags under the eyes
@@ -309,36 +323,74 @@ def head(k, o, loc=(0, 0, R), rad=R, glow=0.75):
     hm = ((px[b, a % W] * (1 - du) + px[b, (a + 1) % W] * du) * (1 - dv) +
           (px[b + 1, a % W] * (1 - du) + px[b + 1, (a + 1) % W] * du) * dv)
     hf, cav = np.zeros(len(D)), np.ones(len(D))
+    p = params(o)
+    fi = np.nonzero((D[:, 1] > 0.02) & (np.abs(D[:, 0]) < 0.86))[0]
     if "plain" not in o:
-        hf, cav = _face(D[:, 0], D[:, 2], D[:, 1], o)
-    r = 1 + hf + 0.055 * (hm - hm.mean()) * np.clip((1.35 - np.abs(LA.ravel())) / 0.3, 0, 1) + _craters(D, 11 if "mom" in o else 3, keep=_on_face)
-    V = D * r[:, None] * rad
+        hf[fi], cav[fi] = _face(D[fi, 0], D[fi, 2], D[fi, 1], p)
+    base = 1 + 0.055 * (hm - hm.mean()) * np.clip((1.35 - np.abs(LA.ravel())) / 0.3, 0, 1) + _craters(D, 11 if "mom" in o else 3, keep=_on_face)
+    V = D * (base + hf)[:, None] * rad
     F = _grid_faces(nu, nv, True)
     uv = np.stack([u, v], 1)
-    _mesh(k, "moon_head", V, F, rock_mat(glow=glow, tint=(1.0, 0.93, 0.90) if "mom" in o else (1.0, 0.97, 0.92)),
+    ob = _mesh(k, "moon_head", V, F, rock_mat(glow=glow, tint=(1.0, 0.93, 0.90) if "mom" in o else (1.0, 0.97, 0.92)),
           uv, cav, loc)
     if "plain" in o:
         return
-    # eyeballs
-    if "closed" not in o:
-        n = 48
-        th, ph = np.meshgrid(np.linspace(0, math.pi * 0.5, n), np.linspace(0, 2 * math.pi, n + 1), indexing="ij")
-        lx = next((float(q[4:]) for q in o if q.startswith("look")), 0.0)
-        for sx in (-1, 1):
-            er = 0.215
-            d0 = np.array([sx * EX, 0, EZ])
-            d0[1] = math.sqrt(1 - EX ** 2 - EZ ** 2)
-            c = d0 * (1.0 - er - 0.040)
-            fwd = np.array([lx * 0.35 + sx * 0.24, 1.0, 0.13 + (0.05 if "wide" in o else 0.0)])
-            fwd /= np.linalg.norm(fwd)
-            rt = np.cross(fwd, (0, 0, 1.0))
-            rt /= np.linalg.norm(rt)
-            upv = np.cross(rt, fwd)
-            P = (np.sin(th) * np.cos(ph))[..., None] * rt + (np.sin(th) * np.sin(ph))[..., None] * upv + np.cos(th)[..., None] * fwd
-            bulge = 1 + 0.04 * np.exp(-(th / 0.35) ** 2)
-            V = (c + P * er * bulge[..., None]).reshape(-1, 3) * rad
-            uv2 = np.stack([0.5 + 0.5 * np.sin(th) * np.cos(ph), 0.5 + 0.5 * np.sin(th) * np.sin(ph)], -1).reshape(-1, 2)
-            _mesh(k, "moon_eye", V, _grid_faces(n, n + 1, False)[:, ::-1], eye_mat(0 if "blue" in o else 1), uv2, None, loc)
+    n, er, eyes = 48, 0.215, []                                                       # eyeballs (they turn)
+    th, ph = np.meshgrid(np.linspace(0, math.pi * 0.5, n), np.linspace(0, 2 * math.pi, n + 1), indexing="ij")
+    P = np.stack([np.sin(th) * np.cos(ph), np.cos(th), np.sin(th) * np.sin(ph)], -1)
+    P = P * (er * (1 + 0.04 * np.exp(-(th / 0.35) ** 2)))[..., None] * rad
+    uv2 = np.stack([0.5 + 0.5 * np.sin(th) * np.cos(ph), 0.5 + 0.5 * np.sin(th) * np.sin(ph)], -1).reshape(-1, 2)
+    for sx in (-1, 1):
+        d0 = np.array([sx * EX, math.sqrt(1 - EX ** 2 - EZ ** 2), EZ]) * (1.0 - er - 0.040) * rad
+        e = _mesh(k, "moon_eye", P.reshape(-1, 3), _grid_faces(n, n + 1, False)[:, ::-1], eye_mat(0 if "blue" in o else 1),
+                  uv2, None, tuple(d0 + np.array(loc)))
+        eyes.append((e, sx))
+    st = dict(ob=ob, eyes=eyes, D=D[fi].astype(np.float32), base=base[fi].astype(np.float32), fi=fi, rad=rad,
+              V=V.astype(np.float32), C=np.repeat(np.append(cav[:, None], 0 * cav[:, None] + 1, 1)[:, [0, 0, 0, 1]], 1, 0).astype(np.float32),
+              start=p, last=dict(p))
+    HEADS[k.root.name] = st
+    _gaze(st, p)
+
+
+HEADS, HANDS, ANIMS = {}, {}, []
+
+
+def _gaze(st, p):
+    for e, sx in st["eyes"]:
+        x, z = p["lx"] * 0.42 + sx * 0.24, 0.13 + 0.05 * p["wide"] + p["lz"] * 0.30
+        e.rotation_euler = (math.atan2(z, math.hypot(1, x)), 0, -math.atan2(x, 1))
+
+
+def pose_face(st, p):
+    """Re-sculpt the head for the numbers in p."""
+    _gaze(st, p)
+    if all(abs(p[q] - st["last"][q]) < 1e-4 for q in p if q not in ("lx", "lz")):
+        return
+    st["last"] = dict(p)
+    D, fi, me = st["D"], st["fi"], st["ob"].data
+    hf, cav = _face(D[:, 0], D[:, 2], D[:, 1], p)
+    st["V"][fi] = D * ((st["base"] + hf) * st["rad"])[:, None]
+    st["C"][fi, :3] = cav[:, None]
+    me.vertices.foreach_set("co", st["V"].ravel())
+    me.color_attributes["cav"].data.foreach_set("color", st["C"].ravel())
+    me.update()
+
+
+def animate(root, anim, fps):
+    """anim: one dict per frame (face numbers, or roll for a hand). Applied by update()."""
+    ANIMS.append((root.name, anim, fps))
+
+
+def update(t):
+    for name, anim, fps in ANIMS:
+        x = min(max(t * fps, 0.0), len(anim) - 1.0)
+        i = min(int(x), len(anim) - 1)
+        a, b, u = anim[i], anim[min(i + 1, len(anim) - 1)], x - i
+        p = {q: a[q] + (b[q] - a[q]) * u for q in a}
+        if name in HEADS:
+            pose_face(HEADS[name], {**HEADS[name]["start"], **p})
+        elif name in HANDS:
+            HANDS[name].rotation_euler = (0, math.radians(p.get("roll", 0.0)), 0)
 
 
 # ------------------------------------------------------------------ hands (metaballs -> mesh + craters)
@@ -458,7 +510,7 @@ def moonhand(k, o):
         B = hand_balls(frame((0, 0, 1.3), (0, 0.02, 1), (0, 1, 0)), 1.0, "open", side)
         w = [(0, 0, 1.3), (0, 0, 0.6)]
     B += _chain(w, [0.98, 0.8])
-    _rock(k, "moon_hand", B, 0.12, 9, 420, 0.42, glow=0.6)
+    HANDS[k.root.name] = _rock(k, "moon_hand", B, 0.12, 9, 420, 0.42, glow=0.6)
 
 
 def make(k, style, o):

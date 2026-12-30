@@ -1300,6 +1300,8 @@ def prop(p, fps=24):
             import creatures
             if creatures.is_bug(p.get("style", "turkey")):        # cooties bugs (render/creatures.py)
                 r = creatures.build(p["style"], (x, y, z), p.get("yaw", 0), p.get("scale", 1.0))
+                if p.get("anim"):                              # Mister Moon: face / hand numbers for every frame
+                    creatures.moon_giant.animate(r, p["anim"], p.get("anim_fps", 24))
             else:
                 import sets_school
                 r = sets_school.turkey((x, y, z), p.get("yaw", 0), p.get("scale", 1.0), p.get("style", "turkey"))

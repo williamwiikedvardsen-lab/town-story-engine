@@ -286,6 +286,9 @@ def add_turkeys(S, b, at, actors):
                     for (t, x_, y_, yw, z, pt) in keys]
         S.props.append(dict(kind="turkey", pos=(x, y, 0.0), yaw=yaw, scale=tk.get("scale", 1.0), path=keys,
                             vis=vis, style=tk.get("style", "turkey")))
+        if str(tk.get("style")).startswith("moon"):
+            import moon_anim
+            S.props[-1].update(moon_anim.build(tk, at, S.duration))
         out[tk["id"]] = (x, y)
     return out
 

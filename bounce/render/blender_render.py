@@ -601,6 +601,8 @@ def _apply_frame(scn, *_):
     bsets.update_effects(scn.frame_current, data, fr)
     bsets.update_cutaways(fr["cam"]["pos"], fr["cam"].get("target"))
     bsets.apply_shot_hides(fr.get("cut", 0), (scn.frame_current - 1) / data["fps"])   # per shot, never mid-shot
+    if "moon_giant" in sys.modules:
+        sys.modules["moon_giant"].update((scn.frame_current + scn.frame_subframe - 1) / data["fps"])
 
 
 bsets.build_effects(data)
