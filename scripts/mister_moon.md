@@ -3,7 +3,7 @@ length: about 65 s
 rule: look at the moon and it takes you forever.
 loophole: he always waves first -> Lily waves back, and he was only lonely
 cast: I (Leo = red), Lily (little sister = lily), Kai, Ben, Grandpa, mayor
-monster: Mister Moon (to build: the moon is his face, body as tall as the sky, giant hand) and his mom
+monster: Mister Moon (to build: a realistic moon with a face, NO body, loose floating hands) and his mom
 to build: Mister Moon and his mom, the giant hand, the top of the moon, bucket hat, sunglasses
 status: script shown to the user, waiting for a yes
 
@@ -20,7 +20,7 @@ I'm Leo, and I'm scared of everything. My little sister, Lily, is scared of noth
 
 Last night, all the lights went out. Then I heard the front door open. Lily was standing in the street, looking straight up. "Lily, no!"
 
-The moon opened its eyes. Then it stood up. He was taller than the clouds! And slowly, he waved.
+The moon opened its eyes. Then it came closer. And closer. He was bigger than the whole town! And slowly, he waved.
 
 Everyone screamed and ran. But Lily waved back. "Hi!"
 

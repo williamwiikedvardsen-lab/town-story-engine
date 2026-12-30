@@ -7,7 +7,7 @@ import maze_kit as M
 from sets import Batch, mat, emit_mat, plane, cutaway
 
 
-def street(rng, lk):
+def street(rng, lk, moon=True):
     """People at y 0..8 on the pavement; my house (red roof, lit window) at x 0, y -20; forest behind; big moon."""
     night = lk.get("name") == "night"
     plane("ts_grass", -400, -400, 400, 400, 0.0, S.grass_mat("ts_grass"))
@@ -33,12 +33,13 @@ def street(rng, lk):
             H.box((i * 3.2, -6.0, 1.3), (0.4, 0.2, 2.6), mat("ts_fence", "#f1efe9", 0.6))
             H.box((i * 3.2, -6.0, 1.7), (3.2, 0.12, 0.35), mat("ts_fence", "#f1efe9", 0.6))
     H.build()
-    if night:
+    if night and moon:
         import proplib
         k = proplib.Kit("ts_moon")
         k.sphere(13, (-34, -150, 78), "#fff4cf", emit=1.6)
         for (x, z, r) in ((-38, 82, 2.6), (-30, 74, 3.4), (-33, 86, 1.8)):
             k.sphere(r, (x, -138, z), "#e6d7a4", emit=1.2, scale=(1, 0.3, 1))
+    if night:
         S.point((0, 14.0, 9.0), "#ffe9cf", 1100.0, 1.5)
         S.point((-12, -6.0, 26.0), "#b9ccff", 5000.0, 3.0)
         S.point((13, 8.0, 14.0), "#ffd9a8", 1500.0, 2.0)
