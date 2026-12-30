@@ -1,28 +1,28 @@
 {
  "cast": {
-  "theo": "theo",
-  "zoe": "zoe",
-  "leo": "red",
-  "dad": "dad",
-  "kai": "kai",
-  "ben": "ben",
-  "theo2": "theo",
-  "rosa": "rosa",
-  "nora2": "nora",
-  "tess2": "tess",
   "ivy": "ivy",
-  "dex": "dex",
-  "mia": "mia",
-  "nora": "nora",
-  "jax": "jax",
-  "remy": "remy",
-  "milo": "milo",
-  "skye": "skye",
+  "milo2": "milo",
   "tess": "tess",
   "lily": "lily",
   "kai2": "kai",
-  "milo2": "milo",
-  "grandma": "grandma"
+  "nora2": "nora",
+  "remy": "remy",
+  "jax": "jax",
+  "tess2": "tess",
+  "dad": "dad",
+  "mia": "mia",
+  "rosa": "rosa",
+  "dex": "dex",
+  "skye": "skye",
+  "kai": "kai",
+  "leo": "red",
+  "nora": "nora",
+  "theo": "theo",
+  "ben": "ben",
+  "zoe": "zoe",
+  "grandma": "grandma",
+  "theo2": "theo",
+  "milo": "milo"
  },
  "beats": [
   {
@@ -1164,12 +1164,12 @@
     {
      "text": "1 KID",
      "pos": [
-      46.6,
-      3.4,
-      8.5
+      42,
+      5.6,
+      3.6
      ],
      "show": "w10",
-     "size": 1.0,
+     "size": 1.5,
      "color": "#ffd23f",
      "sfx": "ui_pop"
     }
