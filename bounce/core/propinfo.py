@@ -89,13 +89,18 @@ PROPS = {
     # worn on the head: {"who": "mayor", "do": "wear", "item": "bucket_hat"}
     "bucket_hat":   dict(size=(2.0, 2.0, 1.9)),
     "sunglasses":   dict(size=(1.4, 0.5, 0.5)),
+    "mustache":     dict(size=(1.5, 0.4, 0.5)),
+    "can_lid":      dict(size=(3.1, 3.1, 1.6)),
+    "disco_hat":    dict(size=(2.5, 2.5, 3.0)),
+    "soccer_ball_hd": dict(size=(1.3, 1.3, 1.3)),
+    "dodgeball":    dict(size=(1.6, 1.6, 1.6)),
     "lever_box":    dict(size=(1.5, 1.1, 2.7)),
     "lever":        dict(size=(0.8, 0.8, 2.2)),
     "glowing_brick": dict(size=(1.3, 0.75, 0.65), hand=True),
     "booth_door":   dict(size=(4.0, 0.5, 7.4)),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
-WEAR = ("bucket_hat", "sunglasses")          # origin = the middle of the head
+WEAR = ("bucket_hat", "sunglasses", "mustache", "can_lid", "disco_hat")          # origin = the middle of the head
 
 # Furniture tops per set: name -> (x0, y0, x1, y1, z). A prop "on" one gets z = top and x/y clamped inside.
 SURFACES = {

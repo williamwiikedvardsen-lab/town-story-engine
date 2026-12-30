@@ -98,7 +98,7 @@ def _creatures(S, t):
     """(name, lo, hi) for visible turkey/pigeon props at time t (plan_story.add_turkeys: vis + path keys)."""
     out = []
     for p in S.props:
-        if p.get("kind") != "turkey" or str(p.get("style")).startswith("moon"):   # (Mister Moon: big, looked at by eye)
+        if p.get("kind") != "turkey" or str(p.get("style")).startswith(("moon", "claw")):   # (Mister Moon: big, looked at by eye)
             continue
         vis = True
         for tv, on in p.get("vis", [[0.0, True]]):

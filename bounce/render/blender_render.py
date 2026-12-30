@@ -169,7 +169,7 @@ for aname, items in (data.get("held") or {}).items():
     if arm is None:
         continue
     for kind, t0, t1 in items:
-        if kind in ("bucket_hat", "sunglasses"):                # worn: sits on the head part
+        if kind in ("bucket_hat", "sunglasses", "mustache", "disco_hat", "can_lid"):                # worn: sits on the head part
             import proplib
             hd = rigs[aname]["parts"]["Head"]
             bb = [sum(c[i] for c in hd.bound_box) / 8 for i in range(3)]
@@ -609,6 +609,8 @@ def _apply_frame(scn, *_):
     bsets.update_effects(scn.frame_current, data, fr)
     bsets.update_cutaways(fr["cam"]["pos"], fr["cam"].get("target"))
     bsets.apply_shot_hides(fr.get("cut", 0), (scn.frame_current - 1) / data["fps"])   # per shot, never mid-shot
+    if "claw_kit" in sys.modules:
+        sys.modules["claw_kit"].update((scn.frame_current + scn.frame_subframe - 1) / data["fps"])
     if "moon_giant" in sys.modules:
         sys.modules["moon_giant"].update((scn.frame_current + scn.frame_subframe - 1) / data["fps"])
 

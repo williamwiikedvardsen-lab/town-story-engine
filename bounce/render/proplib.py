@@ -746,13 +746,97 @@ def sunglasses(k):
     k.box((0.2, 0.1, 0.08), (0, 0.66, 0.16), "#07080c", bevel=0.01)
 
 
+def _tk(k, draw):
+    """Draw with the detailed kit (render/town_kit.py) into a prop."""
+    import town_kit
+    M = town_kit.Mesh(k.name)
+    draw(M)
+    M.build(k.root)
+
+
+def mustache(k):
+    def d(M):
+        for s in (-1, 1):
+            pts = [(s * x, .63 + .04 * math.sin(x * 6), z) for x, z in ((0, -.2), (.16, -.19), (.34, -.25), (.52, -.27), (.68, -.18), (.76, -.02))]
+            for i, (a, b) in enumerate(zip(pts, pts[1:])):
+                r = (.09, .135, .13, .09, .055, .02)
+                M.cyl(a, b, r[i], r[i + 1], "#3a2314", "cloth", 12, caps=False)
+                M.ball(a, r[i], "#3a2314", "cloth", n=6)
+    _tk(k, d)
+
+
+def can_lid(k):
+    def d(M):
+        M.lathe([(1.5, 0), (1.55, .05), (1.55, .22), (1.42, .3), (1.1, .42), (.5, .52), (.01, .54)], (0, 0, .68), "#aab2bc", "metal", 48)
+        for r in (.55, .95, 1.3):
+            M.lathe([(r - .04, .0), (r, .07), (r + .04, .0)], (0, 0, 1.18 - r * .14), "#c9d0d8", "metal", 48)
+        M.tube([(-.35, 0, 1.2), (-.3, 0, 1.5), (.3, 0, 1.5), (.35, 0, 1.2)], .07, "#c9d0d8", "metal", 8)
+    _tk(k, d)
+
+
+def disco_hat(k):
+    """The shiniest thing in the house: a mirror ball on a gold band, with gold star glasses."""
+    def d(M):
+        R, c = 1.25, 1.75
+        M.ball((0, 0, c), R * .97, "#5b6472", "metal", n=20)
+        rows = 15
+        for j in range(rows):
+            th = math.pi * (j + .5) / rows
+            n = max(4, int(2 * math.pi * R * math.sin(th) / .27))
+            for i in range(n):
+                a = 6.2832 * (i + .5 * (j % 2)) / n
+                M.push(R * math.sin(th) * math.cos(a), R * math.sin(th) * math.sin(a), c + R * math.cos(th), yaw=math.degrees(a) - 90, pitch=90 - math.degrees(th))
+                h = (i * 7 + j * 13) % 11
+                M.box((0, 0, 0), (.22, .06, .22), ("#ffffff", "#cfe3ff", "#ffd9f3", "#fff3c4", "#e2e8f2")[h % 5], "glow1.3" if h == 0 else "chrome", .02, rot=((h % 3 - 1) * 5, 0, (h % 4 - 1.5) * 4))
+                M.pop()
+        M.lathe([(.78, 0), (.84, .05), (.84, .26), (.78, .3)], (0, 0, .42), "#ffc531", "metal", 32)
+        for s in (-1, 1):
+            for r, y, col, kd in ((.4, .68, "#ffc531", "metal"), (.27, .74, "#ff4fa3", "gloss")):
+                pts = [(s * .34 + (r if q % 2 == 0 else r * .5) * math.sin(6.2832 * q / 10), (r if q % 2 == 0 else r * .5) * math.cos(6.2832 * q / 10) + .06) for q in range(10)]
+                M.poly([(x, y, z) for x, z in pts] + [(x, y - .1, z) for x, z in pts], [tuple(range(10)), tuple(reversed(range(10, 20)))] + [(q, (q + 1) % 10, 10 + (q + 1) % 10, 10 + q) for q in range(10)], col, kd)
+            M.box((s * .66, .35, .1), (.06, .7, .07), "#ffc531", "metal", .02)
+    _tk(k, d)
+
+
+def soccer_ball_hd(k):
+    def d(M):
+        g = (1 + 5 ** .5) / 2
+        ico = []
+        for a in (-1, 1):
+            for b in (-g, g):
+                ico += [(0, a, b), (a, b, 0), (b, 0, a)]
+        L = math.hypot(1, g)
+        ico = [tuple(c / L for c in p) for p in ico]
+        n, m, R = 48, 24, .62
+        for j in range(m):
+            for i in range(n):
+                q = []
+                for (u, v) in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
+                    t, a = math.pi * v / m, 6.2832 * u / n
+                    q.append((math.sin(t) * math.cos(a), math.sin(t) * math.sin(a), -math.cos(t)))
+                c = [sum(p[w] for p in q) / 4 for w in range(3)]
+                near = max(sum(x * y for x, y in zip(c, p)) for p in ico)
+                M.poly([(R * x, R * y, R + R * z) for x, y, z in q], [(0, 1, 2, 3)], "#16181e" if near > .93 else "#f7f7f4", "gloss", True)
+    _tk(k, d)
+
+
+def dodgeball(k):
+    def d(M):
+        M.ball((0, 0, .8), .8, "#e2332f", "cloth", n=20)
+        for a in (0, 90):
+            M.push(0, 0, .8, yaw=a, pitch=90)
+            M.tube([(.8 * math.cos(6.2832 * i / 40), .8 * math.sin(6.2832 * i / 40), 0) for i in range(41)], .025, "#9e1d1b", "cloth", 6)
+            M.pop()
+    _tk(k, d)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon lever_box lever "
-    "glowing_brick booth_door banana_peel lone_shoe fake_aura medal teddy_small rubber_duck doll_small trash_can wall_chunk dollhouse lamp_post moon_tear bucket_hat sunglasses").split()}
+    "glowing_brick booth_door banana_peel lone_shoe fake_aura medal teddy_small rubber_duck doll_small trash_can wall_chunk dollhouse lamp_post moon_tear bucket_hat sunglasses mustache can_lid disco_hat soccer_ball_hd dodgeball").split()}
 
 
 def build(name, parent=None):

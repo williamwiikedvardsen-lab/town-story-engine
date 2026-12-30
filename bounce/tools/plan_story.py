@@ -289,6 +289,9 @@ def add_turkeys(S, b, at, actors):
         if str(tk.get("style")).startswith("moon"):
             import moon_anim
             S.props[-1].update(moon_anim.build(tk, at, S.duration))
+        if str(tk.get("style")).split(":")[0] in ("claw", "clawbaby"):
+            import claw_anim
+            S.props[-1].update(claw_anim.build(tk, at, S.duration))
         out[tk["id"]] = (x, y)
     return out
 

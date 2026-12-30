@@ -66,6 +66,12 @@ LOOKS["moon_night"] = dict(LOOKS["night"], night=True, contrast=0.08, haze=dict(
                            dof=((18.0, 0.0), (10.0, 1.2), (5.5, 3.0)))
 LOOKS["space"] = dict(LOOKS["night"], night=True, haze=None, dof=((18.0, 0.0), (10.0, 1.0), (5.5, 2.5)),
                       sun=dict(energy=4.2, elev=42.0, az=35.0, color="#fff6e6", angle=0.6), ambient=dict(color="#7f86c8", strength=0.42))
+LOOKS["nice_day"] = dict(LOOKS["day"], haze=dict(color="#cfe6f7", start=90.0, scale=260.0, max=0.45),   # detailed town: warm morning sun on the house fronts
+                         sun=dict(energy=3.3, elev=37.0, az=-30.0, color="#ffeccd", angle=1.2), ambient=dict(color="#c3d0f2", strength=0.6),
+                         dof=((18.0, 0.0), (10.0, 0.8), (5.5, 2.5)))
+LOOKS["storm_day"] = dict(LOOKS["nice_day"], exposure=-0.12, haze=dict(color="#6f7a94", start=70.0, scale=200.0, max=0.6),   # the sky goes dark
+                          sun=dict(energy=1.5, elev=45.0, az=-25.0, color="#cfd8ff", angle=6.0), ambient=dict(color="#8f9cc8", strength=0.55),
+                          sky=[(0.0, "#8a93ab"), (0.1, "#6a7590"), (0.4, "#434d68"), (1.0, "#262d42")], clouds=[(0.4, "#3b4358"), (0.75, "#7d879f")])
 LOOKS["hall"] = dict(          # school interiors: bright even fluorescent key, clean whites, colour from the props
     exposure=0.05, sat=1.05, contrast=0.04, lift=(0.0, 0.0, 0.0),
     bloom=0.35, bloom_threshold=0.92, bloom_size=0.5, haze=None,
@@ -84,6 +90,8 @@ LOOKS["room"] = dict(          # bedroom: warm lamp + window daylight
     dof=((16.0, 0.0), (10.0, 3.0), (5.5, 5.5)),
     sun=dict(energy=0.0, elev=40.0, az=-30.0, color="#fff1dc", angle=4.0, shadow=False),
     ambient=dict(color="#f6ecf0", strength=0.6), lights=1.0)
+LOOKS["toy_room"] = dict(LOOKS["room"], exposure=0.1, sun=dict(energy=2.2, elev=48.0, az=-32.0, color="#ffe6c4", angle=5.0), ambient=dict(color="#d8cdea", strength=0.55),
+                         dof=((18.0, 0.0), (10.0, 1.0), (5.5, 3.0)))
 LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long shadows (the maze gates closing)
     exposure=0.05, sat=1.15, contrast=0.06, lift=(0.01, 0.0, 0.0),
     bloom=0.45, bloom_threshold=0.85, bloom_size=0.6,
@@ -1305,7 +1313,7 @@ def prop(p, fps=24):
             if creatures.is_bug(p.get("style", "turkey")):        # cooties bugs (render/creatures.py)
                 r = creatures.build(p["style"], (x, y, z), p.get("yaw", 0), p.get("scale", 1.0))
                 if p.get("anim"):                              # Mister Moon: face / hand numbers for every frame
-                    creatures.moon_giant.animate(r, p["anim"], p.get("anim_fps", 24))
+                    (creatures.claw_kit if p["style"].startswith("claw") else creatures.moon_giant).animate(r, p["anim"], p.get("anim_fps", 24))
             else:
                 import sets_school
                 r = sets_school.turkey((x, y, z), p.get("yaw", 0), p.get("scale", 1.0), p.get("style", "turkey"))
@@ -1337,7 +1345,7 @@ def prop(p, fps=24):
         if p.get("kind") == "turkey" and p.get("path"):
             sc = p.get("scale", 1.0) * (p.get("size_mult", 1.0))
             MOVERS.append(dict(objs=_all_children(r), keys=[(k[0], k[1], k[2], k[4] if len(k) > 4 else z)
-                                                             for k in p["path"]], half=(0.01, 0.01, 0.01) if str(p.get("style")).startswith("moon") else (1.6 * sc, 1.6 * sc, 1.9 * sc),
+                                                             for k in p["path"]], half=(0.01, 0.01, 0.01) if str(p.get("style")).startswith(("moon", "claw")) else (1.6 * sc, 1.6 * sc, 1.9 * sc),
                                vis=p.get("vis")))
         if p.get("vis") and p.get("kind") != "turkey":   # timed visibility keys (turkeys: per-frame, see MOVERS)
             obs = _all_children(r)
