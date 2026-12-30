@@ -13,7 +13,7 @@ import sets as S
 def build(rng, lk):
     n = 420
     g = np.linspace(-1, 1, n)
-    X, Y = np.meshgrid(np.sign(g) * np.abs(g) ** 1.5 * 95, np.sign(g) * np.abs(g) ** 1.5 * 95, indexing="ij")
+    X, Y = np.meshgrid(np.sign(g) * np.abs(g) ** 1.2 * 95, np.sign(g) * np.abs(g) ** 1.2 * 95, indexing="ij")
     x, y = X.ravel(), Y.ravel()
     r2 = x ** 2 + (y - 4) ** 2
     z = -r2 / 190.0 * np.clip((np.sqrt(r2) - 8) / 14, 0, 1)
@@ -32,7 +32,7 @@ def build(rng, lk):
     flat = (np.abs(x) < 12) & (y > -6) & (y < 12)
     z[flat] = np.minimum(z[flat], 0.05)
     k = proplib.Kit("moon_top")
-    m = G.rock_mat(box=True, glow=0.10)
+    m = G.rock_mat(box=True, glow=0.10, tint=(0.74, 0.72, 0.70), scale=0.035)
     G._mesh(k, "moon_ground", np.stack([x, y, z], 1), G._grid_faces(n, n, False), m, None, cav)
     for i in range(26):                                                # boulders
         a, d = rng.uniform(0, 2 * math.pi), rng.uniform(13, 45)
@@ -54,8 +54,8 @@ def build(rng, lk):
     L.new(t.outputs["Color"], p.inputs["Base Color"])
     L.new(t.outputs["Color"], p.inputs["Emission Color"])
     p.inputs["Emission Strength"].default_value = 0.9
-    p.inputs["Roughness"].default_value = 0.4
+    p.inputs["Roughness"].default_value = 0.9
     G._mesh(e, "earth", V, G._grid_faces(nu, nv, False), me, uv)
     e.root.location = (-22, -110, 38)
-    e.root.rotation_euler = (math.radians(18), math.radians(14), math.radians(150))
+    e.root.rotation_euler = (math.radians(18), math.radians(14), math.radians(-8))
     S.point((0, 13.0, 9.0), "#ffffff", 900.0, 2.0)

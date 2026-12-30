@@ -23,8 +23,8 @@ def _img(name, data=False):
     return im
 
 
-def rock_mat(box=False, glow=0.35, tint=(1.0, 0.97, 0.92)):
-    name = "moon_rock_%s_%.2f_%.2f" % (box, glow, tint[2])
+def rock_mat(box=False, glow=0.35, tint=(1.0, 0.97, 0.92), scale=0.15):
+    name = "moon_rock_%s_%.2f_%.2f_%.3f" % (box, glow, tint[2], scale)
     m = bpy.data.materials.get(name)
     if m:
         return m
@@ -39,7 +39,7 @@ def rock_mat(box=False, glow=0.35, tint=(1.0, 0.97, 0.92)):
     t.image = _img("moon_col.jpg")
     if box:
         co, mp = N.new("ShaderNodeTexCoord"), N.new("ShaderNodeMapping")
-        mp.inputs["Scale"].default_value = (0.06, 0.06, 0.06)
+        mp.inputs["Scale"].default_value = (scale, scale, scale)
         L.new(co.outputs["Object"], mp.inputs["Vector"])
         L.new(mp.outputs["Vector"], t.inputs["Vector"])
         t.projection, t.projection_blend = "BOX", 0.4
