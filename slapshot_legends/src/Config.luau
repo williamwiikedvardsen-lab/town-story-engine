@@ -1,0 +1,65 @@
+--!strict
+-- All the numbers you may want to change live here.
+local Config = {}
+
+Config.MATCH_SECONDS = 180
+Config.OVERTIME_SECONDS = 60
+Config.TEAM_SIZE = 3 -- bots fill empty places
+Config.TEAM_NAMES = { "RED", "BLUE" }
+
+-- Rink (studs, measured from the middle)
+Config.RINK_X = 95
+Config.RINK_Z = 45
+Config.CORNER = 26
+Config.GOAL_X = 80
+Config.GOAL_HALF = 6.5
+Config.GOAL_DEPTH = 6
+
+-- Skating
+Config.SPEED = 30
+Config.CARRY_SPEED = 27
+Config.CHARGE_SPEED = 20
+
+-- Puck
+Config.SHOT_MIN = 90
+Config.SHOT_MAX = 165
+Config.PASS_SPEED = 85
+Config.CHARGE_TIME = 0.9
+Config.HEAT_STEP = 0.06 -- the puck gets this much faster for every shot...
+Config.HEAT_MAX = 1.5 -- ...up to this
+Config.BURN_SPEED = 160 -- faster than this = on fire
+Config.CATCH_SPEED = 130 -- skaters cannot catch a faster puck
+Config.SAVE_SPEED = 200 -- goalies cannot stop a faster puck
+Config.GOALIE_SPEED = 7 -- lower = more goals
+Config.GOALIE_REACH = 2.4
+
+-- Spins
+Config.START_SPINS = 10
+Config.PITY = 50 -- a Legendary or better is guaranteed by this spin
+
+Config.RARITIES = {
+	{ name = "Common", chance = 55, color = { 205, 214, 224 } },
+	{ name = "Rare", chance = 30, color = { 64, 156, 255 } },
+	{ name = "Epic", chance = 12, color = { 180, 84, 255 } },
+	{ name = "Legendary", chance = 2.5, color = { 255, 196, 46 } },
+	{ name = "Mythic", chance = 0.5, color = { 255, 62, 86 } },
+}
+
+Config.STYLES = {
+	Flash = { name = "Flash", rarity = 1, cooldown = 14, info = "A quick burst of speed" },
+	Wall = { name = "Wall", rarity = 1, cooldown = 18, info = "An ice wall that stops enemy shots" },
+	Bruiser = { name = "Bruiser", rarity = 1, cooldown = 12, info = "A huge body check" },
+	Cannon = { name = "Cannon", rarity = 2, cooldown = 16, info = "Your next shot blasts players away" },
+	Grappler = { name = "Grappler", rarity = 2, cooldown = 14, info = "Hooks a loose puck from far away" },
+	Magnet = { name = "Magnet", rarity = 3, cooldown = 18, info = "Pulls the puck to your stick" },
+	Cyclone = { name = "Cyclone", rarity = 3, cooldown = 16, info = "Spin and push everyone away" },
+	Phantom = { name = "Phantom", rarity = 4, cooldown = 18, info = "Nobody can touch you" },
+	TimeKeeper = { name = "Time Keeper", rarity = 4, cooldown = 18, info = "Slows nearby opponents" },
+	BlackHole = { name = "Black Hole", rarity = 5, cooldown = 22, info = "Pulls in the puck and opponents" },
+} :: { [string]: { name: string, rarity: number, cooldown: number, info: string } }
+
+Config.STYLE_ORDER = {
+	"Flash", "Wall", "Bruiser", "Cannon", "Grappler", "Magnet", "Cyclone", "Phantom", "TimeKeeper", "BlackHole",
+}
+
+return Config
