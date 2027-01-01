@@ -42,6 +42,28 @@ function Progress.points(config, d, change)
 	return after > before
 end
 
+-- Returns the level of a style, the XP inside this level, and how much this level needs (nil = the top)
+function Progress.level(config, xp)
+	local n, list = 1, config.STYLE_LEVELS
+	for i, need in list do
+		if (xp or 0) >= need then
+			n = i
+		end
+	end
+	return n, (xp or 0) - list[n], if list[n + 1] then list[n + 1] - list[n] else nil
+end
+function Progress.styleLevel(config, d, style)
+	return (Progress.level(config, d.styleXp and d.styleXp[style or d.style]))
+end
+-- XP for the style you use now. Returns the new level if it went up.
+function Progress.addXp(config, d, amount)
+	local before = Progress.styleLevel(config, d)
+	local most = config.STYLE_LEVELS[#config.STYLE_LEVELS]
+	d.styleXp[d.style] = math.min((d.styleXp[d.style] or 0) + amount, most)
+	local after = Progress.styleLevel(config, d)
+	return if after > before then after else nil
+end
+
 function Progress.daily(config, d, today, random)
 	if d.questDay == today and #d.quests == 3 then
 		return false
@@ -64,6 +86,13 @@ function Progress.fix(config, d, today, random)
 	for _, k in { "coins", "points", "arcade", "bestTarget" } do
 		number(k)
 	end
+	local xp = {}
+	for id in config.STYLES do
+		local n = type(d.styleXp) == "table" and tonumber(d.styleXp[id]) or 0
+		xp[id] = if n > 0 then math.floor(n) else nil -- also throws away broken numbers
+	end
+	d.styleXp = xp
+	d.crew = if type(d.crew) == "string" then d.crew else nil
 	d.bestRace = tonumber(d.bestRace) -- nil = never raced
 	d.owned = if type(d.owned) == "table" then d.owned else {}
 	d.gear = if type(d.gear) == "table" then d.gear else {}

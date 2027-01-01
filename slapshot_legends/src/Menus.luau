@@ -4,6 +4,7 @@ local Config = require(Shared.Config)
 local Progress = require(Shared.Progress)
 local HUD = require(Shared.HUD)
 local Look = require(Shared.Look)
+local CrewMenu = require(Shared.CrewMenu)
 local K = HUD.kit
 local INK, CREAM, GOLD, RED, BLUE = HUD.INK, HUD.CREAM, HUD.GOLD, HUD.RED, HUD.BLUE
 local GREEN, GREY, PAPER = Color3.fromRGB(60, 160, 104), Color3.fromRGB(74, 88, 104), Color3.fromRGB(232, 222, 200)
@@ -49,10 +50,11 @@ function Menus.new(gui, ui, ctx)
 	coins.Name = "Coins"
 
 	-- ------------------------------------------------ two buttons in the town
-	local side = ui.group("SideButtons", 1, 0.45, -30, 0, 190, 330)
-	local openGear = ui.push(K.chunky(side, "OpenGear", "GEAR", 20, 10, 170, 120, RED, CREAM, 62))
-	local openQuests = ui.push(K.chunky(side, "OpenQuests", "QUESTS", 20, 170, 170, 120, BLUE, CREAM, 52))
-	local ready = K.outline(K.round(K.text(side, "", 2, 134, 54, 54, 36, INK), 27), CREAM, 4)
+	local side = ui.group("SideButtons", 1, 0.45, -30, 0, 190, 440)
+	local openGear = ui.push(K.chunky(side, "OpenGear", "GEAR", 20, 14, 170, 112, RED, CREAM, 62))
+	local openQuests = ui.push(K.chunky(side, "OpenQuests", "QUESTS", 20, 160, 170, 112, BLUE, CREAM, 52))
+	local openTeam = ui.push(K.chunky(side, "OpenTeam", "TEAM", 20, 306, 170, 112, GREEN, CREAM, 62))
+	local ready = K.outline(K.round(K.text(side, "", 2, 126, 54, 54, 36, INK), 27), CREAM, 4)
 	ready.BackgroundColor3, ready.BackgroundTransparency, ready.Name = GOLD, 0, "QuestBadge"
 
 	-- ------------------------------------------------ messages that slide in
@@ -88,6 +90,9 @@ function Menus.new(gui, ui, ctx)
 			end
 		end)
 	end
+
+	local crew = CrewMenu.new(gui, ui, { remotes = ctx.remotes, get = ctx.get, set = ctx.set, toast = self.toast, sound = ctx.sound, playing = ctx.playing })
+	self.invite = crew.invite
 
 	-- ------------------------------------------------ the gear shop
 	local shop = K.make("Frame", gui, { Name = "GearMenu", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(34, 48, 72), BorderSizePixel = 0, Visible = false, ZIndex = 12, Active = true })
@@ -315,20 +320,24 @@ function Menus.new(gui, ui, ctx)
 			drawShop(true)
 		end
 		drawQuests()
+		crew.refresh()
 	end
 	function self.visible(on) -- the town's buttons
 		rank.Visible, purse.Visible, side.Visible = on, on, on
+		crew.showOffer()
 		if not on then
 			shop.Visible, shade.Visible = false, false
+			crew.hide()
 		end
 	end
 	function self.isOpen()
-		return shop.Visible or shade.Visible
+		return shop.Visible or shade.Visible or crew.isOpen()
 	end
 	function self.step(dt)
 		if shop.Visible and dollStep then
 			dollStep(dt, dollDance)
 		end
+		crew.step(dt)
 	end
 	openGear.Activated:Connect(function()
 		if ctx.get() and not self.isOpen() and not ctx.busy() then
@@ -341,6 +350,11 @@ function Menus.new(gui, ui, ctx)
 			drawQuests()
 			shade.Visible = true
 			call("Look")
+		end
+	end)
+	openTeam.Activated:Connect(function()
+		if ctx.get() and not self.isOpen() and not ctx.busy() then
+			crew.open()
 		end
 	end)
 	closeShop.Activated:Connect(function()

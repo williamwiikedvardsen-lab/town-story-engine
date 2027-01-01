@@ -178,7 +178,7 @@ end
 function Sim:add(id, team, props)
 	local e = {
 		id = id, team = team, x = 0, z = 0, vx = 0, vz = 0, a = if team == 1 then 0 else math.pi, mx = 0, mz = 0, face = nil,
-		style = "Flash", bot = false, goalie = false, lane = 0,
+		style = "Flash", level = 1, bot = false, goalie = false, lane = 0,
 		stun = 0, safe = 0, fast = 0, phantom = 0, magnet = 0, slow = 0, armed = 0, noPick = 0, checkAt = 0, dribbleAt = 0, dodge = 0, powerAt = 0,
 		shotAt = 0, heldAt = 0, down = 0, glove = 0, near = 0, think = 0, call = 0,
 	}
@@ -298,7 +298,7 @@ function Sim:shoot(id, ax, az, charge, lift)
 	local cannon = e.armed > self.time and not lift
 	charge = if oneTimer then max(clamp(charge, 0, 1), 0.6) else clamp(charge, 0, 1)
 	self.heat = min(c.HEAT_MAX, self.heat + c.HEAT_STEP * (if oneTimer then 2 else 1))
-	local v = if lift then c.LIFT_SPEED else (c.SHOT_MIN + (c.SHOT_MAX - c.SHOT_MIN) * charge) * self.heat * (if cannon then 1.3 else 1)
+	local v = if lift then c.LIFT_SPEED else (c.SHOT_MIN + (c.SHOT_MAX - c.SHOT_MIN) * charge) * self.heat * (if cannon then 0.9 + 0.4 * (e.blast or 1) else 1)
 	local up = if lift then 21 else 3 + charge * 7
 	local front, z = self:goalAim(e, ax, az)
 	if front and abs(z) < c.GOAL_HALF + c.AIM_HELP then
@@ -449,12 +449,18 @@ function Sim:dribble(id)
 	return true
 end
 
+-- how strong a power is at this level: 1 = normal
+function Sim.strength(c, level)
+	return 1 + c.LEVEL_POWER * (level - 1)
+end
+
 function Sim:power(id)
 	local e = self.ents[id]
 	if not self:canAct(e) or e.powerAt > self.time then
 		return false
 	end
 	local t, p, style = self.time, self.puck, e.style
+	local k = Sim.strength(self.cfg, e.level) -- higher level = bigger and longer
 	local fx, fz = math.cos(e.a), math.sin(e.a)
 	local function foes(radius, f)
 		for _, o in self.list do
@@ -468,46 +474,46 @@ function Sim:power(id)
 		end
 	end
 	if style == "Flash" then
-		e.fast = t + 2.2
+		e.fast = t + 2.2 * k
 	elseif style == "Wall" then
-		table.insert(self.walls, { x = e.x + fx * 8, z = e.z + fz * 8, nx = fx, nz = fz, half = 8, team = e.team, till = t + 3 })
+		table.insert(self.walls, { x = e.x + fx * 8, z = e.z + fz * 8, nx = fx, nz = fz, half = 8 * k, team = e.team, till = t + 3 * k })
 	elseif style == "Bruiser" then
 		e.vx, e.vz = fx * 42, fz * 42
 		e.lunge = t + 0.45
-		foes(8, function(o, dx, dz)
-			self:hit(o, dx, dz, 44, 1.4, e)
+		foes(8 * k, function(o, dx, dz)
+			self:hit(o, dx, dz, 44, 1.4 * k, e)
 		end)
 	elseif style == "Cannon" then
-		e.armed = t + 6
+		e.armed, e.blast = t + 6 * k, k
 	elseif style == "Grappler" then
-		if p.carrier or dist(p, e) > 50 then
+		if p.carrier or dist(p, e) > 50 * k then
 			return false -- nothing to grab: keep the power ready
 		end
 		self:take(e)
 	elseif style == "Magnet" then
-		e.magnet = t + 4
+		e.magnet = t + 4 * k
 	elseif style == "Cyclone" then
-		foes(13, function(o, dx, dz)
-			self:hit(o, dx, dz, 40, 1, e)
+		foes(13 * k, function(o, dx, dz)
+			self:hit(o, dx, dz, 40, k, e)
 		end)
 	elseif style == "Phantom" then
-		e.phantom = t + 3
+		e.phantom = t + 3 * k
 	elseif style == "TimeKeeper" then
-		foes(36, function(o)
+		foes(36 * k, function(o)
 			if o.phantom <= t then
-				o.slow = t + 2
+				o.slow = t + 2 * k
 			end
 		end)
 	elseif style == "BlackHole" then
-		local hole = { x = clamp(e.x + fx * 15, -70, 70), z = clamp(e.z + fz * 15, -36, 36), team = e.team, till = t + 2.6 }
+		local hole = { x = clamp(e.x + fx * 15, -70, 70), z = clamp(e.z + fz * 15, -36, 36), team = e.team, till = t + 2.6 * k, size = 24 * k }
 		table.insert(self.holes, hole)
 		local o = p.carrier
-		if o and o.team ~= e.team and not o.goalie and o.phantom <= t and dist(o, hole) < 24 then
+		if o and o.team ~= e.team and not o.goalie and o.phantom <= t and dist(o, hole) < hole.size then
 			self:drop(o, 0, 0)
 			o.noPick = t + 1.4
 		end
 	end
-	e.powerAt = t + self.cfg.STYLES[style].cooldown
+	e.powerAt = t + self.cfg.STYLES[style].cooldown * (1 - self.cfg.LEVEL_COOLDOWN * (e.level - 1))
 	self.hooks.event("Power", { ent = e, style = style })
 	return true
 end
@@ -1185,7 +1191,7 @@ function Sim:step(dt)
 	end
 	for _, h in self.holes do
 		for _, o in self.list do
-			if o.team ~= h.team and not o.goalie and o.phantom <= t and dist(o, h) < 24 then
+			if o.team ~= h.team and not o.goalie and o.phantom <= t and dist(o, h) < h.size then
 				o.slow = max(o.slow, t + 0.1)
 			end
 		end

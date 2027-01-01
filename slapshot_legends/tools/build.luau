@@ -846,9 +846,9 @@ for _, n in { "Action", "Fx", "Profile" } do new("RemoteEvent", remotes, { Name 
 for _, n in { "Input", "Snap" } do new("UnreliableRemoteEvent", remotes, { Name = n }) end -- small and quick: a lost message does not matter
 new("RemoteFunction", remotes, { Name = "Menu" })
 local state = new("Configuration", rs, { Name = "State" })
-for k, v in { Red = 0, Blue = 0, Time = Config.MATCH_SECONDS, Message = "", Sub = "", Waiting = 0, Phase = "Idle", Live = false, Replay = false, Rink = "Stadium" } do state:SetAttribute(k, v) end
+for k, v in { Red = 0, Blue = 0, Time = Config.MATCH_SECONDS, Message = "", Sub = "", Waiting = 0, Phase = "Idle", Live = false, Replay = false, Rink = "Stadium", Crew1 = "", Crew2 = "", Podium = 0, PodiumName = "", PodiumInfo = "" } do state:SetAttribute(k, v) end
 local shared = new("Folder", rs, { Name = "Shared" })
-for _, n in { "Config", "Spins", "Progress", "Games", "Sim", "Rig", "Net", "Commentator", "HUD", "Look", "Menus", "Arcade", "Rinks" } do new("ModuleScript", shared, { Name = n, Source = fs.readFile(`src/{n}.luau`) }) end
+for _, n in { "Config", "Spins", "Progress", "Games", "Sim", "Rig", "Net", "Commentator", "Logos", "Crews", "CrewMenu", "Podium", "HUD", "Look", "Menus", "Arcade", "Rinks" } do new("ModuleScript", shared, { Name = n, Source = fs.readFile(`src/{n}.luau`) }) end
 new("Script", S("ServerScriptService"), { Name = "Server", Source = fs.readFile("src/Server.server.luau") })
 new("LocalScript", new("StarterPlayerScripts", sp, { Name = "StarterPlayerScripts" }), { Name = "Client", Source = fs.readFile("src/Client.client.luau") })
 

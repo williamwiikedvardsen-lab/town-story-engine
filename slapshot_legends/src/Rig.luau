@@ -94,12 +94,14 @@ end
 
 -- ---------------------------------------------------------------- the blocks
 -- Every block belongs to a limb. cf is measured from the joint; limbs hang down from their joint.
-function Rig.parts(team, number, goalie, skin, gear)
+-- crew = { logo, a, b } or nil; paint = the color of the team logo
+function Rig.parts(team, number, goalie, skin, gear, crew, paint)
 	local list = {}
 	local color, dark = TEAMS[team], DARK[team]
 	skin = skin or SKIN
 	gear = if goalie then {} else gear or {}
 	local wood = STICKS[gear.Stick] or STICKS.Wood
+	local trim = paint or CREAM -- the shirt stays red or blue, so you always know who to pass to
 	local function add(limb, name, x, y, z, px, py, pz, c, shape, extra)
 		local p = { limb = limb, name = name, size = V(x, y, z), cf = C(px, py, pz), color = c, shape = shape or "Block", material = "SmoothPlastic" }
 		for k, v in extra or {} do
@@ -113,13 +115,17 @@ function Rig.parts(team, number, goalie, skin, gear)
 	add("Hips", "Belt", 2, 0.16, 1.2, 0, 0.42, 0, color)
 	add("Chest", "Jersey", 2.1, 1.75, 1.15, 0, 0.9, 0, color)
 	add("Chest", "HemTrim", 2.16, 0.14, 1.21, 0, 0.12, 0, INK)
-	add("Chest", "Hem", 2.14, 0.24, 1.19, 0, 0.32, 0, CREAM)
-	add("Chest", "Yoke", 2.16, 0.36, 1.21, 0, 1.62, 0, CREAM)
+	add("Chest", "Hem", 2.14, 0.24, 1.19, 0, 0.32, 0, trim)
+	add("Chest", "Yoke", 2.16, 0.36, 1.21, 0, 1.62, 0, trim)
 	add("Chest", "YokeTrim", 2.18, 0.1, 1.23, 0, 1.4, 0, INK)
 	add("Chest", "Neck", 0.62, 0.34, 0.62, 0, 1.86, 0, skin)
 	add("Chest", "BackNumber", 1.5, 1.05, 0.05, 0, 0.88, 0.6, color, nil, { text = tostring(number), face = "Back", ink = CREAM })
-	add("Chest", "Crest", 0.95, 0.82, 0.12, 0, 0.86, -0.58, CREAM, "Sphere")
-	add("Chest", "CrestPuck", 0.62, 0.26, 0.16, 0, 0.86, -0.61, INK).cf *= A(0, 0, -0.3)
+	if crew then
+		add("Chest", "CrewLogo", 0.98, 0.98, 0.1, 0, 0.86, -0.6, INK, nil, { crew = crew })
+	else
+		add("Chest", "Crest", 0.95, 0.82, 0.12, 0, 0.86, -0.58, CREAM, "Sphere")
+		add("Chest", "CrestPuck", 0.62, 0.26, 0.16, 0, 0.86, -0.61, INK).cf *= A(0, 0, -0.3)
+	end
 	-- head and helmet
 	add("Head", "Head", 1.84, 0.92, 0.92, 0, 0.55, 0, skin, "Head") -- the same shape as a classic Roblox head
 	local shell = if goalie then CREAM else color
@@ -147,7 +153,7 @@ function Rig.parts(team, number, goalie, skin, gear)
 		local arm, fore, thigh, shin, foot = "Arm" .. n, "Fore" .. n, "Thigh" .. n, "Shin" .. n, "Foot" .. n
 		add(arm, "Shoulder", 1.12, 0.95, 1.12, s * 0.04, -0.05, 0, color, "Sphere")
 		add(arm, "Sleeve", 0.82, 1.1, 0.82, 0, -0.55, 0, color)
-		add(arm, "SleeveStripe", 0.86, 0.2, 0.86, 0, -0.72, 0, CREAM)
+		add(arm, "SleeveStripe", 0.86, 0.2, 0.86, 0, -0.72, 0, trim)
 		add(arm, "SleeveTrim", 0.88, 0.08, 0.88, 0, -0.88, 0, INK)
 		add(fore, "Elbow", 0.84, 0.84, 0.84, 0, 0, 0, color, "Sphere")
 		add(fore, "Cuff", 0.76, 0.7, 0.76, 0, -0.35, 0, color)
@@ -157,7 +163,7 @@ function Rig.parts(team, number, goalie, skin, gear)
 		add(thigh, "SideStripe", 0.05, 1.05, 0.34, s * 0.53, -0.5, 0, color)
 		add(shin, "Knee", 0.96, 0.96, 1.04, 0, -0.02, 0, INK, "Sphere")
 		add(shin, "Sock", 0.84, 1.16, 0.9, 0, -0.6, 0, color)
-		add(shin, "SockStripe", 0.88, 0.22, 0.94, 0, -0.62, 0, CREAM)
+		add(shin, "SockStripe", 0.88, 0.22, 0.94, 0, -0.62, 0, trim)
 		add(shin, "SockTrim", 0.89, 0.08, 0.95, 0, -0.82, 0, INK)
 		add(foot, "Boot", 0.82, 0.5, 1.25, 0, -0.1, -0.16, INK)
 		add(foot, "Ankle", 0.8, 0.4, 0.8, 0, 0.2, 0.06, INK)

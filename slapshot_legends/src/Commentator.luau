@@ -5,6 +5,8 @@ Commentator.__index = Commentator
 
 local LINES = {
 	Start = { "Welcome to Slapshot Legends! Red against blue. Here we go!", "The crowd is ready, the ice is ready. Let's play hockey!" },
+	StartTeam = { "Welcome to Slapshot Legends! Tonight: {a} against {b}. Here we go!", "The ice is ready! {a}, {b}, let's play hockey!" },
+	Mvp = { " Player of the match: {a}! Take a bow!", " And your player of the match is {a}! What a star!" },
 	Carry = { "Here comes {a} with the puck...", "{a} has the puck, and {a} is flying!", "Watch out, {a} is on the move!" },
 	Steal = { "{a} steals it from {b}!", "Oh, {b} loses it! {a} takes over!" },
 	Pass = { "{a} passes to {b}!", "Lovely pass! {a} finds {b}!" },
@@ -34,7 +36,7 @@ local LINES = {
 	Middle = { " Straight down the middle!", " Right past the goalie!" },
 	Again = { " What a goal! Let's see that again!", " Oh my goodness! Watch this one again!", " I can't believe it! Show me that one more time!" },
 	Overtime = { "It's all tied up! Overtime! The next goal wins!" },
-	Win = { "It's all over! {a} wins it, {c}! What a game!" },
+	Win = { "It's all over! {a} take the win, {c}! What a game!" },
 	Tie = { "It's all over, and nobody wins! {c}. What a battle!" },
 }
 -- how often a small thing is worth talking about
@@ -43,7 +45,7 @@ local CHANCE = { Carry = 0.25, Steal = 0.3, Pass = 0.35, Hit = 0.5, Fooled = 1, 
 
 -- say(text, big) is called with every finished line; big = shout it
 function Commentator.new(config, random, say)
-	return setmetatable({ cfg = config, random = random, say = say, tokens = 2, filled = 0, last = {}, time = 0 }, Commentator)
+	return setmetatable({ cfg = config, random = random, say = say, tokens = 2, filled = 0, last = {}, time = 0, teams = {} }, Commentator)
 end
 
 -- Roblox allows 1 + 6 x players voice requests per minute, and every player's device makes its own request.
@@ -183,7 +185,7 @@ function Commentator:goal(team, e, z, red, blue)
 	if red == blue then
 		text ..= ` It's {red} to {blue}!`
 	else
-		text ..= ` {math.max(red, blue)} to {math.min(red, blue)} for {if red > blue then "red" else "blue"}!`
+		text ..= ` {math.max(red, blue)} to {math.min(red, blue)} for {if red > blue then self.teams[1] or "red" else self.teams[2] or "blue"}!`
 	end
 	if e and e.team == team and self.random() < 0.6 then
 		text ..= self:pick("Again") -- the replay starts now
@@ -192,14 +194,20 @@ function Commentator:goal(team, e, z, red, blue)
 end
 
 function Commentator:start()
-	self:big(self:pick("Start"))
+	if self.teams[1] or self.teams[2] then
+		self:big(self:pick("StartTeam", self.teams[1] or "Red", self.teams[2] or "Blue"))
+	else
+		self:big(self:pick("Start"))
+	end
 end
 function Commentator:overtime()
 	self:big(self:pick("Overtime"))
 end
-function Commentator:over(red, blue)
+-- best = the name of the player of the match, or nil
+function Commentator:over(red, blue, best)
 	local score = `{math.max(red, blue)} to {math.min(red, blue)}`
-	self:big(if red == blue then self:pick("Tie", nil, nil, score) else self:pick("Win", if red > blue then "Red" else "Blue", nil, score))
+	local text = if red == blue then self:pick("Tie", nil, nil, score) else self:pick("Win", if red > blue then self.teams[1] or "Red" else self.teams[2] or "Blue", nil, score)
+	self:big(text .. (if best then self:pick("Mvp", best) else ""))
 end
 
 return Commentator

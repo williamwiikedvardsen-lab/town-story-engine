@@ -17,6 +17,12 @@ Et Roblox-spill: 3 mot 3 ishockey med superkrefter, og en vinterby som lobby.
 
 **Mynter, rank og oppdrag:** du får mynter og poeng for mål, pasninger og seire. Mynter brukes i **GEAR** (køller, hjelmer, drakter, puckspor og feiringer). Poeng gir rank fra Bronze til Legend, og den vises over hodet ditt. **QUESTS** gir tre nye oppdrag hver dag. En spin har også 10 % sjanse for en ny feiring. Ingenting koster Robux.
 
+**Stilnivåer:** hver stil har sitt eget nivå, 1 til 10. Du får XP når du bruker superkraften, scorer, sentrer og spiller kamper. Hvert nivå gjør kraften 5 % større og lengre og ventetiden 2 % kortere. Fra nivå 4 lyser det under spilleren, på nivå 10 i gull. Du beholder nivået selv om du spinner bort stilen.
+
+**Lag:** trykk **TEAM** for å lage et lag med navn, logo og farger, og be inn venner som er på samme server (opptil 8). Logoen vises på draktene og resultattavla, og kommentatoren sier lagnavnet. Venner på samme lag havner på samme side.
+
+**Spilleren av kampen:** den beste danser på en pall etter kampen, mens de andre kaster hatter.
+
 **Baner:** hver kamp spilles på et nytt sted: stadion, frossen innsjø, bytak eller piratskip.
 
 **Minispill i byen:** gå til en av bodene og trykk E. **TARGET SHOOT** (skyt på blinker i 30 sekunder) og **ICE RACE** (to runder på skøyter, opptil 8 venner).
@@ -25,7 +31,7 @@ Et Roblox-spill: 3 mot 3 ishockey med superkrefter, og en vinterby som lobby.
 
 **Endre tall** (fart, sjanser, kamptid): `ReplicatedStorage > Shared > Config` i Studio, eller `src/Config.luau` her.
 
-**Kodefiler:** `Sim` (hockeyreglene: skøyting, kollisjoner, puck, mål, roboter), `Rig` (spillerne og animasjonene), `Net` (pakker kampen til små meldinger), `Server` (kamper, lobby, lagring), `Client` (kamera, knapper, effekter), `HUD` (alt på skjermen), `Menus` (butikk, oppdrag, rank), `Progress` (mynter, poeng, kjøp), `Games` og `Arcade` (minispillene: server og skjerm), `Look` (bygger spillerne), `Rinks` (bytter bane), `tools/build` og `tools/rinks` (modellene og banene).
+**Kodefiler:** `Sim` (hockeyreglene: skøyting, kollisjoner, puck, mål, roboter), `Rig` (spillerne og animasjonene), `Net` (pakker kampen til små meldinger), `Server` (kamper, lobby, lagring), `Client` (kamera, knapper, effekter), `HUD` (alt på skjermen), `Menus` (butikk, oppdrag, rank), `Progress` (mynter, poeng, kjøp), `Games` og `Arcade` (minispillene: server og skjerm), `Look` (bygger spillerne), `Rinks` (bytter bane), `Crews`, `CrewMenu` og `Logos` (lag), `Podium` (pallen), `tools/build` og `tools/rinks` (modellene og banene).
 
 Bygge og teste med [Lune](https://github.com/lune-org/lune), fra denne mappen:
 

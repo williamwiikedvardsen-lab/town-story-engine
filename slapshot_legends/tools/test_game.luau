@@ -66,9 +66,9 @@ end
 local method = R.implementMethod
 local newCharacter
 local puts, renders = {}, {}
-if process.args[3] and process.args[3] ~= "-" then puts.p1 = { spins = 0, style = process.args[3], pity = 0, goals = 0, wins = 0, day = 1, name = "Kim" } end -- start with this style
+if process.args[3] and process.args[3] ~= "-" then puts.p1 = { spins = 0, style = process.args[3], styleXp = { [process.args[3]] = 2400 }, pity = 0, goals = 0, wins = 0, day = 1.8e9 // 86400, name = "Kim" } end -- start with this style
 if not puts.p1 then puts.p1 = { coins = 3000, points = 240, quests = { { id = "goal", have = 3, got = false }, { id = "target", have = 0, got = false }, { id = "race", have = 0, got = false } }, questDay = 1.8e9 // 86400 } end -- somebody who has played a little
-method("DataStoreService", "GetDataStore", function() return { GetAsync = function(_, k) return puts[k] end, SetAsync = function(_, k, v) serde.encode("json", v); puts[k] = v end } end)
+method("DataStoreService", "GetDataStore", function() return { GetAsync = function(_, k) return puts[k] end, SetAsync = function(_, k, v) serde.encode("json", v); puts[k] = v end, UpdateAsync = function(_, k, f) faketask.wait(0.2); local v = f(puts[k] and serde.decode("json", serde.encode("json", puts[k]))); if v then serde.encode("json", v); puts[k] = v end; return v end } end)
 method("DataModel", "BindToClose", function(_, f) bag(game).close = f end)
 method("GuiService", "GetGuiInset", function() return R.Vector2.new(0, 36) end)
 method("Players", "GetPlayers", function() return me and { me } or {} end)
@@ -78,6 +78,7 @@ method("WorldRoot", "BulkMoveTo", function(_, parts, frames)
 	assert(#parts == #frames)
 	for i, p in parts do p.CFrame = frames[i] end
 end)
+method("RunService", "IsStudio", function() return false end)
 method("ParticleEmitter", "Emit", function() end)
 method("Sound", "Play", function() end)
 -- the live voice and the name filter
@@ -205,6 +206,16 @@ game:GetService("ReplicatedStorage").Remotes.Fx.OnClientEvent:Connect(function(n
 local function find(name) return assert(hud:FindFirstChild(name, true), name) end
 local spinButton, openButton = find("SpinNow"), find("OpenSpin")
 for _ = 1, 20 do tick(1 / 30) end
+local function block(list, p) -- one part, and the logo on a shirt as small flat blocks
+	local m, g, logo = p:FindFirstChildOfClass("SpecialMesh"), p:FindFirstChild("Number"), p:FindFirstChild("CrewGui")
+	table.insert(list, { l = 0, n = p.Name, s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { p.CFrame:GetComponents() }, k = { p.Color.R, p.Color.G, p.Color.B }, t = p.Transparency, m = p.Material.Name, shape = if m then m.MeshType.Name elseif p.Shape == R.Enum.PartType.Cylinder then "Cylinder" elseif p.Shape == R.Enum.PartType.Ball then "Sphere" else nil,
+		text = g and g.TextLabel.Text, face = g and g.Face.Name, tk = g and { g.TextLabel.TextColor3.R, g.TextLabel.TextColor3.G, g.TextLabel.TextColor3.B } })
+	for i, f in if logo then logo:GetDescendants() else {} do
+		local x, y, w, h = if i == 1 then 0 else f.Position.X.Scale, if i == 1 then 0 else f.Position.Y.Scale, f.Size.X.Scale, f.Size.Y.Scale
+		local cf = p.CFrame * R.CFrame.new((0.5 - x - w / 2) * p.Size.X, (0.5 - y - h / 2) * p.Size.Y, -p.Size.Z / 2 - (if i == 1 then 0 else 0.015))
+		table.insert(list, { l = 0, n = "Dot", s = { w * p.Size.X, h * p.Size.Y, 0.02 }, c = { cf:GetComponents() }, k = { f.BackgroundColor3.R, f.BackgroundColor3.G, f.BackgroundColor3.B }, t = 0, m = "SmoothPlastic" })
+	end
+end
 local function dump(o)
 	local t = { class = o.ClassName, name = o.Name, kids = {} }
 	if o:IsA("GuiObject") then
@@ -220,16 +231,21 @@ local function dump(o)
 		local c = o:FindFirstChildOfClass("Camera")
 		t.doll, t.cam, t.fov = {}, { c.CFrame:GetComponents() }, c.FieldOfView
 		for _, p in o:GetChildren() do if p:IsA("BasePart") then
-			local m, g = p:FindFirstChildOfClass("SpecialMesh"), p:FindFirstChild("Number")
-			table.insert(t.doll, { l = 0, n = p.Name, s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { p.CFrame:GetComponents() }, k = { p.Color.R, p.Color.G, p.Color.B }, t = p.Transparency, m = p.Material.Name, shape = if m then m.MeshType.Name elseif p.Shape == R.Enum.PartType.Cylinder then "Cylinder" else nil,
-				text = g and g.TextLabel.Text, face = g and g.Face.Name, tk = g and { g.TextLabel.TextColor3.R, g.TextLabel.TextColor3.G, g.TextLabel.TextColor3.B } })
+			block(t.doll, p)
 		end end
 	end
 	for _, k in o:GetChildren() do if o.ClassName ~= "ViewportFrame" then table.insert(t.kids, dump(k)) end end
 	return t
 end
 local function picture(name) -- saves what the real menus look like right now
-	if process.args[1] and process.args[1] ~= "-" then fs.writeFile(process.args[1] .. name .. ".json", serde.encode("json", dump(hud))) end
+	if not process.args[1] or process.args[1] == "-" then return end
+	fs.writeFile(process.args[1] .. name .. ".json", serde.encode("json", dump(hud)))
+	local list = {}
+	for _, o in workspace:GetChildren() do
+		if o.Name == "SkaterModels" or o.Name == "PodiumScene" then for _, p in o:GetDescendants() do if p:IsA("BasePart") then block(list, p) end end
+		elseif o:IsA("BasePart") and (o.Shape == R.Enum.PartType.Ball or o.Name == "MyRing" or o.Name == "Puck") then block(list, o) end
+	end
+	fs.writeFile(process.args[1] .. name .. "_3d.json", serde.encode("json", { parts = list, cam = { cam.CFrame:GetComponents() }, fov = cam.FieldOfView, rink = state:GetAttribute("Rink") }))
 end
 local roster = workspace.Roster
 assert(#roster:GetChildren() == 8 and not find("Score").Visible and find("LobbyBar").Visible, "should start in the lobby")
@@ -285,6 +301,23 @@ if process.args[3] == nil or process.args[3] == "-" then
 	end
 	assert(me:GetAttribute("InMatch") ~= true)
 	find("GearClose").Activated:Fire()
+	-- make a team
+	find("OpenTeam").Activated:Fire(); wait_(0.3)
+	assert(find("TeamMenu").Visible and find("Maker").Visible and not find("Home").Visible)
+	picture("team0")
+	find("TeamNameBox").Text = "Badword"; find("TeamSave").Activated:Fire(); wait_(0.5)
+	assert(find("Maker").Visible and not me:GetAttribute("Crew"):find("_"), "bad team name")
+	find("LogoWolf").Activated:Fire(); find("a8").Activated:Fire(); find("b7").Activated:Fire()
+	find("TeamNameBox").Text = "Ice Wolves"; picture("team1"); find("TeamSave").Activated:Fire(); wait_(0.5)
+	assert(find("Home").Visible and me:GetAttribute("Crew") ~= "", "the team must be made")
+	picture("team2")
+	find("TeamEdit").Activated:Fire(); assert(find("Maker").Visible and find("TeamNameBox").Text == "Ice Wolves")
+	find("LogoBear").Activated:Fire(); find("TeamCancel").Activated:Fire(); assert(find("Home").Visible)
+	find("TeamLeave").Activated:Fire(); assert(me:GetAttribute("Crew") ~= "" and find("TeamLeave").Text == "SURE?")
+	find("TeamClose").Activated:Fire(); assert(not find("TeamMenu").Visible)
+	game:GetService("ReplicatedStorage").Remotes.Fx.OnClientEvent:Fire("Invite", { id = "x", name = "Fire Foxes", logo = 8, a = 3, b = 10, from = "Tim" }); tick(1 / 30)
+	assert(find("InviteCard").Visible); picture("invite")
+	find("InviteYes").Activated:Fire(); wait_(0.3); assert(not find("InviteCard").Visible and me:GetAttribute("Crew") ~= "x")
 	-- quests
 	find("OpenQuests").Activated:Fire(); tick(1 / 30)
 	picture("quests")
@@ -407,10 +440,12 @@ while now < seconds do
 	if not me:GetAttribute("InMatch") and frame % 60 == 50 then
 		if frame % 120 == 50 then find("Play").Activated:Fire() else workspace.Lobby.Pad3.Touched:Fire(me.Character.Torso) end
 	end
-	if frame == 4000 and me:GetAttribute("InMatch") then find("Leave").Activated:Fire(); assert(DELAY > 0 or not me:GetAttribute("InMatch")) end
+	if frame == 1400 and me:GetAttribute("InMatch") then find("Leave").Activated:Fire(); assert(DELAY > 0 or not me:GetAttribute("InMatch")) end
 	if frame % 300 == 10 then spinButton.Activated:Fire(); spun[me:GetAttribute("Style")] = true end
 	if frame % 300 == 200 then spinButton.Activated:Fire() end
 	if frame == 900 then picture("match") end
+	if seen["Power:" .. tostring(process.args[3])] and not seen.PowerPicture and process.args[3] then seen.PowerPicture = 0 end
+	if seen.PowerPicture then seen.PowerPicture += 1; if seen.PowerPicture == 5 then picture("power") end end
 	if not sayPicture and frame > 900 and string.find(find("Caption"):FindFirstChildOfClass("TextLabel").Text, "Kim") then sayPicture = true; picture("say") end
 	if me:GetAttribute("InMatch") then
 		local mine = find("Check").Text == "DRIBBLE"
@@ -425,6 +460,19 @@ while now < seconds do
 	if again and hud.ReplayBar.Visible and not replayPicture then replayPicture = true; picture("replay") end
 	if was and again and math.abs(workspace.Puck.CFrame.Position.X) > 79 then seen.ReplayGoal = (seen.ReplayGoal or 0) + 1 end
 	was = again
+	local pod = state:GetAttribute("Podium")
+	if pod ~= 0 and me:GetAttribute("InMatch") and DELAY == 0 then
+		seen.Podium = (seen.Podium or 0) + 1
+		local m = workspace.SkaterModels:FindFirstChild("Skater" .. pod)
+		if m and seen.Podium % 200 > 20 then
+			assert(find("PodiumCard").Visible and workspace:FindFirstChild("PodiumScene"), "no podium")
+			local p = m.Pants.CFrame.Position
+			assert(math.abs(p.X) < 1.5 and math.abs(p.Z) < 1.5 and p.Y > 3.8, "the best player must stand on the podium")
+			for _, o in workspace.SkaterModels:GetChildren() do if o ~= m then assert((o.Pants.CFrame.Position * V3.new(1, 0, 1)).Magnitude > 5, "somebody is inside the podium") end end
+			assert(cam.CFrame.Position.Z > 10)
+		end
+		if seen.Podium == 110 then picture("podium") end
+	elseif DELAY == 0 and not me:GetAttribute("InMatch") then assert(not workspace:FindFirstChild("PodiumScene") and not find("PodiumCard").Visible, "the podium must go away") end
 	if workspace:FindFirstChild("IceMachine") then seen.Machine = (seen.Machine or 0) + 1 end
 	local place = tostring(me:GetAttribute("InMatch")) .. state:GetAttribute("Rink")
 	if place ~= lastPlace then lastPlace, placeAt = place, now end
@@ -452,7 +500,7 @@ while now < seconds do
 		end
 		watched[m.Name] = { p = p, m = m, wild = w and w.wild, live = if live then (w and w.m == m and w.live or now) else now }
 	end
-	if frame == 1500 then find("Swap").Activated:Fire() end
+	if frame == 1500 and not (process.args[3] and process.args[3] ~= "-") then find("Swap").Activated:Fire() end
 end
 local stats = me.leaderstats
 print("simulated", math.floor(now), "s  score", state:GetAttribute("Red"), state:GetAttribute("Blue"), " my goals", stats.Goals.Value, "wins", stats.Wins.Value, " bots", #roster:GetChildren(), "max", maxBots)
@@ -465,6 +513,8 @@ print(string.format("movement: fastest %.0f studs/s, jumps %d of %d (mine %d)", 
 assert(myJumps == 0 and jumps <= steps / 10000, "skaters jump on the screen")
 assert(labels.DRIBBLE and labels.TACKLE)
 print("replays", replays, "rinks", rinks); assert(replays > 0 and seen.ReplayGoal, "no replay")
+if (tonumber(process.args[2]) or 420) >= 360 and DELAY == 0 then assert(seen.Podium, "no player of the match") end
+print("style levels", serde.encode("json", puts.p1 and puts.p1.styleXp or {}))
 print("F button", labels); print("events", seen); print("messages", messages); print("styles", spun)
 for _, o in assert(game:GetDescendants() and (workspace:FindFirstChild("Lobby") or game:GetService("ReplicatedStorage").Rinks.Lobby)).TopScorers:GetDescendants() do if o.Name == "Row1" and o:IsA("TextLabel") then assert(string.find(o.Text, "Kim")) end end
 players.PlayerRemoving:Fire(me)

@@ -18,6 +18,8 @@ local Menus = require(Shared:WaitForChild("Menus"))
 local Arcade = require(Shared:WaitForChild("Arcade"))
 local Rinks = require(Shared:WaitForChild("Rinks"))
 local Progress = require(Shared:WaitForChild("Progress"))
+local Logos = require(Shared:WaitForChild("Logos"))
+local Podium = require(Shared:WaitForChild("Podium"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local State = ReplicatedStorage:WaitForChild("State")
 local camera = workspace.CurrentCamera
@@ -64,12 +66,12 @@ local function own(name, volume, pitch)
 	return true
 end
 
-local function ball(at, color, from, to, seconds, material)
+local function ball(at, color, from, to, seconds, material, clear)
 	local p = Instance.new("Part")
 	p.Shape = Enum.PartType.Ball
 	p.Anchored, p.CanCollide, p.CanQuery, p.CastShadow = true, false, false, false
 	p.Material = material or Enum.Material.Neon
-	p.Color, p.Transparency = color, 0.35
+	p.Color, p.Transparency = color, clear or 0.35
 	p.Size = Vector3.one * from
 	p.Position = at
 	p.Parent = workspace
@@ -252,6 +254,9 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, slot)
 	elseif name == "Toast" then
 		menus.toast(at, extra)
 		return
+	elseif name == "Invite" then
+		menus.invite(at)
+		return
 	end
 	if MOVES[name] and animate then
 		animate(slot, if extra == "Lift" then "Lift" else MOVES[name], true)
@@ -322,11 +327,27 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, slot)
 		end
 	elseif name == "Power" then
 		sound("unsheath.wav", 0.5, 1)
+		local card = workspace.Roster:FindFirstChild(tostring(slot))
+		local level = card and card:GetAttribute("Level") or 1
+		local k = Sim.strength(Config, level)
+		local size = (if extra == "TimeKeeper" then 40 elseif extra == "Cyclone" then 24 else 9) * k
 		if extra == "BlackHole" then
-			ball(at + Vector3.yAxis * 2, Color3.new(0, 0, 0), 9, 5, 2.6, Enum.Material.SmoothPlastic)
-			ball(at + Vector3.yAxis * 2, POWER_COLORS.BlackHole, 26, 5, 2.6)
+			size = 26 * k
+			ball(at + Vector3.yAxis * 2, Color3.new(0, 0, 0), 9 * k, 5, 2.6 * k, Enum.Material.SmoothPlastic)
+			ball(at + Vector3.yAxis * 2, POWER_COLORS.BlackHole, size, 5, 2.6 * k, nil, 0.8) -- you must still see the puck
 		else
-			ball(at + Vector3.yAxis * 2, POWER_COLORS[extra], 2, if extra == "TimeKeeper" then 40 elseif extra == "Cyclone" then 24 else 9, 0.5)
+			ball(at + Vector3.yAxis * 2, POWER_COLORS[extra], 2, size, 0.5)
+		end
+		-- the higher the level, the bigger the show
+		if level >= 4 then
+			ball(at + Vector3.yAxis * 2, WHITE, 1, math.min(size, 20) * 0.6, 0.3)
+		end
+		if level >= 7 then
+			local color = if level >= #Config.STYLE_LEVELS then HUD.GOLD else POWER_COLORS[extra]
+			for i = 1, 8 do -- a ring of sparks
+				local turn = i / 8 * 2 * math.pi
+				ball(at + Vector3.new(math.cos(turn) * 5, 1.5 + i % 2 * 2, math.sin(turn) * 5), color, 1.4, 0.2, 0.7)
+			end
 		end
 	end
 end)
@@ -345,6 +366,34 @@ local folder = Instance.new("Folder")
 folder.Name = "SkaterModels"
 folder.Parent = workspace
 
+-- a glowing ring under skaters with a high style level
+local function showAura(s)
+	local level = s.card:GetAttribute("Level") or 1
+	local top = level >= #Config.STYLE_LEVELS
+	if level < 4 or s.goalie then
+		if s.aura then
+			s.aura:Destroy()
+			s.aura = nil
+		end
+		return
+	end
+	if not s.aura then
+		local p = Instance.new("Part")
+		p.Name, p.Shape, p.Size = "Aura", Enum.PartType.Cylinder, Vector3.new(0.05, 7, 7)
+		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+		p.Material = Enum.Material.Neon
+		local e = Instance.new("ParticleEmitter")
+		e.Name, e.Rate, e.Lifetime, e.Speed = "Sparkle", 9, NumberRange.new(0.5, 0.9), NumberRange.new(3, 6)
+		e.EmissionDirection, e.LightEmission, e.Size = Enum.NormalId.Right, 0.8, NumberSequence.new(0.28)
+		e.Parent = p
+		p.Parent = s.model
+		s.aura = p
+	end
+	local color = if top then HUD.GOLD else POWER_COLORS[s.card:GetAttribute("Style")] or HUD.GOLD
+	s.aura.Color, s.aura.Transparency = color, if level >= 7 then 0.5 else 0.68
+	s.aura.Sparkle.Color, s.aura.Sparkle.Enabled = ColorSequence.new(color), level >= 7
+end
+
 local function buildSkater(card)
 	local slot, team = tonumber(card.Name), card:GetAttribute("Team")
 	local goalie = card:GetAttribute("Goalie")
@@ -355,7 +404,7 @@ local function buildSkater(card)
 		gear[g.id] = card:GetAttribute(g.id)
 	end
 	local parts, offsets, limbs, clear = {}, {}, {}, {}
-	for i, d in Rig.parts(team, card:GetAttribute("Number"), goalie, card:GetAttribute("Skin"), gear) do
+	for i, d in Look.parts(team, card:GetAttribute("Number"), goalie, card:GetAttribute("Skin"), gear, Logos.read(State:GetAttribute("Crew" .. team))) do
 		local p = Look.part(d)
 		p.Parent = model
 		parts[i], offsets[i], limbs[i], clear[i] = p, d.cf, Look.LIMB[d.limb], p.Transparency
@@ -393,6 +442,7 @@ local function buildSkater(card)
 		state = Rig.state(goalie), frames = table.create(#parts), ghost = false, played = 0,
 		at = { x = 0, z = 0, vx = 0, vz = 0, a = 0 }, flags = {}, dance = gear.Dance,
 	}
+	showAura(skaters[slot])
 	if card:GetAttribute("UserId") == player.UserId then
 		mySlot = slot
 	end
@@ -415,6 +465,19 @@ Roster.ChildRemoved:Connect(removeSkater)
 for _, card in Roster:GetChildren() do
 	buildSkater(card)
 end
+for side = 1, 2 do -- the team on this side changed: everybody gets new shirts
+	State:GetAttributeChangedSignal("Crew" .. side):Connect(function()
+		for slot, s in table.clone(skaters) do
+			if s.team == side then
+				local card = s.card
+				s.model:Destroy()
+				skaters[slot] = nil
+				buildSkater(card)
+			end
+		end
+	end)
+end
+local podium = Podium.new({ ball = ball, sound = sound, skaters = skaters, colors = { HUD.GOLD, HUD.RED, HUD.BLUE, HUD.CREAM } })
 
 -- starts a shot, lift, pass or tackle animation
 function animate(slot, move, real)
@@ -858,6 +921,7 @@ local function drawSkaters(dt)
 		trail.Color = Look.trail(color)
 	end
 	local riding = false
+	local hero = if podium.slot > 0 then podium.slot else nil -- stands on the podium now
 	for slot, s in skaters do
 		local at, flags
 		if slot == mySlot and not replay and newest.skaters[slot] then
@@ -882,7 +946,9 @@ local function drawSkaters(dt)
 		local mine = slot == mySlot and not replay
 		local carrying = if mine then haveIt else holder == slot
 		local dance = s.dance
-		if dance == "IceMachine" then
+		if hero then -- everybody cheers, one dances
+			dance = if slot ~= hero then "ArmsUp" elseif dance == "IceMachine" then "Flex" else dance
+		elseif dance == "IceMachine" then
 			if flags.cheer and star and star.slot == slot and not s.goalie then
 				riding = true
 				if not machine then
@@ -904,6 +970,15 @@ local function drawSkaters(dt)
 			x = at.x, z = at.z, a = at.a, vx = at.vx, vz = at.vz, puck = puckAt, carrying = carrying,
 			charging = if mine then charging ~= nil and carrying else flags.charging, stunned = flags.stunned, cheer = flags.cheer, down = flags.down, glove = flags.glove, dance = dance,
 		}, dt)
+		if slot == hero then
+			for i, cf in pose do
+				pose[i] = cf + Vector3.yAxis * podium.height
+			end
+		end
+		if s.aura then
+			table.insert(allParts, s.aura)
+			table.insert(allFrames, CFrame.new(at.x, if slot == hero then podium.height + 0.06 else 0.05, at.z) * FLAT)
+		end
 		for i, p in s.parts do
 			table.insert(allParts, p)
 			table.insert(allFrames, pose[s.limbs[i]] * s.offsets[i])
@@ -922,7 +997,9 @@ local function drawSkaters(dt)
 		machine.model:Destroy()
 		machine = nil
 	end
+	local cam = hero and podium.step(dt, allParts, allFrames)
 	workspace:BulkMoveTo(allParts, allFrames, Enum.BulkMoveMode.FireCFrameChanged)
+	return cam
 end
 
 RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value + 1, function(dt)
@@ -930,10 +1007,10 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 	if on then
 		skateMe(dt)
 	end
-	drawSkaters(dt)
+	local stageCam = drawSkaters(dt)
 	menus.step(dt)
 	arcade.step(dt)
-	ring.Transparency = if on and not replay then 0.45 else 1
+	ring.Transparency = if on and not replay and not stageCam then 0.45 else 1
 	ring.CFrame = CFrame.new(shown.x, 0.07, shown.z) * FLAT
 	local aiming = on and not replay and charging ~= nil and iHaveIt()
 	aimLine.Transparency = if aiming then 0.45 else 1
@@ -980,7 +1057,8 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 		cf = cf:Lerp(CFrame.lookAt(Vector3.new(h.x + math.cos(turn) * (15 + up), 8 + up, h.z + math.sin(turn) * (15 + up)), Vector3.new(h.x, 5.6 + up * 0.7, h.z)), camSoft)
 	end
 	camera.CameraType = Enum.CameraType.Scriptable
-	camera.FieldOfView = if replay then 46 else 62
+	camera.FieldOfView = if replay or stageCam then 46 else 62
+	cf = stageCam or cf
 	if replay then -- a camera by the boards, close to the goal
 		local at = Vector3.new(math.clamp(puckAt.X * 0.8 + goalSide * Config.GOAL_X * 0.2, -Config.GOAL_X, Config.GOAL_X), 2.5, puckAt.Z * 0.8)
 		replayLook = if replayLook == Vector3.zero then at else replayLook:Lerp(at, 1 - math.exp(-6 * dt))
@@ -1015,7 +1093,7 @@ local function refresh()
 	local on = playing()
 	ui.message.Text = if on then State:GetAttribute("Message") or "" else ""
 	ui.sub.Text = if on then State:GetAttribute("Sub") or "" else ""
-	local again = State:GetAttribute("Replay") == true
+	local again = State:GetAttribute("Replay") == true or State:GetAttribute("Podium") ~= 0
 	for i, g in ui.match do
 		g.Visible = on and not (again and i < 4)
 	end
@@ -1030,6 +1108,38 @@ local function refresh()
 	end
 end
 State.AttributeChanged:Connect(refresh)
+-- the logos and names of the teams that play now
+local function showSides()
+	for i, side in ui.sides do
+		local crew = Logos.read(State:GetAttribute("Crew" .. i))
+		side.logo:ClearAllChildren()
+		side.word.Visible, side.plate.Visible = crew == nil, crew ~= nil
+		if crew then
+			Logos.draw(side.logo, crew, 0, 0, 72, 12)
+			side.name.Text = string.upper(crew.name)
+		end
+	end
+end
+State:GetAttributeChangedSignal("Crew1"):Connect(showSides)
+State:GetAttributeChangedSignal("Crew2"):Connect(showSides)
+showSides()
+-- the player of the match
+local function showPodium()
+	local slot = State:GetAttribute("Podium") or 0
+	local on = slot > 0 and playing() and skaters[slot] ~= nil
+	ui.podium.Visible = on
+	if on then
+		ui.podiumName.Text, ui.podiumInfo.Text = State:GetAttribute("PodiumName"), State:GetAttribute("PodiumInfo")
+		podium.start(slot)
+		if os.clock() > cheering then
+			task.spawn(cheer)
+		end
+	else
+		podium.stop()
+	end
+end
+State:GetAttributeChangedSignal("Podium"):Connect(showPodium)
+player:GetAttributeChangedSignal("InMatch"):Connect(showPodium)
 player:GetAttributeChangedSignal("InMatch"):Connect(refresh)
 player:GetAttributeChangedSignal("Game"):Connect(refresh)
 refresh()
@@ -1062,6 +1172,18 @@ local function showStyle()
 	ui.powerIcon:ClearAllChildren()
 	HUD.icon(ui.powerIcon, Icons, id, 2, 2, 80)
 end
+-- the level of your style: on the power card and under the cards in the spin menu
+local function showXp()
+	if not profile then
+		return
+	end
+	local level, have, need = Progress.level(Config, profile.styleXp[profile.style])
+	local full = if need then math.clamp(have / need, 0.02, 1) else 1
+	ui.level.Text = "LV " .. level
+	ui.xp.Size, ui.styleXp.Size = UDim2.fromScale(full, 1), UDim2.fromScale(full, 1)
+	local more = math.round((Sim.strength(Config, level) - 1) * 100)
+	ui.styleLevel.Text = `{string.upper(Config.STYLES[profile.style].name)} LEVEL {level}` .. (if more > 0 then `  ·  +{more}% power` else "") .. (if need then `  ·  {need - have} XP to the next level` else "  ·  The top level!")
+end
 
 -- ---------------------------------------------------------------- style draft
 local PITCH = HUD.PITCH
@@ -1075,7 +1197,7 @@ local function deal(ids) -- lay cards out on the strip
 	ui.strip:ClearAllChildren()
 	local cards = {}
 	for i, id in ids do
-		cards[i] = HUD.card(ui.strip, Config, Icons, id, i * PITCH, 0)
+		cards[i] = HUD.card(ui.strip, Config, Icons, id, i * PITCH, 0, profile and Progress.styleLevel(Config, profile, id))
 	end
 	return cards
 end
@@ -1105,6 +1227,8 @@ function showProfile()
 		return
 	end
 	menus.refresh()
+	showXp()
+	ui.styleLevel.Visible, ui.styleTrack.Visible = not spinning, not spinning
 	ui.badge.Text, ui.spins.Text = tostring(profile.spins), tostring(profile.spins)
 	ui.spin.Text = if sure then "REPLACE IT?" elseif profile.spins < 1 then "NO SPINS" else "SPIN"
 	ui.spin.TextSize = if sure then 76 else 104
@@ -1228,6 +1352,7 @@ ui.spin.Activated:Connect(function()
 	if result then
 		profile = result
 		menus.refresh()
+		ui.styleLevel.Visible, ui.styleTrack.Visible = false, false
 		ui.spin.Text, ui.spin.TextSize = "...", 104
 		ui.badge.Text, ui.spins.Text = tostring(result.spins), tostring(result.spins)
 		local ids = {}

@@ -73,7 +73,7 @@ function HUD.icon(parent, icons, id, x, y, size)
 	return v
 end
 
-function HUD.card(parent, config, icons, id, x, y)
+function HUD.card(parent, config, icons, id, x, y, level)
 	local style = config.STYLES[id]
 	local rarity = config.RARITIES[style.rarity]
 	local color = HUD.rgb(rarity.color)
@@ -92,6 +92,11 @@ function HUD.card(parent, config, icons, id, x, y)
 	end
 	make("UIGradient", art, { Color = ColorSequence.new(keys), Rotation = 32 })
 	HUD.icon(c, icons, id, 18, 6, 200)
+	if level and level > 1 then
+		local pill = outline(round(box(c, W - 92, 20, 72, 34, INK), 10), GOLD, 3)
+		pill.Name = "LevelPill"
+		text(pill, "LV " .. level, 0, 0, 72, 33, 25, GOLD)
+	end
 	local bar = outline(round(box(c, -10, 200, W + 20, 54, INK), 8), CREAM, 3)
 	bar.Rotation = -3
 	text(bar, string.upper(style.name), 0, 1, W + 20, 52, 40, CREAM)
@@ -122,8 +127,13 @@ function HUD.build(gui, config, icons)
 	local top = group("Score", 0.5, 0, 0, 16, 640, 140)
 	local red = outline(round(box(top, 0, 20, 290, 92, RED), 14), INK, 6)
 	local blue = outline(round(box(top, 350, 20, 290, 92, BLUE), 14), INK, 6)
-	text(red, "RED", 22, 0, 110, 92, 46, CREAM, nil, "Left")
-	text(blue, "BLUE", 158, 0, 110, 92, 46, CREAM, nil, "Right")
+	ui.sides = {} -- the word RED or BLUE, or a team's logo with the name under the score
+	for i, side in { red, blue } do
+		local word = text(side, if i == 1 then "RED" else "BLUE", if i == 1 then 22 else 158, 0, 110, 92, 46, CREAM, nil, if i == 1 then "Left" else "Right")
+		local plate = outline(round(box(top, if i == 1 then 0 else 350, 116, 290, 32, INK), 8), if i == 1 then RED else BLUE, 3)
+		plate.Visible, plate.Name = false, "TeamPlate"
+		ui.sides[i] = { word = word, logo = box(side, if i == 1 then 10 else 208, 10, 72, 72, CREAM, 1), plate = plate, name = text(plate, "", if i == 1 then 8 else 40, 0, 242, 31, 27, CREAM, nil, if i == 1 then "Left" else "Right") }
+	end
 	ui.red, ui.blue = text(red, "0", 120, 0, 100, 92, 82, CREAM), text(blue, "0", 70, 0, 100, 92, 82, CREAM)
 	local clock = outline(round(box(top, 250, -4, 140, 140, INK), 70), CREAM, 5)
 	outline(round(box(clock, 14, 14, 112, 112, rgb(36, 48, 62)), 56), rgb(66, 80, 98), 3)
@@ -137,6 +147,10 @@ function HUD.build(gui, config, icons)
 	ui.powerIcon = box(ui.powerArt, 0, 0, 84, 84, GOLD, 1)
 	ui.style = text(card, "FLASH", 112, 10, 250, 46, 44, INK, nil, "Left")
 	ui.info = text(card, "", 112, 56, 340, 34, 21, rgb(74, 88, 104), BODY, "Left")
+	ui.level = text(round(box(ui.powerArt, 6, 60, 72, 24, INK), 7), "LV 1", 0, 0, 72, 23, 20, GOLD)
+	ui.level.Parent.ZIndex = 3
+	local xp = round(box(card, 112, 91, 340, 7, rgb(214, 204, 184)), 4)
+	ui.xp = round(box(xp, 0, 0, 340, 7, GOLD), 4)
 	ui.cool = text(card, "READY", 340, 10, 112, 46, 36, rgb(36, 140, 84), nil, "Right")
 
 	local act = group("Actions", 1, 1, -28, -28, 510, 350)
@@ -182,8 +196,21 @@ function HUD.build(gui, config, icons)
 	rep.Visible = false
 	ui.replay = rep
 
+	-- the player of the match
+	local pod = group("PodiumCard", 0.5, 1, 0, -40, 980, 250)
+	pod.Visible, pod.ZIndex = false, 6
+	ui.podium = pod
+	local sheet_ = outline(round(box(pod, 0, 44, 980, 200, INK), 22), CREAM, 6)
+	local ribbon = outline(round(box(pod, 240, 4, 500, 68, RED), 12), INK, 5)
+	ribbon.Rotation = -2
+	text(ribbon, "PLAYER OF THE MATCH", 0, 0, 500, 67, 48, CREAM)
+	ui.podiumName = text(sheet_, "", 20, 30, 940, 108, 104, GOLD)
+	ui.podiumInfo = text(sheet_, "", 20, 140, 940, 44, 33, CREAM, BODY)
+
 	local msg = group("Message", 0.5, 0.29, 0, 0, 1200, 190)
 	ui.message = inkText(text(msg, "", 0, 0, 1200, 130, 124, CREAM), 9)
+	ui.message.TextScaled = true -- long team names get a little smaller
+	make("UITextSizeConstraint", ui.message, { MaxTextSize = 124 })
 	ui.sub = inkText(text(msg, "", 0, 128, 1200, 50, 38, GOLD), 5)
 
 	-- ------------------------------------------------ in the lobby
@@ -253,6 +280,12 @@ function HUD.build(gui, config, icons)
 		d.Rotation = 45
 	end
 	ui.headline = inkText(text(stage, "", 360, 84, 1200, 120, 112, GOLD), 9)
+
+	-- the level of the style you use
+	ui.styleLevel = text(stage, "", 510, 704, 900, 34, 29, INK, BODY)
+	local track = outline(round(box(stage, 760, 742, 400, 16, INK), 8), INK, 4)
+	ui.styleXp = round(box(track, 0, 0, 400, 16, GOLD), 8)
+	ui.styleTrack = track
 
 	-- locker
 	local lock = outline(round(box(stage, 70, 770, 470, 240, CREAM), 18), INK, 6)

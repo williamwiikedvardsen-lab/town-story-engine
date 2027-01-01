@@ -175,6 +175,100 @@ do
 	end
 	print("commentator ok, for example:"); for i = 1, 8 do print("   " .. said[i]) end
 end
+-- style levels: a higher level is stronger and has a shorter wait, but not too much
+do
+	local Progress = require("../src/Progress")
+	local top = #Config.STYLE_LEVELS
+	for _, id in Config.STYLE_ORDER do
+		local waits = {}
+		for _, level in { 1, top } do
+			local sim = Sim.new(Config, { event = function() end }, math.random); sim.frozen = false
+			local a = sim:add("a", 1, { style = id, level = level }); sim:add("b", 2, { x = 6 }); sim.puck.x = 20
+			assert(sim:power("a"), id); waits[level] = a.powerAt
+			for _ = 1, 300 do sim:step(1 / 60) end
+		end
+		assert(waits[top] < waits[1] and waits[top] > waits[1] * 0.75, id)
+	end
+	assert(Sim.strength(Config, 1) == 1 and Sim.strength(Config, top) < 1.5)
+	local function pushed(level) -- how far away the cyclone reaches
+		local far = 0
+		for x = 4, 30 do
+			local sim = Sim.new(Config, { event = function() end }, math.random); sim.frozen = false
+			sim:add("a", 1, { style = "Cyclone", level = level }); local b = sim:add("b", 2, { x = x }); sim:power("a")
+			if b.stun > 0 then far = x end
+		end
+		return far
+	end
+	assert(pushed(1) == 12 and pushed(top) == 18, "level 10 must reach further")
+	local d = { style = "Flash", styleXp = { Flash = "x", Wall = -4, Magnet = 200, Nope = 9 }, crew = 5 }
+	Progress.fix(Config, d, 1, math.random)
+	assert(d.styleXp.Flash == nil and d.styleXp.Wall == nil and d.styleXp.Nope == nil and d.styleXp.Magnet == 200 and d.crew == nil)
+	local ups = 0
+	for _ = 1, 200 do if Progress.addXp(Config, d, 25) then ups += 1 end end
+	assert(ups == top - 1 and Progress.styleLevel(Config, d) == top and Progress.styleLevel(Config, d, "Magnet") == 3 and select(3, Progress.level(Config, 9999)) == nil)
+	print("style levels ok")
+end
+-- teams with friends: five players, and one of them tries to cheat
+do
+	local R, luau, fs = require("@lune/roblox"), require("@lune/luau"), require("@lune/fs")
+	local function load(name, more)
+		local env = { Color3 = R.Color3, math = math, table = table, string = string, type = type, tonumber = tonumber, assert = assert, setmetatable = setmetatable, pcall = pcall, warn = function(...) error(table.concat({ ... }, " ")) end }
+		for k, v in more or {} do env[k] = v end
+		return luau.load(fs.readFile(`src/{name}.luau`), { environment = env })()
+	end
+	local Logos = load("Logos")
+	local Crews = load("Crews", { script = { Parent = { Logos = 1 } }, require = function() return Logos end })
+	local saved, down, clock, asked, all, playing = {}, false, 100, {}, {}, {}
+	local function copy(t) local n = {}; for k, v in t do n[k] = if type(v) == "table" then copy(v) else v end; return n end
+	local function server() -- one Roblox server; they all share the same save
+		return Crews.new(Config, {
+			profile = function(p) return p.d end, id = function(p) return p.id end, username = function(p) return p.name end, nameOf = function(p) return p.name end,
+			check = function(_, t) if type(t) ~= "string" or #t < 2 or #t > 14 or t == "Badword" then return nil, "no" end return t end,
+			read = function(id) return not down, saved[id] and copy(saved[id]) end,
+			update = function(id, f) if down then return false end f(saved[id] and copy(saved[id])); local new = f(saved[id] and copy(saved[id])); if new then saved[id] = copy(new) end; return true, new end, -- Roblox may call it twice
+			playing = function(p) return playing[p] end, changed = function() end, invite = function(p, crew, from, id) asked[p] = id end, clock = function() return clock end, newId = function(p) return "t" .. p.id end,
+		})
+	end
+	local c = server()
+	for i = 1, 10 do all[i] = { id = i, name = "P" .. i, d = {} } end
+	local kim, tim, gus, eve = all[1], all[2], all[3], all[4]
+	local look = { name = "Ice Wolves", logo = 1, a = 8, b = 7 }
+	for _, bad in { { name = "Badword", logo = 1, a = 1, b = 2 }, { name = "Ok", logo = 99, a = 1, b = 2 }, { name = "Ok", logo = 1, a = 1, b = 1 }, { name = "Ok", logo = 1.5, a = 1, b = 2 }, { name = 5, logo = 1, a = 1, b = 2 }, 7 } do assert(c:act(kim, "Create", bad, all) and not kim.d.crew, "bad team") end
+	assert(c:act(kim, "update", {}, all) and c:act(kim, "Nope", nil, all) and c:act(kim, {}, nil, all))
+	assert(not c:act(kim, "Create", look, all) and c:public(kim).captain and c:act(kim, "Create", look, all), "only one team")
+	assert(c:act(eve, "Join", "t1", all), "nobody joins without being asked")
+	assert(c:act(eve, "Invite", 2, all) and c:act(kim, "Invite", 77, all))
+	assert(not c:act(kim, "Invite", 2, all) and asked[tim] == "t1" and c:act(kim, "Invite", 2, all), "do not ask all the time")
+	playing[gus] = true; assert(c:act(kim, "Invite", 3, all)); playing[gus] = nil
+	down = true; assert(c:act(tim, "Join", "t1", all) and not tim.d.crew); down = false
+	clock += 21; c:act(kim, "Invite", 2, all)
+	assert(not c:act(tim, "Join", "t1", all) and #c:public(kim).members == 2 and not c:public(tim).captain)
+	assert(c:act(tim, "Edit", look, all) and c:act(tim, "Kick", 1, all) and c:act(tim, "Invite", 3, all) and c:act(kim, "Kick", 1, all), "only the captain")
+	c:act(kim, "Invite", 3, all); clock += 100; assert(c:act(gus, "Join", "t1", all), "old invite")
+	for i = 3, 10 do clock += 21; c:act(kim, "Invite", i, all); c:act(all[i], "Join", "t1", all) end
+	assert(#saved.t1.members == Config.TEAM_MEMBERS and not all[9].d.crew, "no more than the limit")
+	assert(not c:act(kim, "Kick", 3, all) and not gus.d.crew and not c:public(gus))
+	local other = server() -- Kim goes to another server and changes the name there
+	other:load(kim); assert(other:public(kim).name == "Ice Wolves")
+	assert(not other:act(kim, "Edit", { name = "Fire Foxes", logo = 2, a = 1, b = 2 }, { kim }))
+	c:load(tim); assert(c:public(tim).name == "Fire Foxes" and c:public(tim).logo == 2)
+	assert(not c:won("t1") and saved.t1.wins == 1)
+	assert(not other:act(kim, "Leave", nil, { kim }) and saved.t1.members[1].id == 2); c:load(tim); assert(c:public(tim).captain, "the next one is captain")
+	gus.d.crew = "t1"; c:load(gus); assert(not gus.d.crew, "a kicked player does not come back")
+	saved.t4 = { name = "Zed", members = { { id = 4, name = "P4" } }, logo = 1, a = 2, b = 3, wins = 0 }; c:act(eve, "Leave", nil, all); eve.d.crew = "t4"; c:load(eve)
+	local crew, id = c:side({ "t1", "t4", "t1" }, nil); assert(id == "t1" and crew.name == "Fire Foxes")
+	assert(select(2, c:side({ "t4", "t1" }, "t4")) == "t4" and c:side({ false, false }, "t1") == nil and c:side({}, nil) == nil)
+	local back = Logos.read(Logos.write(crew)); assert(back.name == "Fire Foxes" and back.logo == 2 and back.a == 1 and back.b == 2 and Logos.read("") == nil)
+	for i, p in all do if p.d.crew == "t1" then assert(not c:act(p, "Leave", nil, all)) end end
+	assert(#saved.t1.members == 0 and c.list.t1 == nil, "an empty team is gone")
+	-- the commentator says the team names
+	local said = {}
+	local v = require("../src/Commentator").new(Config, math.random, function(t) table.insert(said, t) end)
+	v.teams = { "Ice Wolves", nil }; v:start(); v.tokens = 2; v:over(3, 1, "Kim")
+	assert(string.find(said[1], "Ice Wolves.*Blue") and string.find(said[2], "Ice Wolves.*3 to 1.*layer of the match.*Kim"), said[2])
+	v.tokens = 2; v:goal(1, { name = "Kim", team = 1 }, 0, 2, 0); assert(string.find(said[3], "for Ice Wolves") and #said[3] < 300)
+	print("teams ok:", said[2])
+end
 -- spins
 local count, rolls, d, since, worst = {0,0,0,0,0}, 300000, { pity = 0 }, 0, 0
 for _ = 1, rolls do

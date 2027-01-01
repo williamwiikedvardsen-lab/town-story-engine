@@ -107,6 +107,22 @@ Config.STYLE_ORDER = {
 	"Flash", "Wall", "Bruiser", "Cannon", "Grappler", "Magnet", "Cyclone", "Phantom", "TimeKeeper", "BlackHole",
 }
 
+-- Style levels: every style has its own level. You keep it, also when you spin away the style and get it back later.
+Config.STYLE_LEVELS = { 0, 80, 190, 330, 500, 720, 1000, 1350, 1800, 2400 } -- XP you need in all for level 1, 2, 3...
+Config.STYLE_XP = { power = 5, goal = 25, assist = 15, play = 30, win = 20 }
+Config.LEVEL_POWER = 0.05 -- every level makes the power this much bigger and longer (level 10 = 45% more)
+Config.LEVEL_COOLDOWN = 0.02 -- every level makes the wait this much shorter (level 10 = 18% less)
+
+-- Teams with your friends
+Config.TEAM_NAME_MAX = 14
+Config.TEAM_MEMBERS = 8
+
+-- Player of the match. The one with the most points stands on the podium.
+Config.MVP_POINTS = { goal = 3, assist = 2, tackle = 0.5, fooled = 0.5 }
+Config.MVP_HUMAN = 3 -- real players get these points for free, so a bot has to be a lot better to win
+Config.MVP_COINS = 20
+Config.PODIUM_TIME = 7.5 -- seconds
+
 -- ---------------------------------------------------------------- coins, ranks, quests and the gear shop
 -- Coins can only be earned by playing. They cannot be bought.
 Config.COINS = { goal = 10, assist = 6, win = 30, tie = 18, play = 12 }
