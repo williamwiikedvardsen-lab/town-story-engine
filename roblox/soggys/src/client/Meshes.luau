@@ -2,29 +2,9 @@
 -- Builds the 3D models from the numbers in ReplicatedStorage.Models, so nothing has to be uploaded.
 
 local AssetService = game:GetService("AssetService")
+local decode = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Base64)
 
 local Meshes = {}
-
-local LETTERS = {}
-for i = 1, 64 do
-	LETTERS[string.byte("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", i)] = i - 1
-end
-
-function Meshes.decode(text)
-	local tail = if string.sub(text, -2) == "==" then 2 elseif string.sub(text, -1) == "=" then 1 else 0
-	local size = #text // 4 * 3
-	local out = buffer.create(size)
-	local at = 0
-	for i = 1, #text, 4 do
-		local a, b, c, d = string.byte(text, i, i + 3)
-		local n = LETTERS[a] * 262144 + LETTERS[b] * 4096 + (LETTERS[c] or 0) * 64 + (LETTERS[d] or 0)
-		buffer.writeu8(out, at, n // 65536)
-		buffer.writeu8(out, at + 1, n // 256 % 256)
-		buffer.writeu8(out, at + 2, n % 256)
-		at += 3
-	end
-	return out, size - tail
-end
 
 -- Turns one model's data into lists of points, colors, triangles and the direction each point faces.
 function Meshes.read(data)
@@ -32,7 +12,7 @@ function Meshes.read(data)
 	for i = 1, #data:GetChildren() do
 		parts[i] = data:FindFirstChild(tostring(i)).Value
 	end
-	local raw = Meshes.decode(table.concat(parts))
+	local raw = decode(table.concat(parts))
 	local count, triangles, size = data:GetAttribute("Points"), data:GetAttribute("Triangles"), data:GetAttribute("Size")
 	local points, colors, faces = table.create(count), table.create(count), table.create(triangles)
 	local sx, sy, sz = size.X / 65535, size.Y / 65535, size.Z / 65535

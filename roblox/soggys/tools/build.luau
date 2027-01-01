@@ -11,6 +11,7 @@ local NumberSequence, NumberRange, NumberSequenceKeypoint, ColorSequence = roblo
 local game = roblox.Instance.new("DataModel")
 local layout = serde.decode("json", fs.readFile("art/layout.json"))
 local models = serde.decode("json", fs.readFile("art/models.json"))
+local pictures = serde.decode("json", fs.readFile("art/pictures.json"))
 
 local function add(class, name, parent, props)
 	local object = roblox.Instance.new(class)
@@ -23,6 +24,12 @@ local function add(class, name, parent, props)
 end
 local function vector(t)
 	return Vector3.new(t[1], t[2], t[3])
+end
+-- One StringValue can't hold more than 200,000 letters, so long text is cut into pages.
+local function pages(text, parent)
+	for i = 1, math.ceil(#text / 180000) do
+		add("StringValue", tostring(i), parent, { Value = string.sub(text, (i - 1) * 180000 + 1, i * 180000) })
+	end
 end
 local function ghost(name, parent, size, at)
 	return add("Part", name, parent, { Size = size, CFrame = at, Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
@@ -119,9 +126,15 @@ for name, m in models do
 	if m.held then
 		data:SetAttribute("Held", true)
 	end
-	for i = 1, math.ceil(#m.data / 180000) do
-		add("StringValue", tostring(i), data, { Value = string.sub(m.data, (i - 1) * 180000 + 1, i * 180000) })
-	end
+	pages(m.data, data)
+end
+local album = add("Folder", "Pictures", storage)
+for name, p in pictures do
+	local data = add("Folder", name, album)
+	data:SetAttribute("Width", p.width)
+	data:SetAttribute("Height", p.height)
+	data:SetAttribute("Colors", p.colors)
+	pages(p.data, data)
 end
 local tool = add("Tool", "Flashlight", storage, { CanBeDropped = false, ToolTip = "" })
 local handle = add("Part", "Handle", tool, { Size = Vector3.new(0.4, 0.4, 1.6), Transparency = 1, CanCollide = false, CanQuery = false, Massless = true, CastShadow = false })

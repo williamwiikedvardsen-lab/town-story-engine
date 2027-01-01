@@ -239,6 +239,15 @@ method("AssetService", "CreateMeshPartAsync", function(_, content, options)
 	return roblox.Instance.new("MeshPart")
 end)
 
+fake.pictures = {}
+method("AssetService", "CreateEditableImage", function(_, options)
+	local size = options.Size
+	assert(size.X <= 1024 and size.Y <= 1024, "a picture can be at most 1024 x 1024")
+	return { WritePixelsBuffer = function(_, at, area, pixels)
+		assert(at == Vector2.zero and area == size and buffer.len(pixels) == size.X * size.Y * 4, "wrong amount of pixels")
+		table.insert(fake.pictures, { size = size, pixels = pixels })
+	end }
+end)
 local bound, actions = {}, {}
 fake.actions = actions
 method("RunService", "BindToRenderStep", function(_, name, _, f) bound[name] = f end)
@@ -280,7 +289,7 @@ local function stepTweens()
 		local t = active[i]
 		local x = math.clamp((fake.now - t.start) / t.time, 0, 1)
 		for name, goal in t.goal do
-			t.object[name] = t.from[name] + (goal - t.from[name]) * x
+			t.object[name] = if type(goal) == "number" then t.from[name] + (goal - t.from[name]) * x else t.from[name]:Lerp(goal, x)
 		end
 		if x >= 1 then
 			table.remove(active, i)
@@ -333,6 +342,12 @@ end
 function globals.__me()
 	return list[1]
 end
+-- It can't keep a picture in a label either, so that is remembered here.
+fake.images = {}
+function globals.__image(label, content)
+	assert(label:IsA("ImageLabel") and content.Object, "needs a label and a picture")
+	fake.images[label] = content
+end
 local changed = {}
 for _, place in { "ServerScriptService", "ReplicatedStorage", "StarterPlayer" } do
 	for _, object in game:GetService(place):GetDescendants() do
@@ -344,6 +359,7 @@ for _, place in { "ServerScriptService", "ReplicatedStorage", "StarterPlayer" } 
 				return if string.sub(code, after, after + 2) == " = " then nil else "__position(" .. thing .. ")"
 			end)
 			source = string.gsub(source, "Players%.LocalPlayer", "__me()")
+			source = string.gsub(source, "([%w_]+)%.ImageContent = ([%w_]+)", "__image(%1, %2)")
 			object.Source = source
 		end
 	end

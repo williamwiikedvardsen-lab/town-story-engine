@@ -17,6 +17,7 @@ local Screen = require(script.Parent.Screen)
 local Meshes = require(script.Parent.Meshes)
 local Mood = require(script.Parent.Mood)
 local Duck = require(script.Parent.Duck)
+local Pictures = require(script.Parent.Pictures)
 
 local me = Players.LocalPlayer
 local solids = workspace:WaitForChild("Solids")
@@ -25,6 +26,13 @@ pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.Backpack, false
 
 -- ---------- build the park ----------
 Screen.loading(0)
+local began = os.clock()
+local shown, why = pcall(function()
+	Screen.art(Pictures.load("Title"))
+end)
+if not shown then -- without the picture the game still works
+	warn("Soggy's Splash Park: no title picture: " .. tostring(why))
+end
 local meshes, problem = Meshes.load(models, Screen.loading)
 local park = Instance.new("Folder")
 park.Name = "ParkLooks"
@@ -46,6 +54,10 @@ for _, place in Layout.places do
 			table.insert(bulbs, copy)
 		end
 	end
+end
+local hung, trouble = pcall(Pictures.hang, park)
+if not hung then
+	warn("Soggy's Splash Park: no posters: " .. tostring(trouble))
 end
 park.Parent = workspace
 Duck.start(meshes)
@@ -264,6 +276,7 @@ eyes.FilterType = Enum.RaycastFilterType.Include
 eyes.FilterDescendantsInstances = { solids.Wall }
 
 local field, free, shake = 70, true, 0
+local postersEmpty = false
 local look = CFrame.identity
 
 local function along(s, down)
@@ -330,6 +343,13 @@ RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, functi
 	camera.FieldOfView = field
 
 	Duck.draw(dt, t, scareFrame)
+	if not postersEmpty and Duck.state ~= "Statue" and Mood.power == 0 then
+		postersEmpty = true
+		Pictures.leave()
+	elseif not postersEmpty and Duck.state == "Patrol" then
+		postersEmpty = true -- you joined after he woke up
+		Pictures.leave()
+	end
 	local here = if root then root.Position else camera.CFrame.Position
 	Mood.update(dt, t, Duck.at, here, chased, ride ~= nil)
 
@@ -377,6 +397,7 @@ if problem then
 	Screen.problem()
 	task.wait(9)
 end
+task.wait(math.max(0, 4 - (os.clock() - began))) -- long enough to see the title
 Screen.open(2.2)
 task.wait(1.5)
 if Screen.keys() then

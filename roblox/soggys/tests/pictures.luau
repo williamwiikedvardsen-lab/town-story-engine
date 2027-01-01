@@ -50,7 +50,7 @@ local function stand(at, facing)
 end
 
 fake.client()
-fake.run(6)
+fake.run(9)
 save("start")
 stand(Vector3.new(-26, -1, 9), Vector3.new(10, 0, -9))
 fake.run(6)

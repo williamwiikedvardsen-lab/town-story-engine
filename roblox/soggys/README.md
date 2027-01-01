@@ -38,6 +38,8 @@ Easy numbers (speeds, how far he sees, sounds) are in `src/shared/Config.luau`.
 |---|---|
 | `art/soggy.py`, `art/park.py` | the 3D models, made with code (`art/kit.py` has the tools) |
 | `art/make_models.py` | makes `art/models.json` and `art/layout.json` (needs `pip install bpy numpy`) |
+| `art/thumbnail.png`, `art/icon.png` | the big picture and the small icon for the game's page on Roblox (made with ForgeGUI) |
+| `art/poster.py`, `art/pictures.py` | make the old posters and the title picture, and pack them for the game |
 | `art/check_sides.py` | makes sure no model is inside out |
 | `art/night.py` | draws pictures of the park, or of moments saved by `tests/pictures` |
 | `src/server/Hunter.luau` | Soggy's brain |

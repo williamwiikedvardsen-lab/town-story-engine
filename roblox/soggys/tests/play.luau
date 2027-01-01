@@ -4,7 +4,8 @@
 --      lune run tests/play run       (can you run away?)
 --      lune run tests/play older     (do the models also load in an older Roblox?)
 
-local part = require("@lune/process").args[1] or "you"
+local args = require("@lune/process").args
+local part, seed = args[1] or "you", tonumber(args[2]) or 0
 local fake = require("./fake")
 local roblox = require("@lune/roblox")
 local Vector3, CFrame, Enum = roblox.Vector3, roblox.CFrame, roblox.Enum
@@ -36,7 +37,7 @@ end
 local looks, cover
 fake.server()
 fake.client()
-fake.run(6)
+fake.run(9)
 if part == "you" then
 local data = fake.game:GetService("ReplicatedStorage").Models:GetChildren()
 local points = 0
@@ -55,6 +56,14 @@ for _, part in looks:GetChildren() do
 	end
 end
 check("his feet are on the podium", math.abs(lowest + 2) < 0.25, string.format("%.2f", lowest))
+local posters = {}
+for _, thing in workspace.ParkLooks:GetChildren() do
+	if thing.Name == "Poster" then
+		table.insert(posters, thing:GetChildren()[1]:GetChildren()[1])
+	end
+end
+check("the pictures load and the posters hang", #fake.pictures == 3 and #posters == 8 and fake.images[posters[1]] ~= nil, #fake.pictures .. " pictures, " .. #posters .. " posters")
+local before = fake.images[posters[1]]
 check("the flashlight model is in your hand", me.Character.Flashlight:FindFirstChild("Torch") ~= nil)
 
 -- running uses up your breath
@@ -126,6 +135,8 @@ check("the screen goes black", cover.BackgroundTransparency < 0.05)
 fake.run(5)
 check("then you can play again", cover.BackgroundTransparency > 0.95 and camera.CameraType == Enum.CameraType.Custom and not root.Anchored and (fake.at(me) - Vector3.new(-77, 3, 0)).Magnitude < 9)
 
+check("Soggy is gone from the posters", fake.images[posters[1]] ~= before and fake.images[posters[8]] ~= before)
+
 -- hiding
 local hide = workspace.Hides:GetChildren()[2]
 fake.place(me, hide.CFrame.Position)
@@ -171,17 +182,23 @@ end
 
 if part == "run" then
 -- how long can you run from him in the open?
+local escapes, tries = {}, {}
 for _, light in { true, false } do
 local lasted, away = {}, 0
-for round = 1, 5 do
-	fake.seed(round + 90)
+for round = 1, 12 do
+	fake.seed(round + 90 + seed * 100)
 	table.clear(fake.told)
 	fake.run(14)
 	fake.run(120, nil, function() return state() == "Patrol" end)
 	table.clear(fake.told)
-	fake.place(me, Nav.spots[Nav.nearest(soggy.CFrame.Position + soggy.CFrame.LookVector * 34)] + Vector3.new(0, 3, 0))
-	fake.run(10, nil, function() return state() == "Chase" end)
-	if state() == "Chase" then
+	local ahead = Nav.nearest(soggy.CFrame.Position + soggy.CFrame.LookVector * 34)
+	if not ahead then
+		continue
+	end
+	fake.place(me, Nav.spots[ahead] + Vector3.new(0, 3, 0))
+	fake.run(10, nil, function() return state() == "Notice" end)
+	fake.run(0.5) -- half a second of "oh no!"
+	if state() == "Notice" then
 		local from, goal, trip = fake.now, 1, nil
 		fake.press("Run", true)
 		if not light then
@@ -201,7 +218,7 @@ for round = 1, 5 do
 				trip = fake.walker(me, goal)
 			end
 			trip.step(dt)
-		end, function() return told("Caught") or state() ~= "Chase" end)
+		end, function() return told("Caught") or (state() ~= "Chase" and state() ~= "Notice") end)
 		fake.press("Run", false)
 		if not light then
 			fake.press("Light", true)
@@ -210,8 +227,11 @@ for round = 1, 5 do
 		table.insert(lasted, string.format("%.0f s %s", fake.now - from, if told("Caught") then "caught" else "got away"))
 	end
 end
-check("running with your light " .. (if light then "on is hard" else "off helps"), #lasted > 2 and (light or away > 0), table.concat(lasted, ", "))
+print("light " .. (if light then "on:  " else "off: ") .. table.concat(lasted, ", "))
+escapes[light], tries[light] = away, #lasted
 end
+	local on, off = escapes[true] / tries[true], escapes[false] / tries[false]
+	check("you can get away, and it is easier with your light off", off > on and off >= 0.4 and on <= 0.6, string.format("light on %d of %d, light off %d of %d", escapes[true], tries[true], escapes[false], tries[false]))
 
 end
 

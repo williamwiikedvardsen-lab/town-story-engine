@@ -34,6 +34,7 @@ local hint = words(gui, "", 18, 0.86, PLAIN)
 hint.TextTransparency = 1
 
 local cover = make("Frame", gui, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0, BorderSizePixel = 0, ZIndex = 5 })
+local art = make("ImageLabel", cover, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.06, 1.06), BackgroundTransparency = 1, ImageTransparency = 1, ScaleType = Enum.ScaleType.Crop, ZIndex = 5 })
 local title = words(cover, "SOGGY'S SPLASH PARK", 46, 0.44)
 local under = words(cover, "", 20, 0.54)
 title.ZIndex, under.ZIndex = 6, 6
@@ -42,12 +43,22 @@ local function fade(object, seconds, goal)
 	TweenService:Create(object, TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), goal):Play()
 end
 
+-- The title picture, slowly coming closer while the park loads.
+function Screen.art(picture)
+	art.ImageContent = picture
+	title.Text = ""
+	under.Position = UDim2.fromScale(0.5, 0.94)
+	fade(art, 1, { ImageTransparency = 0 })
+	TweenService:Create(art, TweenInfo.new(14, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Size = UDim2.fromScale(1.16, 1.16) }):Play()
+end
+
 function Screen.loading(share)
 	under.Text = `closed since 1998   {math.floor(share * 100)}%`
 end
 
 function Screen.open(seconds)
 	fade(cover, seconds, { BackgroundTransparency = 1 })
+	fade(art, seconds * 0.8, { ImageTransparency = 1 })
 	fade(title, seconds * 0.6, { TextTransparency = 1 })
 	fade(under, seconds * 0.6, { TextTransparency = 1 })
 end
@@ -58,7 +69,8 @@ end
 
 -- Cuts to black and says how long you lasted.
 function Screen.caught(lasted, best)
-	cover.BackgroundTransparency = 0
+	cover.BackgroundTransparency, art.ImageTransparency = 0, 1
+	under.Position = UDim2.fromScale(0.5, 0.54)
 	title.Text, under.Text = "SOGGY GOT YOU", `you lasted {clock(lasted)}     best {clock(best)}`
 	title.TextTransparency, under.TextTransparency = 1, 1
 	fade(title, 0.5, { TextTransparency = 0 })
@@ -89,6 +101,7 @@ function Screen.breath(share)
 end
 
 function Screen.problem()
+	art.ImageTransparency, under.Position = 1, UDim2.fromScale(0.5, 0.54)
 	title.Text = "The 3D models could not load"
 	under.Text = "In Studio, open Game Settings, then Security, and turn on \"Allow Mesh / Image APIs\"."
 end
