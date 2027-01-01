@@ -266,7 +266,8 @@ function HUD.build(gui, config, icons)
 	-- title
 	box(stage, 64, 128, 430, 18, RED).Rotation = -2
 	text(stage, "STYLE DRAFT", 70, 34, 700, 110, 112, INK, nil, "Left")
-	text(stage, `A new card replaces the style you use now. Get one you already have: {config.SAME_STYLE} coins back!`, 72, 156, 900, 36, 27, rgb(74, 88, 104), BODY, "Left")
+	text(stage, "A new card replaces the style you use now.", 72, 152, 700, 34, 27, rgb(74, 88, 104), BODY, "Left")
+	text(stage, `Get one you already have: {config.SAME_STYLE} coins back!`, 72, 186, 700, 34, 27, rgb(74, 88, 104), BODY, "Left")
 	local left_ = outline(round(box(stage, 1530, 34, 136, 136, INK), 68), rgb(66, 80, 98), 6)
 	ui.spins = text(left_, "10", 0, 4, 136, 92, 76, CREAM)
 	text(left_, "COINS", 0, 84, 136, 32, 27, GOLD)

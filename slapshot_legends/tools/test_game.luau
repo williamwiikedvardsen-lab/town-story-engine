@@ -287,7 +287,7 @@ if process.args[3] == nil or process.args[3] == "-" then
 	local cfg = exec(powers.Config)()
 	local function coins() return tonumber(find("Coins").Text) end
 	local had = coins()
-	assert(had == 2950 or had == 2975, "a spin costs 50 coins")
+	assert(had == 2050 or had == 2075, "a spin costs 950 coins")
 	find("OpenGear").Activated:Fire(); tick(1 / 30)
 	assert(find("GearMenu").Visible)
 	for k, pick in { "Lava", "TopHat", "Bolt", "Fire", "Guitar" } do

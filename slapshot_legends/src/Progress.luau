@@ -87,7 +87,7 @@ function Progress.fix(config, d, today, random)
 		number(k)
 	end
 	if tonumber(d.spins) and d.spins > 0 then -- old saves had free spins: you get coins for them
-		d.coins += math.floor(d.spins) * config.SPIN_PRICE
+		d.coins += math.floor(d.spins) * 50
 	end
 	d.spins = nil
 	local xp = {}

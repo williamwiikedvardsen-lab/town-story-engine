@@ -79,9 +79,9 @@ Config.BOT_NAMES = { "Rocket", "Moose", "Ziggy", "Blaze", "Pepper", "Turbo", "Wa
 Config.GOALIE_NAMES = { "Big Walter", "Iron Mike" }
 
 -- Spins
-Config.SPIN_PRICE = 50 -- coins
+Config.SPIN_PRICE = 950 -- coins
 Config.SAME_STYLE = 25 -- coins back when you get a style you already have
-Config.START_COINS = 250 -- a new player can spin 5 times
+Config.START_COINS = 250 -- what a new player starts with
 Config.DAILY_COINS = 50 -- a little gift the first time you play every day
 Config.PITY = 50 -- a Legendary or better is guaranteed by this spin
 
