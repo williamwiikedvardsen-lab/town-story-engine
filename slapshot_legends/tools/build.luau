@@ -737,6 +737,16 @@ new("Trail", puck, { Name = "Trail", Attachment0 = a0, Attachment1 = a1, Lifetim
 new("Fire", puck, { Name = "Fire", Size = 4, Heat = 5, Enabled = false })
 new("Folder", workspace, { Name = "Roster" })
 
+-- every block of every player must be a shape that Roblox can draw: a pipe is always round, never oval
+for _, goalie in { false, true } do
+	for _, jersey in { "None", "Stripes", "Checker", "Midnight", "Bolt", "Royal" } do
+		for _, d in Rig.parts(1, 7, goalie, nil, { Jersey = jersey }) do
+			assert(d.shape == "Block" or d.shape == "Sphere" or d.shape == "Head" or d.shape == "Cylinder", d.name .. " has a strange shape")
+			assert(d.shape ~= "Cylinder" or math.abs(d.size.Y - d.size.Z) < 0.001, d.name .. " is an oval pipe")
+		end
+	end
+end
+
 -- golden statue on the plinth
 local statue = new("Model", lobby, { Name = "Statue" })
 do

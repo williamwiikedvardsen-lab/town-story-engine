@@ -46,12 +46,16 @@ Config.FLICK_TOP = 46 -- but never faster than this
 
 -- Puck
 Config.PUCK_R = 0.6
+Config.PUCK_TOUCH = 0.35 -- this close to a hitbox is a touch
+Config.STICK_CATCH = 1.4 -- how far from the blade you can catch a loose puck
+Config.STICK_PASS = 2.7 -- a pass to you
+Config.STICK_STEAL = 0.8 -- a pass to the other team
 Config.GRAVITY = 60
 Config.SHOT_MIN = 70
 Config.SHOT_MAX = 125
 Config.CHARGE_TIME = 0.8
 Config.LIFT_SPEED = 56 -- a lifted puck is slow, but it flies over sticks and over the goalie
-Config.LIFT_HEIGHT = 5.7 -- how high it is when it reaches the goal
+Config.LIFT_HEIGHT = 5.95 -- how high it is when it reaches the goal
 Config.LIFT_WAIT = 0.6
 Config.PASS_SPEED = 66
 Config.HEAT_STEP = 0.03 -- the puck gets this much faster for every shot...
@@ -62,9 +66,9 @@ Config.AIM_HELP = 3 -- a shot this close to the goal is pulled inside the posts
 
 -- Goalies
 Config.GOALIE_SPEED = 9 -- lower = more goals
-Config.GOALIE_DIVE = 17 -- how fast it throws itself at a shot
-Config.GOALIE_SKILL = 0.6 -- how often the goalie reads a shot (0 = never, 1 = nearly always)
-Config.GOALIE_LATE = 0.26 -- seconds too late when it does not
+Config.GOALIE_DIVE = 15 -- how fast it throws itself at a shot
+Config.GOALIE_SKILL = 0.55 -- how often the goalie reads a shot (0 = never, 1 = nearly always)
+Config.GOALIE_LATE = 0.3 -- seconds too late when it does not
 
 -- Your own sounds: upload the files in the sounds folder to Roblox and write the ID numbers here.
 -- 0 = use a simple built-in sound.

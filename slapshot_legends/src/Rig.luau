@@ -56,38 +56,44 @@ local function hat(add, name, color)
 		end
 	end
 end
-local function shirt(add, name, color, dark)
+local function shirt(add, tube, name, color, dark)
+	local neon, metal = { material = "Neon" }, { material = "Metal" }
 	if name == "Stripes" then
 		for i = 0, 2 do
-			add("Chest", "Stripe", 2.14, 0.17, 1.19, 0, 0.56 + i * 0.3, 0, CREAM)
+			tube("Chest", "Stripe", 2.03 + i * 0.05, 0.13, 1.39 + i * 0.03, 0, 0.56 + i * 0.27, 0, CREAM)
 		end
 	elseif name == "Checker" then
-		for side = -1, 1, 2 do
-			for i = 0, 3 do
+		for _, s in { -1, 1 } do -- small plates around both sides
+			for i = 0, 4 do
 				for k = 0, 2 do
 					if (i + k) % 2 == 0 then
-						add("Chest", "Check", 0.52, 0.3, 0.05, -0.78 + i * 0.52, 0.58 + k * 0.3, side * 0.58, if side < 0 then CREAM else dark)
+						local a = (i - 2.5) * 0.52
+						local r, mid = if k == 2 then 0.7 else 0.66, if k == 2 then 0.37 else 0.32
+						add("Chest", "Check", 0.37, 0.25, 0.14, s * (mid + r * cos(a)), 0.56 + k * 0.25, r * sin(a), CREAM).cf *= A(0, math.pi / 2 - s * a, 0)
 					end
 				end
 			end
 		end
 	elseif name == "Midnight" then
-		add("Chest", "Night", 2.13, 0.62, 1.18, 0, 0.6, 0, INK)
-		for _, n in { "ArmR", "ArmL" } do
-			add(n, "NightSleeve", 0.85, 0.5, 0.85, 0, -0.42, 0, INK)
+		tube("Chest", "Night", 2.03, 0.6, 1.39, 0, 0.72, 0, INK)
+		for _, n in { "ForeR", "ForeL" } do
+			tube(n, "NightSleeve", 0.8, 0.36, 0.82, 0, -0.26, 0, INK)
 		end
 	elseif name == "Bolt" then
-		add("Chest", "Bolt", 0.34, 0.85, 0.07, 0.62, 1.05, -0.6, GOLD, nil, { material = "Neon" }).cf *= A(0, 0, -0.45)
-		add("Chest", "Bolt", 0.34, 0.85, 0.07, 0.56, 0.5, -0.6, GOLD, nil, { material = "Neon" }).cf *= A(0, 0, -0.45)
+		for _, s in { -1, 1 } do
+			add("Chest", "Bolt", 0.2, 0.52, 0.16, s * 0.86, 1.2, -0.57, GOLD, nil, neon).cf *= A(0, s * -0.7, s * -0.45)
+			add("Chest", "Bolt", 0.42, 0.16, 0.16, s * 0.84, 0.97, -0.57, GOLD, nil, neon).cf *= A(0, s * -0.7, 0)
+			add("Chest", "Bolt", 0.2, 0.52, 0.16, s * 0.78, 0.72, -0.54, GOLD, nil, neon).cf *= A(0, s * -0.7, s * -0.45)
+		end
 		for _, n in { "ArmR", "ArmL" } do
-			add(n, "BoltSleeve", 0.87, 0.14, 0.87, 0, -0.5, 0, GOLD, nil, { material = "Neon" })
+			tube(n, "BoltSleeve", 0.91, 0.12, 0.93, 0, -0.62, 0, GOLD, neon)
 		end
 	elseif name == "Royal" then
-		add("Chest", "RoyalHem", 2.2, 0.3, 1.24, 0, 0.32, 0, GOLD, nil, { material = "Metal" })
-		add("Chest", "RoyalYoke", 2.2, 0.2, 1.26, 0, 1.44, 0, GOLD, nil, { material = "Metal" })
+		tube("Chest", "RoyalHem", 2.08, 0.24, 1.44, 0, 0.22, 0, GOLD, metal)
+		tube("Chest", "RoyalCollar", 1.02, 0.17, 0.96, 0, 1.9, 0, GOLD, metal)
 		for _, n in { "ArmR", "ArmL" } do
-			add(n, "RoyalSleeve", 0.9, 0.3, 0.9, 0, -0.74, 0, GOLD, nil, { material = "Metal" })
-			add(n, "RoyalPad", 1.2, 0.2, 1.2, 0, 0.3, 0, GOLD, nil, { material = "Metal" })
+			tube(n, "RoyalSleeve", 0.91, 0.24, 0.93, 0, -0.62, 0, GOLD, metal)
+			add(n, "RoyalPad", 1.13, 0.5, 1.17, 0, 0.16, 0, GOLD, "Sphere", metal)
 		end
 	end
 end
@@ -110,98 +116,193 @@ function Rig.parts(team, number, goalie, skin, gear, crew, paint)
 		table.insert(list, p)
 		return p
 	end
-	-- hips and chest
-	add("Hips", "Pants", 1.95, 0.9, 1.15, 0, 0.05, 0, INK)
-	add("Hips", "Belt", 2, 0.16, 1.2, 0, 0.42, 0, color)
-	add("Chest", "Jersey", 2.1, 1.75, 1.15, 0, 0.9, 0, color)
-	add("Chest", "HemTrim", 2.16, 0.14, 1.21, 0, 0.12, 0, INK)
-	add("Chest", "Hem", 2.14, 0.24, 1.19, 0, 0.32, 0, trim)
-	add("Chest", "Yoke", 2.16, 0.36, 1.21, 0, 1.62, 0, trim)
-	add("Chest", "YokeTrim", 2.18, 0.1, 1.23, 0, 1.4, 0, INK)
-	add("Chest", "Neck", 0.62, 0.34, 0.62, 0, 1.86, 0, skin)
-	add("Chest", "BackNumber", 1.5, 1.05, 0.05, 0, 0.88, 0.6, color, nil, { text = tostring(number), face = "Back", ink = CREAM })
-	if crew then
-		add("Chest", "CrewLogo", 0.98, 0.98, 0.1, 0, 0.86, -0.6, INK, nil, { crew = crew })
-	else
-		add("Chest", "Crest", 0.95, 0.82, 0.12, 0, 0.86, -0.58, CREAM, "Sphere")
-		add("Chest", "CrestPuck", 0.62, 0.26, 0.16, 0, 0.86, -0.61, INK).cf *= A(0, 0, -0.3)
+	-- A standing pipe. Roblox pipes are always round, so a wide one is two round sides with a flat middle.
+	local function tube(limb, name, wide, tall, deep, px, py, pz, c, extra)
+		local flat = if wide - deep > 0.3 then (wide - deep) / 2 else 0
+		local d = if flat > 0 then deep else (wide + deep) / 2
+		for _, x in if flat > 0 then { -flat, flat } else { 0 } do
+			add(limb, name, tall, d, d, px + x, py, pz, c, "Cylinder", extra).cf *= A(0, 0, math.pi / 2)
+		end
+		if flat > 0 then
+			add(limb, name, flat * 2, tall, d, px, py, pz, c, nil, extra)
+		end
 	end
-	-- head and helmet
+	local function egg(limb, name, x, y, z, px, py, pz, c, extra)
+		return add(limb, name, x, y, z, px, py, pz, c, "Sphere", extra)
+	end
+	local NIGHT = rgb(38, 50, 66) -- a little lighter than INK, so black things get some shape
+
+	-- ---- hips and chest
+	tube("Hips", "Pants", 1.86, 0.95, 1.3, 0, 0.02, 0, INK)
+	tube("Hips", "Belt", 1.92, 0.14, 1.36, 0, 0.4, 0, NIGHT)
+	tube("Chest", "Jersey", 1.98, 1, 1.34, 0, 0.56, 0, color)
+	tube("Chest", "JerseyTop", 2.16, 0.62, 1.42, 0, 1.2, 0, color)
+	egg("Chest", "Shoulders", 2.5, 1, 1.5, 0, 1.46, 0, color)
+	tube("Chest", "Hem", 2.06, 0.2, 1.42, 0, 0.22, 0, trim)
+	tube("Chest", "HemTrim", 2.05, 0.09, 1.41, 0, 0.04, 0, INK)
+	tube("Chest", "HemLine", 2.05, 0.07, 1.41, 0, 0.4, 0, INK)
+	tube("Chest", "Collar", 0.98, 0.16, 0.92, 0, 1.9, 0, trim)
+	tube("Chest", "Neck", 0.64, 0.4, 0.64, 0, 2, 0, skin)
+	add("Chest", "BackNumber", 1.16, 0.98, 0.2, 0, 1.02, 0.67, color, nil, { text = tostring(number), face = "Back", ink = CREAM })
+	if crew then
+		add("Chest", "CrewLogo", 0.94, 0.94, 0.16, 0, 1, -0.71, INK, nil, { crew = crew })
+	else
+		egg("Chest", "Crest", 1, 0.82, 0.3, 0, 1, -0.69, CREAM)
+		egg("Chest", "CrestRing", 0.82, 0.64, 0.3, 0, 1, -0.705, dark)
+		add("Chest", "CrestPuck", 0.48, 0.2, 0.14, 0, 1, -0.81, CREAM).cf *= A(0, 0, -0.35)
+	end
+
+	-- ---- head and helmet
 	add("Head", "Head", 1.84, 0.92, 0.92, 0, 0.55, 0, skin, "Head") -- the same shape as a classic Roblox head
 	local shell = if goalie then CREAM else color
-	add("Head", "Helmet", 1.52, 1.2, 1.62, 0, 0.96, 0.08, shell, "Sphere")
-	add("Head", "HelmetBand", 1.34, 0.22, 1.3, 0, 0.94, 0.07, shell)
-	add("Head", "Ridge", 0.3, 0.16, 1.15, 0, 1.52, 0.08, if goalie then color else CREAM)
+	local hair = rgb(74, 46, 30)
+	egg("Head", "Helmet", 1.5, 1.12, 1.68, 0, 1.06, 0.1, shell)
+	egg("Head", "HelmetBack", 1.42, 1.1, 1.1, 0, 0.78, 0.36, shell)
+	tube("Head", "Brim", 1.42, 0.09, 1.56, 0, 1, 0.04, if goalie then color else dark)
+	egg("Head", "Hair", 1.02, 0.5, 0.5, 0, 0.24, 0.36, hair)
 	for _, s in { -1, 1 } do
-		add("Head", "Ear", 0.16, 0.55, 0.52, s * 0.64, 0.56, 0.1, shell)
-		add("Head", "Strap", 0.06, 0.46, 0.1, s * 0.6, 0.18, -0.1, INK)
+		egg("Head", "Ear", 0.24, 0.72, 0.66, s * 0.62, 0.68, 0.12, shell)
+		egg("Head", "EarHole", 0.1, 0.3, 0.28, s * 0.72, 0.62, 0.1, INK)
+		add("Head", "Strap", 0.05, 0.42, 0.09, s * 0.57, 0.2, -0.08, INK).cf *= A(-0.25, 0, s * -0.12)
+		add("Head", "Ridge", 0.13, 0.1, 0.8, s * 0.24, 1.55, 0.12, if goalie then color else CREAM)
+		if not goalie then
+			for i = 0, 1 do
+				egg("Head", "Vent", 0.2, 0.2, 0.36, s * 0.5, 1.4, -0.1 + i * 0.42, INK).cf *= A(0, 0, s * -0.6)
+			end
+		end
 	end
 	if goalie then
 		for i = -2, 2 do
-			add("Head", "Cage", 0.06, 0.82, 0.06, i * 0.22, 0.4, -0.72, STEEL)
+			add("Head", "Cage", 0.055, 0.78, 0.055, i * 0.23, 0.5, -0.78 + 0.05 * i * i, STEEL)
 		end
 		for i = 0, 2 do
-			add("Head", "Cage", 1.06, 0.06, 0.06, 0, 0.1 + i * 0.32, -0.73, STEEL)
+			for _, s in { -1, 1 } do
+				add("Head", "Cage", 0.56, 0.055, 0.055, s * 0.25, 0.22 + i * 0.28, -0.72, STEEL).cf *= A(0, s * -0.42, 0)
+			end
 		end
-		add("Head", "Chin", 1, 0.26, 0.3, 0, -0.02, -0.58, CREAM)
+		egg("Head", "Chin", 1.06, 0.42, 0.7, 0, 0.02, -0.34, CREAM)
 	else
-		add("Head", "Visor", 1.2, 0.26, 0.07, 0, 0.84, -0.68, rgb(170, 215, 235), nil, { transparency = 0.45, material = "Glass" })
+		local glass = { transparency = 0.5, material = "Glass" }
+		add("Head", "Visor", 0.72, 0.36, 0.05, 0, 0.8, -0.79, rgb(176, 222, 242), nil, glass)
+		for _, s in { -1, 1 } do
+			add("Head", "Visor", 0.36, 0.36, 0.05, s * 0.49, 0.8, -0.68, rgb(176, 222, 242), nil, glass).cf *= A(0, s * -0.65, 0)
+		end
 	end
-	-- arms with gloves, legs with socks and skates
+
+	-- ---- arms with gloves, legs with socks and skates
 	for _, n in { "R", "L" } do
 		local s = if n == "R" then 1 else -1
 		local arm, fore, thigh, shin, foot = "Arm" .. n, "Fore" .. n, "Thigh" .. n, "Shin" .. n, "Foot" .. n
-		add(arm, "Shoulder", 1.12, 0.95, 1.12, s * 0.04, -0.05, 0, color, "Sphere")
-		add(arm, "Sleeve", 0.82, 1.1, 0.82, 0, -0.55, 0, color)
-		add(arm, "SleeveStripe", 0.86, 0.2, 0.86, 0, -0.72, 0, trim)
-		add(arm, "SleeveTrim", 0.88, 0.08, 0.88, 0, -0.88, 0, INK)
-		add(fore, "Elbow", 0.84, 0.84, 0.84, 0, 0, 0, color, "Sphere")
-		add(fore, "Cuff", 0.76, 0.7, 0.76, 0, -0.35, 0, color)
-		add(fore, "GloveCuff", 0.98, 0.36, 0.98, 0, -0.68, 0, if goalie then CREAM else dark)
-		add(fore, "Glove", 0.86, 0.62, 0.9, 0, -1.08, 0, INK)
-		add(thigh, "Short", 1.02, 1.22, 1.1, 0, -0.55, 0, INK)
-		add(thigh, "SideStripe", 0.05, 1.05, 0.34, s * 0.53, -0.5, 0, color)
-		add(shin, "Knee", 0.96, 0.96, 1.04, 0, -0.02, 0, INK, "Sphere")
-		add(shin, "Sock", 0.84, 1.16, 0.9, 0, -0.6, 0, color)
-		add(shin, "SockStripe", 0.88, 0.22, 0.94, 0, -0.62, 0, trim)
-		add(shin, "SockTrim", 0.89, 0.08, 0.95, 0, -0.82, 0, INK)
-		add(foot, "Boot", 0.82, 0.5, 1.25, 0, -0.1, -0.16, INK)
-		add(foot, "Ankle", 0.8, 0.4, 0.8, 0, 0.2, 0.06, INK)
-		add(foot, "Toe", 0.8, 0.42, 0.5, 0, -0.14, -0.8, INK, "Sphere")
-		add(foot, "Lace", 0.4, 0.06, 0.5, 0, 0.17, -0.5, CREAM)
-		add(foot, "Holder", 0.24, 0.16, 1.2, 0, -0.42, -0.16, CREAM)
-		add(foot, "Steel", 0.1, 0.12, 1.45, 0, -0.55, -0.16, STEEL, nil, { material = "Metal" })
+		egg(arm, "Shoulder", 1.08, 1.06, 1.12, s * 0.02, -0.06, 0, color)
+		tube(arm, "Sleeve", 0.84, 0.9, 0.86, 0, -0.56, 0, color)
+		tube(arm, "SleeveStripe", 0.89, 0.2, 0.91, 0, -0.62, 0, trim)
+		tube(arm, "SleeveTrim", 0.88, 0.07, 0.9, 0, -0.78, 0, INK)
+		tube(arm, "SleeveLine", 0.88, 0.07, 0.9, 0, -0.46, 0, INK)
+		egg(fore, "Elbow", 0.85, 0.85, 0.87, 0, 0, 0, color)
+		tube(fore, "Cuff", 0.76, 0.56, 0.78, 0, -0.28, 0, color)
+		tube(fore, "GloveCuff", 0.94, 0.3, 0.98, 0, -0.62, 0, if goalie then CREAM else dark)
+		tube(fore, "GloveCuffTrim", 0.97, 0.07, 1.01, 0, -0.5, 0, trim)
+		egg(fore, "Glove", 0.84, 0.86, 0.88, 0, -1.08, 0, INK)
+		if not goalie then
+			for i = 0, 2 do -- the padded rolls on the back of a hockey glove
+				egg(fore, "GloveRoll", 0.78 - i * 0.05, 0.26, 0.34, 0, -0.86 - i * 0.22, -0.32 + i * 0.03, if i == 1 then color else NIGHT)
+			end
+			egg(fore, "Thumb", 0.3, 0.52, 0.34, s * -0.38, -1.06, -0.12, NIGHT)
+		end
+		tube(thigh, "Short", 1.02, 1.05, 1.14, 0, -0.46, 0, INK)
+		tube(thigh, "ShortEnd", 1.08, 0.2, 1.2, 0, -0.96, 0, NIGHT)
+		egg(thigh, "HipPad", 1.04, 0.8, 1.16, 0, -0.04, 0, INK)
+		add(thigh, "SideStripe", 0.1, 0.82, 0.24, s * 0.49, -0.46, 0, color)
+		egg(shin, "Knee", 0.92, 0.9, 1, 0, -0.04, -0.03, color)
+		tube(shin, "Sock", 0.84, 0.66, 0.92, 0, -0.38, 0, color)
+		tube(shin, "SockLow", 0.76, 0.5, 0.82, 0, -0.86, 0, color)
+		tube(shin, "SockStripe", 0.88, 0.2, 0.96, 0, -0.5, 0, trim)
+		tube(shin, "SockTrim", 0.87, 0.07, 0.95, 0, -0.66, 0, INK)
+		tube(shin, "SockLine", 0.87, 0.07, 0.95, 0, -0.34, 0, INK)
+		tube(foot, "Ankle", 0.76, 0.52, 0.84, 0, 0.16, 0.08, INK)
+		tube(foot, "AnkleTrim", 0.79, 0.08, 0.87, 0, 0.4, 0.08, NIGHT)
+		egg(foot, "Heel", 0.74, 0.66, 0.76, 0, -0.06, 0.2, INK)
+		add(foot, "Boot", 0.66, 0.4, 0.86, 0, -0.14, -0.26, INK)
+		egg(foot, "Instep", 0.68, 0.54, 1.16, 0, 0, -0.26, INK)
+		egg(foot, "Toe", 0.76, 0.5, 0.72, 0, -0.12, -0.74, NIGHT)
+		add(foot, "Tongue", 0.42, 0.5, 0.1, 0, 0.36, -0.34, trim).cf *= A(-0.3, 0, 0)
+		for i = 0, 2 do
+			add(foot, "Lace", 0.44, 0.05, 0.08, 0, 0.25 - i * 0.06, -0.38 - i * 0.15, CREAM).cf *= A(-0.5, 0, 0)
+		end
+		add(foot, "Holder", 0.17, 0.2, 0.34, 0, -0.4, -0.62, CREAM)
+		add(foot, "Holder", 0.17, 0.2, 0.34, 0, -0.4, 0.2, CREAM)
+		add(foot, "HolderBar", 0.15, 0.08, 1.34, 0, -0.48, -0.2, CREAM)
+		add(foot, "Steel", 0.07, 0.13, 1.5, 0, -0.56, -0.22, STEEL, nil, { material = "Metal" })
+		add(foot, "SteelTip", 0.07, 0.11, 0.22, 0, -0.52, -1.02, STEEL, nil, { material = "Metal" }).cf *= A(0.5, 0, 0)
 		if goalie then
-			add(shin, "Pad", 1.3, 1.75, 0.5, 0, -0.5, -0.62, CREAM)
-			add(shin, "PadStripe", 1.32, 0.26, 0.52, 0, -0.95, -0.62, color)
-			add(shin, "PadStripe", 1.32, 0.26, 0.52, 0, -0.15, -0.62, color)
-			add(shin, "PadKnee", 1.34, 0.1, 0.56, 0, 0.1, -0.62, INK)
-			add(thigh, "PadTop", 1.2, 0.8, 0.4, 0, -0.75, -0.66, CREAM)
+			add(shin, "Pad", 0.96, 1.85, 0.46, 0, -0.45, -0.66, CREAM)
+			for _, q in { -1, 1 } do
+				tube(shin, "PadRoll", 0.46, 1.85, 0.5, q * 0.5, -0.45, -0.64, CREAM)
+			end
+			for _, y in { -0.95, -0.12 } do
+				add(shin, "PadStripe", 1.1, 0.24, 0.5, 0, y, -0.67, color)
+			end
+			for i = 0, 1 do
+				add(shin, "PadLine", 1, 0.06, 0.48, 0, -0.42 - i * 0.2, -0.665, NIGHT)
+			end
+			egg(shin, "PadTop", 1.34, 0.7, 0.56, 0, 0.46, -0.64, CREAM)
+			egg(thigh, "PadKnee", 1.1, 0.8, 0.5, 0, -0.62, -0.42, NIGHT)
 		end
 	end
 	if goalie then
-		add("ForeR", "Blocker", 1.25, 1.5, 0.3, 0, -0.85, -0.62, CREAM)
-		add("ForeR", "BlockerStripe", 1.27, 0.28, 0.32, 0, -0.85, -0.62, color)
-		add("ForeL", "Catcher", 1.6, 1.6, 0.75, 0, -1.25, -0.3, LEATHER, "Sphere")
-		add("ForeL", "CatcherCuff", 1.15, 0.45, 1.15, 0, -0.55, 0, CREAM)
+		add("ForeR", "Blocker", 1.1, 1.5, 0.24, 0, -0.85, -0.62, CREAM)
+		for _, q in { -1, 1 } do
+			tube("ForeR", "BlockerRoll", 0.3, 1.5, 0.3, q * 0.56, -0.85, -0.62, CREAM)
+		end
+		add("ForeR", "BlockerStripe", 1.12, 0.3, 0.28, 0, -0.6, -0.62, color)
+		add("ForeR", "BlockerStripe", 1.12, 0.1, 0.28, 0, -0.98, -0.62, NIGHT)
+		egg("ForeL", "Catcher", 1.75, 1.8, 0.62, 0, -1.35, -0.3, CREAM) -- a real catching glove: rim, pocket, cuff
+		egg("ForeL", "CatcherRim", 1.5, 1.55, 0.62, 0, -1.36, -0.35, color)
+		egg("ForeL", "CatcherPocket", 1.18, 1.22, 0.62, 0, -1.38, -0.4, LEATHER)
+		tube("ForeL", "CatcherCuff", 1.16, 0.5, 1.1, 0, -0.5, -0.04, CREAM)
+		tube("ForeL", "CatcherTrim", 1.19, 0.12, 1.13, 0, -0.5, -0.04, color)
 	end
-	-- the stick: the joint is the heel of the blade, the shaft goes up
-	add("Stick", "Shaft", 0.2, 4.5, 0.28, 0, 2.35, 0, if goalie then CREAM else wood.shaft, nil, { material = wood.material or "SmoothPlastic" })
+
+	-- ---- the stick: the joint is the heel of the blade, the shaft goes up
+	local glow = if wood.glow or wood.material == "Neon" then "Neon" else nil
+	local stuff = { material = wood.material or "SmoothPlastic" }
+	local shaft = if goalie then CREAM else wood.shaft
+	add("Stick", "Shaft", 0.15, 3.3, 0.23, 0, 1.95, 0, shaft, nil, stuff)
+	add("Stick", "Hosel", 0.13, 0.5, 0.3, 0, 0.42, -0.03, shaft, nil, stuff).cf *= A(0.12, 0, 0)
+	for _, b in { { 0.95, 0.34, wood.rings or INK }, { 1.24, 0.1, CREAM }, { 1.44, 0.18, wood.rings or color } } do -- the paint on the shaft
+		add("Stick", "Paint", 0.16, b[2], 0.24, 0, b[1], 0, b[3], nil, { material = if wood.glow then "Neon" else nil })
+	end
 	if wood.rings then
-		for i = 0, 4 do
-			add("Stick", "Ring", 0.23, 0.26, 0.31, 0, 1 + i * 0.6, 0, wood.rings, nil, { material = if wood.glow then "Neon" else nil })
+		for i = 0, 2 do
+			add("Stick", "Ring", 0.17, 0.2, 0.25, 0, 1.85 + i * 0.5, 0, wood.rings, nil, { material = if wood.glow then "Neon" else nil })
 		end
 	end
-	add("Stick", "Grip", 0.26, 0.9, 0.34, 0, 4.1, 0, wood.grip)
-	add("Stick", "Knob", 0.34, 0.2, 0.42, 0, 4.62, 0, INK)
-	if goalie then
-		add("Stick", "Paddle", 0.26, 1.7, 0.7, 0, 1, -0.1, CREAM)
+	add("Stick", "Grip", 0.18, 1, 0.26, 0, 4.05, 0, wood.grip)
+	for i = 0, 5 do -- tape around the grip
+		add("Stick", "GripTape", 0.21, 0.07, 0.29, 0, 3.64 + i * 0.165, 0, if wood.grip == CREAM then rgb(214, 204, 184) else wood.grip).cf *= A(0.22, 0, 0)
 	end
-	add("Blade", "BladeHeel", 0.2, if goalie then 0.85 else 0.62, 0.9, 0, 0.3, -0.35, wood.blade, nil, { material = if wood.glow or wood.material == "Neon" then "Neon" else nil })
-	add("Blade", "BladeTip", 0.2, if goalie then 0.8 else 0.56, 0.7, -0.07, 0.28, -1.05, wood.blade, nil, { material = if wood.glow or wood.material == "Neon" then "Neon" else nil }).cf *= A(0, 0.2, 0)
-	add("Blade", "BladeTape", 0.24, if goalie then 0.87 else 0.64, 0.36, 0, 0.3, -0.55, wood.tape)
+	egg("Stick", "Knob", 0.34, 0.24, 0.4, 0, 4.6, 0, if wood.grip == INK then CREAM else wood.grip)
+	local high = if goalie then 0.74 else 0.5
+	if goalie then
+		add("Stick", "Paddle", 0.18, 1.8, 0.62, 0, 1.05, -0.12, CREAM)
+		add("Stick", "PaddleStripe", 0.2, 0.5, 0.64, 0, 1.35, -0.12, color)
+	end
+	-- the blade bends around the puck, and has tape in the middle
+	local x, z, bend = 0, 0.04, 0
+	for i = 1, 6 do
+		bend += if i > 1 then 0.085 else 0
+		local long = 0.28
+		local cx, cz = x - sin(bend) * long / 2, z - cos(bend) * long / 2
+		local taped = i >= 2 and i <= 5
+		add("Blade", "BladePart", if taped then 0.15 else 0.11, high * (if i == 6 then 0.9 else 1), long + 0.03, cx, high / 2 + 0.02, cz, if taped then wood.tape else wood.blade, nil, { material = glow }).cf *= A(0, bend, 0)
+		if taped then
+			add("Blade", "TapeLine", 0.165, high + 0.01, 0.04, cx, high / 2 + 0.02, cz, if wood.tape == INK then NIGHT else INK).cf *= A(0.1, bend, 0)
+		end
+		x, z = x - sin(bend) * long, z - cos(bend) * long
+	end
+	add("Blade", "BladeToe", 0.11, high * 0.9, high * 0.9, x, high * 0.45 + 0.02, z, wood.blade, "Cylinder", { material = glow }).cf *= A(0, bend, 0)
 	hat(add, gear.Helmet, color)
-	shirt(add, gear.Jersey, color, dark)
+	shirt(add, tube, gear.Jersey, color, dark)
 	return list
 end
 
@@ -289,7 +390,7 @@ function Rig.pose(s, o, dt)
 	if s.goalie then
 		blade, lean = V(0.5, 0.06, -2.2), 0.42
 	elseif o.carrying then
-		blade = V(clamp(puck.X + 0.36, -1.9, 2.4), 0.06, clamp(puck.Z + 0.6, -3.1, -1.5))
+		blade = V(clamp(puck.X + 0.86, -1.9, 2.6), 0.06, clamp(puck.Z + 0.85, -3.1, -1.3))
 		turn = -(blade.X - 1.1) * 0.25
 	end
 	if s.charge > 0.02 then
@@ -356,7 +457,7 @@ function Rig.pose(s, o, dt)
 	local bob = sin(s.phase * 2) * 0.07 * stride
 	local height = 2.8 - 0.2 * quick - 0.3 * s.charge - 0.3 * s.brake + bob + cheer * (0.18 + 0.16 * abs(sin(s.clock * 7)))
 	if s.goalie then
-		height = 2.2 - 0.85 * s.down + 0.12 * s.glove
+		height = 1.85 - 0.5 * s.down + 0.12 * s.glove
 	end
 	local knees = if dance == "KneeSlide" and not s.goalie then cheer else 0
 	height = height * (1 - knees) + 1.5 * knees

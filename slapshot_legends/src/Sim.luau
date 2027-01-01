@@ -317,8 +317,8 @@ function Sim:shoot(id, ax, az, charge, lift)
 	for _, g in self.list do -- the goalie needs a moment to see it
 		if g.goalie and g.team ~= e.team then
 			-- sometimes it reads the shot at once, sometimes it is too late. Hard shots are harder to read.
-			local read = r() < (if lift then c.GOALIE_SKILL * 0.5 else c.GOALIE_SKILL * (1.1 - 0.4 * charge))
-			g.react = self.time + (if read then 0.03 else c.GOALIE_LATE * (0.9 + r() * 0.5))
+			local read = r() < (if lift then c.GOALIE_SKILL * 0.3 else c.GOALIE_SKILL * (1.1 - 0.4 * charge))
+			g.react = self.time + (if read then 0.03 else (if lift then 1.45 else 1) * c.GOALIE_LATE * (0.9 + r() * 0.5))
 			g.guess = (r() + r() - 1) * 1.8
 		end
 	end
@@ -664,19 +664,71 @@ function Sim:movePuck(dt)
 	return nil
 end
 
--- Does the goalie touch the puck? Pads are wide and low, the body is narrow, the glove reaches up.
-function Sim:goalieTouch(g)
-	local p, t = self.puck, self.time
-	if abs(p.x - g.x) > 1.1 then
-		return false
+-- ---------------------------------------------------------------- hitboxes
+-- Round shapes that sit where the model is: { name, side, up, ahead, side, up, ahead, radius }
+-- (two ends of a pill, measured from the middle of the player, ahead = the way they look)
+local SKATER = {
+	{ "Body", 0, 2.5, 0, 0, 3.7, 0.5, 1 },
+	{ "Head", 0, 5.65, 0.1, 0, 5.1, 0.95, 0.68 },
+	{ "Leg", -0.85, 0.45, 0.3, -0.6, 1.9, 0.1, 0.5 },
+	{ "Leg", 0.85, 0.45, 0.3, 0.6, 1.9, 0.1, 0.5 },
+}
+local STICK = { "Stick", 1.35, 0.3, 2.1, 0.55, 0.3, 3.5, 0.3 } -- the whole blade, also a little sweep to the sides
+function Sim.stick()
+	return STICK
+end
+function Sim.shapes(c, e, t, p)
+	if not e.goalie then
+		return SKATER
 	end
-	local off = abs(p.z - g.z)
-	if p.y < 2 then
-		return off < (if g.down > t then 2.7 else 1.8)
-	elseif p.y < 4.7 then
-		return off < (if g.glove > t then 2.4 else 1.5)
+	local low = e.down > t
+	local h = if low then -0.85 elseif e.glove > t then -0.23 else -0.35 -- a goalie bends its knees
+	local cs, cu, ca = -1.9, 2.4, 1.45 -- the glove rests here
+	if e.glove > t then -- and goes up to the puck
+		local side = (p.z - e.z) * math.cos(e.a) - (p.x - e.x) * math.sin(e.a)
+		cs, cu, ca = clamp(side, -2.6, 2), clamp(p.y, 1.5, 5.4), 1.8
 	end
-	return g.glove > t and g.down <= t and p.y < 6.2 and off < 1.6 -- only a raised glove stops a high puck
+	local list = {
+		{ "Body", 0, 2.3 + h, 0.1, 0, 3.6 + h, 0.5, 1 },
+		{ "Head", 0, 4.85 + h, 0.95, 0, 4.85 + h, 0.95, 0.66 },
+		{ "Blocker", 1.5, 2.3 + h, 1.5, 1.5, 3.3 + h, 1.5, 0.55 },
+		{ "Glove", cs, cu, ca, cs, cu, ca, 0.75 },
+		{ "Stick", 0.44, 0.35, 2.28, -0.85, 0.35, 3.2, 0.25 },
+	}
+	for _, s in { -1, 1 } do
+		if low then
+			table.insert(list, { "Pad", s * 0.75, 0.55, 0.9, s * 2.75, 0.5, 0, 0.55 })
+		else
+			table.insert(list, { "Pad", s * 1.2, 0.45, 0.85, s * 1.25, 1.5, 1.3, 0.55 })
+		end
+	end
+	return list
+end
+-- How far the puck is from the outside of a shape (below 0 = inside), and the way out
+function Sim.gap(e, s, x, y, z)
+	local fx, fz = math.cos(e.a), math.sin(e.a)
+	local dx, dz = x - e.x, z - e.z
+	local side, ahead = dz * fx - dx * fz, dx * fx + dz * fz
+	local bs, bu, ba = s[5] - s[2], s[6] - s[3], s[7] - s[4]
+	local long = bs * bs + bu * bu + ba * ba
+	local k = if long > 0 then clamp(((side - s[2]) * bs + (y - s[3]) * bu + (ahead - s[4]) * ba) / long, 0, 1) else 0
+	local ds, du, da = side - s[2] - bs * k, y - s[3] - bu * k, ahead - s[4] - ba * k
+	return sqrt(ds * ds + du * du + da * da) - s[8], da * fx - ds * fz, da * fz + ds * fx, ahead
+end
+-- The shape of this player that the puck touches, or nil
+function Sim:touch(e, more)
+	local p = self.puck
+	if dist(e, p) > 5.5 then
+		return nil
+	end
+	local best, gap, nx, nz = nil, self.cfg.PUCK_TOUCH + (more or 0), 0, 0
+	for _, s in Sim.shapes(self.cfg, e, self.time, p) do
+		local g, x, z = Sim.gap(e, s, p.x, p.y, p.z)
+		if g < gap then
+			best, gap, nx, nz = s, g, x, z
+		end
+	end
+	return best, nx, nz
 end
 
 function Sim:stepPuck(dt)
@@ -704,7 +756,7 @@ function Sim:stepPuck(dt)
 		if not e.goalie and e.phantom <= t then
 			for _, o in self.list do
 				if o.team ~= e.team and o.stun <= t then
-					if o.goalie and dist(o, p) < 2.9 and r() < dt * 5 then -- skating into the goalie is a bad idea
+					if o.goalie and self:touch(o, 0.4) and r() < dt * 5 then -- skating into the goalie is a bad idea
 						e.noPick = t + 1
 						e.charging, e.windup = nil, nil
 						self:take(o)
@@ -773,7 +825,7 @@ function Sim:stepPuck(dt)
 			end
 			local d = dist(o, p)
 			if o.goalie then
-				if o.noPick <= t and self:goalieTouch(o) then
+				if o.noPick <= t and self:touch(o) then
 					local shot = p.shotBy ~= nil and p.lastTeam ~= o.team
 					if speed > 85 and p.y < 2.5 and r() < 0.55 then -- too hard to hold: a rebound
 						local out = -sign(o.x)
@@ -792,17 +844,20 @@ function Sim:stepPuck(dt)
 				local dx, dz = unit(p.vx, p.vz)
 				self:hit(o, dx, dz, 42, 1.2, p.lastHit)
 			elseif o.noPick <= t then
-				local bx, bz = Sim.blade(o, 0)
-				local reach = min(sqrt((bx - p.x) ^ 2 + (bz - p.z) ^ 2), d)
+				local reach, _, _, ahead = Sim.gap(o, STICK, p.x, min(p.y, 0.3), p.z)
+				if ahead > -0.4 then -- or the skates, but never behind your back
+					reach = min(reach, d - 0.3)
+				end
 				local rising = p.flick ~= nil and t - p.began < c.FLICK_SNAP + c.FLICK_AIR * 0.5 -- a flick goes over the sticks
-				if p.y < 1.6 and not rising and ((p.to == o and reach < 3.4) or (reach < (if p.to and p.to.team ~= o.team then 1.3 else 2.1) and speed < c.CATCH_SPEED)) then
+				if p.y < 1.6 and not rising and ((p.to == o and reach < c.STICK_PASS) or (reach < (if p.to and p.to.team ~= o.team then c.STICK_STEAL else c.STICK_CATCH) and speed < c.CATCH_SPEED)) then
 					if not bestD or reach < bestD then
 						best, bestD = o, reach
 					end
-				elseif d < 1.5 and p.y < (if p.lifted then 2.6 else 4.8) and speed > 20 and o ~= p.lastHit then -- blocked by a body
-					local dx, dz = unit(p.x - o.x, p.z - o.z)
+				elseif d < 3 and speed > 20 and o ~= p.lastHit then -- blocked by a body, a leg or a helmet
+					local part, dx, dz = self:touch(o)
+					dx, dz = unit(dx or 0, dz or 0)
 					local vn = p.vx * dx + p.vz * dz
-					if vn < 0 then
+					if part and vn < 0 then
 						p.vx, p.vz = (p.vx - 1.3 * vn * dx) * 0.5, (p.vz - 1.3 * vn * dz) * 0.5
 						p.shotBy, p.to, p.flick = nil, nil, nil
 						self.hooks.event("Block", { ent = o })

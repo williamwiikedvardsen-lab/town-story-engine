@@ -33,7 +33,9 @@ function Look.part(d)
 	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 	p.CastShadow = d.size.X * d.size.Y * d.size.Z > 0.15
 	p.Transparency = d.transparency or 0
-	if SHAPES[d.shape] then
+	if d.shape == "Cylinder" then
+		p.Shape = Enum.PartType.Cylinder
+	elseif SHAPES[d.shape] then
 		local m = Instance.new("SpecialMesh")
 		m.MeshType = SHAPES[d.shape]
 		if d.shape == "Head" then
