@@ -80,6 +80,7 @@ Config.GOALIE_NAMES = { "Big Walter", "Iron Mike" }
 
 -- Spins
 Config.SPIN_PRICE = 950 -- coins
+Config.FREE_SPINS = 3 -- every player gets these once
 Config.SAME_STYLE = 25 -- coins back when you get a style you already have
 Config.START_COINS = 250 -- what a new player starts with
 Config.DAILY_COINS = 50 -- a little gift the first time you play every day

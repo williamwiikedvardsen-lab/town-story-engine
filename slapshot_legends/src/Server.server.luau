@@ -149,7 +149,7 @@ local crews -- filled in further down
 local function pack(d, player)
 	return {
 		styleXp = d.styleXp, crew = crews:public(player),
-		style = d.style, stored = d.stored, pity = d.pity, name = d.name, coins = d.coins, points = d.points,
+		free = d.free, style = d.style, stored = d.stored, pity = d.pity, name = d.name, coins = d.coins, points = d.points,
 		owned = d.owned, gear = d.gear, quests = d.quests, bestRace = d.bestRace, bestTarget = d.bestTarget, arcade = d.arcade,
 	}
 end
@@ -312,7 +312,7 @@ local function reward(player, coins, points, text, kind)
 end
 
 local function load(player)
-	local data = { coins = Config.START_COINS, style = "Flash", pity = 0, goals = 0, wins = 0, day = 0, canSave = false }
+	local data = { coins = Config.START_COINS, free = Config.FREE_SPINS, style = "Flash", pity = 0, goals = 0, wins = 0, day = 0, canSave = false }
 	if store then
 		local ok, saved = pcall(store.GetAsync, store, "p" .. player.UserId)
 		data.canSave = ok -- if loading failed we never overwrite the old save
@@ -508,14 +508,19 @@ Remotes.Menu.OnServerInvoke = function(player, what, value, id)
 	end)
 	local dance = nil
 	local back = nil
-	if what == "Spin" and d.coins >= Config.SPIN_PRICE then
-		if #d.receipts > 0 and isLimited(player) then
+	if what == "Spin" and (d.free > 0 or d.coins >= Config.SPIN_PRICE) then
+		local free = d.free > 0
+		if free then
+			d.free -= 1
+		elseif #d.receipts > 0 and isLimited(player) then
 			toast(player, "Spins with bought coins are not allowed in your country", "Bad")
 			return nil
 		elseif d.coins < Config.SPIN_PRICE then -- asking Roblox can take a moment
 			return nil
 		end
-		d.coins -= Config.SPIN_PRICE
+		if not free then
+			d.coins -= Config.SPIN_PRICE
+		end
 		local style = Spins.roll(Config, d, math.random)
 		if style == d.style or style == d.stored then
 			back = Config.SAME_STYLE

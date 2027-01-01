@@ -67,8 +67,9 @@ local method = R.implementMethod
 local newCharacter
 local puts, renders = {}, {}
 local saveWorks = true
-if process.args[3] and process.args[3] ~= "-" then puts.p1 = { coins = 0, style = process.args[3], styleXp = { [process.args[3]] = 2400 }, pity = 0, goals = 0, wins = 0, day = 1.8e9 // 86400, name = "Kim" } end -- start with this style
-if not puts.p1 then puts.p1 = { coins = 3000, points = 240, quests = { { id = "goal", have = 3, got = false }, { id = "target", have = 0, got = false }, { id = "race", have = 0, got = false } }, questDay = 1.8e9 // 86400 } end -- somebody who has played a little
+if process.args[3] and process.args[3] ~= "-" then puts.p1 = { coins = 0, free = 0, style = process.args[3], styleXp = { [process.args[3]] = 2400 }, pity = 0, goals = 0, wins = 0, day = 1.8e9 // 86400, name = "Kim" } end -- start with this style
+local newPlayer = process.args[5] == "new"
+if not puts.p1 and not newPlayer then puts.p1 = { coins = 3000, free = 1, points = 240, quests = { { id = "goal", have = 3, got = false }, { id = "target", have = 0, got = false }, { id = "race", have = 0, got = false } }, questDay = 1.8e9 // 86400 } end -- somebody who has played a little
 method("DataStoreService", "GetDataStore", function() return { GetAsync = function(_, k) return puts[k] end, SetAsync = function(_, k, v) assert(saveWorks, "save is down"); serde.encode("json", v); puts[k] = v end, UpdateAsync = function(_, k, f) faketask.wait(0.2); local v = f(puts[k] and serde.decode("json", serde.encode("json", puts[k]))); if v then serde.encode("json", v); puts[k] = v end; return v end } end)
 method("DataModel", "BindToClose", function(_, f) bag(game).close = f end)
 method("GuiService", "GetGuiInset", function() return R.Vector2.new(0, 36) end)
@@ -275,6 +276,21 @@ picture("lobby")
 openButton.Activated:Fire(); tick(1 / 30)
 assert(find("SpinMenu").Visible)
 picture("draft")
+if newPlayer then -- three free spins, and then it costs coins
+	local function money() return tonumber(find("Coins").Text) end
+	assert(money() == 250)
+	for left = 3, 1, -1 do
+		assert(spinButton.Text == `FREE SPIN  ·  {left} LEFT`, spinButton.Text)
+		spinButton.Activated:Fire(); tick(1 / 30)
+		if spinButton.Text == "REPLACE IT?" then spinButton.Activated:Fire() end
+		for _ = 1, 210 do tick(1 / 30) end
+	end
+	local had, style = money(), me:GetAttribute("Style")
+	assert(had >= 250 and had <= 325 and spinButton.Text == "NEED 950 COINS", spinButton.Text)
+	for _ = 1, 2 do spinButton.Activated:Fire(); for _ = 1, 30 do tick(1 / 30) end end
+	assert(money() == had and me:GetAttribute("Style") == style and next(errors) == nil)
+	print("new player ok: 3 free spins, then", spinButton.Text); process.exit(0)
+end
 spinButton.Activated:Fire()
 for _ = 1, 170 do tick(1 / 30) end
 picture("result")
@@ -287,7 +303,7 @@ if process.args[3] == nil or process.args[3] == "-" then
 	local cfg = exec(powers.Config)()
 	local function coins() return tonumber(find("Coins").Text) end
 	local had = coins()
-	assert(had == 2050 or had == 2075, "a spin costs 950 coins")
+	assert(had == 3000 or had == 3025, "the first spin was free")
 	find("OpenGear").Activated:Fire(); tick(1 / 30)
 	assert(find("GearMenu").Visible)
 	for k, pick in { "Lava", "TopHat", "Bolt", "Fire", "Guitar" } do
@@ -353,6 +369,7 @@ if process.args[3] == nil or process.args[3] == "-" then
 	-- quests
 	find("OpenQuests").Activated:Fire(); tick(1 / 30)
 	picture("quests")
+	before = coins()
 	find("Claim1").Activated:Fire(); wait_(0.2)
 	assert(coins() > before, "a finished quest must pay")
 	before = coins()

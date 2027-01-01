@@ -83,7 +83,7 @@ function Progress.fix(config, d, today, random)
 		local n = tonumber(d[k]) or 0
 		d[k] = if n == n and n > 0 then math.floor(n) else 0
 	end
-	for _, k in { "coins", "points", "arcade", "bestTarget" } do
+	for _, k in { "coins", "free", "points", "arcade", "bestTarget" } do
 		number(k)
 	end
 	if tonumber(d.spins) and d.spins > 0 then -- old saves had free spins: you get coins for them

@@ -1226,7 +1226,7 @@ end
 local function showCoins()
 	local text = tostring(profile.coins)
 	ui.spins.Text, ui.spins.TextSize = text, if #text <= 3 then 72 elseif #text == 4 then 54 else 40
-	local can = profile.coins // Config.SPIN_PRICE
+	local can = profile.free + profile.coins // Config.SPIN_PRICE
 	ui.badge.Text, ui.badge.Visible = if can > 99 then "99+" else tostring(can), can > 0
 end
 local function percent(n)
@@ -1252,7 +1252,7 @@ function showProfile()
 	showXp()
 	ui.styleLevel.Visible, ui.styleTrack.Visible = not spinning, not spinning
 	showCoins()
-	ui.spin.Text = if sure then "REPLACE IT?" elseif profile.coins < Config.SPIN_PRICE then `NEED {Config.SPIN_PRICE} COINS` else `SPIN  ·  {Config.SPIN_PRICE} COINS`
+	ui.spin.Text = if sure then "REPLACE IT?" elseif profile.free > 0 then `FREE SPIN  ·  {profile.free} LEFT` elseif profile.coins < Config.SPIN_PRICE then `NEED {Config.SPIN_PRICE} COINS` else `SPIN  ·  {Config.SPIN_PRICE} COINS`
 	ui.spin.TextSize = if sure then 76 else 66
 	showOdds()
 	ui.pity.Text = `Legendary or better within {Config.PITY - profile.pity} spins`
@@ -1367,7 +1367,7 @@ end)
 ui.spin.Activated:Connect(function()
 	if spinning or not profile then
 		return
-	elseif profile.coins < Config.SPIN_PRICE then
+	elseif profile.free < 1 and profile.coins < Config.SPIN_PRICE then
 		menus.toast("Play a match or finish a quest to get coins!", "Bad")
 		return
 	end
