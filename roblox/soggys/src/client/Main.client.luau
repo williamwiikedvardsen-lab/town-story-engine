@@ -1,0 +1,384 @@
+-- Everything that happens on the player's own computer: models, camera, flashlight, running, hiding and the slide.
+
+local ContextActionService = game:GetService("ContextActionService")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local Config = require(Shared.Config)
+local Layout = require(Shared.Layout)
+local Ride = require(Shared.Ride)
+local Screen = require(script.Parent.Screen)
+local Meshes = require(script.Parent.Meshes)
+local Mood = require(script.Parent.Mood)
+local Duck = require(script.Parent.Duck)
+
+local me = Players.LocalPlayer
+local solids = workspace:WaitForChild("Solids")
+local models = ReplicatedStorage:WaitForChild("Models")
+pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.Backpack, false)
+
+-- ---------- build the park ----------
+Screen.loading(0)
+local meshes, problem = Meshes.load(models, Screen.loading)
+local park = Instance.new("Folder")
+park.Name = "ParkLooks"
+for _, data in models:GetChildren() do
+	local mesh = meshes[data.Name]
+	if mesh and not data:GetAttribute("Joint") and not data:GetAttribute("Copies") and not data:GetAttribute("Held") then
+		mesh.CFrame = CFrame.new(data:GetAttribute("Center"))
+		mesh.Parent = park
+	end
+end
+local bulbs = {}
+for _, place in Layout.places do
+	local mesh = meshes[place.name]
+	if mesh then
+		local copy = mesh:Clone()
+		copy.CFrame = CFrame.new(place.at[1], place.at[2], place.at[3]) * CFrame.Angles(0, math.rad(place.turn), 0) * CFrame.new(models[place.name]:GetAttribute("Center"))
+		copy.Parent = park
+		if place.name == "LampBulb" then
+			table.insert(bulbs, copy)
+		end
+	end
+end
+park.Parent = workspace
+Duck.start(meshes)
+Mood.start(bulbs, { SignTop = meshes.SignTop, SignBottom = meshes.SignBottom })
+
+-- ---------- me ----------
+local function body()
+	local character = me.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if root and humanoid and humanoid.Health > 0 then
+		return root, humanoid, character
+	end
+	return nil
+end
+
+-- ---------- flashlight ----------
+-- Everyone's flashlight gets its 3D model. Mine also shines exactly where I look.
+local torchOn = true
+local beam = Instance.new("Part")
+beam.Name, beam.Size, beam.Transparency, beam.Anchored = "MyBeam", Vector3.one * 0.2, 1, true
+beam.CanCollide, beam.CanQuery, beam.CanTouch = false, false, false
+local function spot(angle, range, bright, shadows)
+	local light = Instance.new("SpotLight")
+	light.Face, light.Angle, light.Range, light.Brightness = Enum.NormalId.Front, angle, range, bright
+	light.Color, light.Shadows = Color3.fromRGB(255, 244, 222), shadows
+	light.Parent = beam
+	return light
+end
+local strong, wide = spot(42, 60, 7, true), spot(95, 26, 1.1, false)
+local glow = Instance.new("PointLight") -- so you can see the walls of the slide
+glow.Color, glow.Range, glow.Brightness, glow.Enabled = Color3.fromRGB(190, 225, 215), 22, 1.1, false
+glow.Parent = beam
+beam.Parent = workspace
+
+local dressed = {}
+local function dress(tool, mine)
+	if dressed[tool] then
+		return
+	end
+	dressed[tool] = true
+	local handle = tool:WaitForChild("Handle")
+	for _, name in { "Torch", "TorchLens" } do
+		if meshes[name] then
+			local copy = meshes[name]:Clone()
+			copy.Anchored, copy.Massless, copy.CastShadow = false, true, false
+			copy.CFrame = handle.CFrame * CFrame.new(models[name]:GetAttribute("Center"))
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0, weld.Part1 = handle, copy
+			weld.Parent = copy
+			copy.Parent = tool
+		end
+	end
+	if mine then
+		handle.Light.Brightness = 0
+	end
+	tool.Destroying:Connect(function()
+		dressed[tool] = nil
+	end)
+end
+
+local function toggle(_, input)
+	if input == Enum.UserInputState.Begin then
+		torchOn = not torchOn
+		Mood.play("Click", if torchOn then 1 else 0.8)
+		Remotes.Torch:FireServer(torchOn)
+	end
+	return Enum.ContextActionResult.Sink
+end
+
+-- ---------- running ----------
+local wantsRun, breath, tired = false, 1, false
+local function run(_, input)
+	wantsRun = input == Enum.UserInputState.Begin
+	return Enum.ContextActionResult.Pass
+end
+ContextActionService:BindAction("Run", run, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
+ContextActionService:BindAction("Light", toggle, true, Enum.KeyCode.F, Enum.KeyCode.ButtonY)
+ContextActionService:SetTitle("Run", "Run")
+ContextActionService:SetTitle("Light", "Light")
+ContextActionService:SetPosition("Run", UDim2.new(1, -170, 1, -90))
+ContextActionService:SetPosition("Light", UDim2.new(1, -90, 1, -170))
+
+local function breathe(dt, humanoid)
+	local running = wantsRun and not tired and humanoid.MoveDirection.Magnitude > 0.1
+	breath = math.clamp(breath + (if running then -dt / Config.Player.RunSeconds else dt / Config.Player.RestSeconds), 0, 1)
+	if breath <= 0 then
+		tired = true
+	elseif breath > 0.3 then
+		tired = false
+	end
+	humanoid.WalkSpeed = if running then Config.Player.Run else Config.Player.Walk
+	Screen.breath(breath)
+end
+
+-- ---------- the slide ----------
+local ride -- { s = how far down, v = speed, since }
+local splash = false
+local SIT = Layout.tube - 0.22 - 1.7
+
+local function rails(on)
+	for _, part in solids.Tube:GetChildren() do
+		part.CanCollide = on
+	end
+end
+
+local function startRide(humanoid)
+	ride = { s = 1, v = 9, since = os.clock() }
+	rails(false)
+	humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
+	humanoid.Sit = true
+	Mood.play("Splash", 1.3)
+end
+
+local function endRide(root, humanoid)
+	local _, out = Ride.at(Ride.length)
+	local speed = if ride then ride.v else 0
+	ride = nil
+	if root then
+		root.AssemblyLinearVelocity = out * speed * 0.85 + Vector3.new(0, 12, 0)
+		humanoid.Sit = false
+		humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
+		humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+		splash = true
+	end
+	task.delay(0.6, rails, true)
+end
+
+RunService.PreSimulation:Connect(function(dt)
+	local root, humanoid = body()
+	if not root then
+		if ride then
+			endRide()
+		end
+		return
+	end
+	local at = root.Position
+	if not ride then
+		local top = Ride.top
+		if at.Z > top.Z + 1.5 and at.Z < top.Z + 12 and math.abs(at.X - top.X) < 4.4 and math.abs(at.Y - top.Y) < 7 and not root.Anchored then
+			startRide(humanoid)
+		end
+		if splash and at.Y < Layout.water + 2.4 then
+			splash = false
+			Mood.play("Splash", 0.8)
+			local drops = workspace.Splash
+			drops.CFrame = CFrame.new(at.X, Layout.water + 0.3, at.Z)
+			drops.Drops:Emit(60)
+		end
+		return
+	end
+	ride.v = math.clamp(ride.v + (Ride.slope(ride.s) * 170 - 0.02 * ride.v * ride.v - 6) * dt, 10, 48)
+	ride.s += ride.v * dt
+	if ride.s >= Ride.length or root.Anchored then
+		endRide(root, humanoid)
+		return
+	end
+	humanoid.Sit = true
+	local frame = Ride.frame(ride.s, ride.v, SIT)
+	root.CFrame = frame * CFrame.Angles(math.rad(20), 0, 0)
+	root.AssemblyLinearVelocity = frame.LookVector * ride.v
+	root.AssemblyAngularVelocity = Vector3.zero
+end)
+
+-- ---------- hiding ----------
+local function leave(_, input)
+	if input == Enum.UserInputState.Begin then
+		Remotes.Leave:FireServer()
+	end
+	return Enum.ContextActionResult.Sink
+end
+local hidden, peek = nil, Vector2.zero
+me:GetAttributeChangedSignal("Hidden"):Connect(function()
+	hidden = me:GetAttribute("Hidden")
+	peek = Vector2.zero
+	for _, hide in workspace.Hides:GetChildren() do
+		hide.HidePrompt.Enabled = hidden == nil
+	end
+	if hidden then
+		if torchOn then
+			toggle(nil, Enum.UserInputState.Begin)
+		end
+		task.delay(0.3, function()
+			if hidden then
+				ContextActionService:BindActionAtPriority("Leave", leave, true, 3000, Enum.KeyCode.E, Enum.KeyCode.Space, Enum.KeyCode.ButtonX)
+				ContextActionService:SetTitle("Leave", "Out")
+				Screen.hint(if UserInputService.KeyboardEnabled then "E  come out" else "", 4)
+			end
+		end)
+	else
+		ContextActionService:UnbindAction("Leave")
+	end
+end)
+
+-- ---------- getting caught ----------
+local scare
+Remotes.Caught.OnClientEvent:Connect(function(lasted, best)
+	local root = body()
+	local from = if hidden then Layout.cabins[hidden] * CFrame.new(0, 5, 1.6) elseif root then CFrame.new(root.Position + Vector3.new(0, 1.8, 0)) else workspace.CurrentCamera.CFrame
+	local to = Vector3.new(Duck.at.X - from.X, 0, Duck.at.Z - from.Z)
+	scare = { since = os.clock(), eye = CFrame.lookAlong(from.Position, if to.Magnitude > 0.1 then to.Unit else Vector3.zAxis) }
+	Mood.play("Scream", 1)
+	task.wait(Config.CatchSeconds - 0.55)
+	Screen.caught(lasted, best)
+	task.wait(0.9)
+	Mood.stop("Scream")
+	scare = nil
+	hidden = nil
+	task.wait(1.9)
+	Screen.open(1.2)
+end)
+
+-- ---------- camera ----------
+local eyes = RaycastParams.new()
+eyes.FilterType = Enum.RaycastFilterType.Include
+eyes.FilterDescendantsInstances = { solids.Wall }
+
+local field, free, shake = 70, true, 0
+local look = CFrame.identity
+
+local function along(s, down)
+	if s < 0 then
+		local at, ahead = Ride.at(0)
+		return at + ahead * s + Vector3.new(0, -down, 0)
+	end
+	return Ride.frame(s, ride.v, down).Position
+end
+
+RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	local t = os.clock()
+	local camera = workspace.CurrentCamera
+	local root, humanoid, character = body()
+	local wantField = 70
+	local chased = root ~= nil and workspace.Soggy:GetAttribute("Target") == me.UserId and not scare
+	local scareFrame
+
+	local held = scare or hidden or ride
+	if held and free then
+		free = false
+		camera.CameraType = Enum.CameraType.Scriptable
+	elseif not held and not free then
+		free = true
+		camera.CameraType = Enum.CameraType.Custom
+	end
+
+	if scare then
+		local x = math.min(1, (t - scare.since) / 0.28)
+		local jolt = 0.16 * (1 - math.min(1, (t - scare.since) / 1.6))
+		camera.CFrame = scare.eye * CFrame.new(math.random() * jolt, math.random() * jolt, 0) * CFrame.Angles(0, 0, math.noise(t * 14, 2, 0.5) * 0.12)
+		scareFrame = scare.eye * CFrame.new(0, -7.5, -14 + 7.4 * (1 - (1 - x) ^ 3)) * CFrame.Angles(0, math.pi, 0)
+		wantField = 62
+	elseif hidden then
+		local cabin = Layout.cabins[hidden]
+		local mouse = UserInputService:GetMouseLocation() / camera.ViewportSize * 2 - Vector2.one
+		if UserInputService.MouseEnabled then
+			peek = peek:Lerp(Vector2.new(math.clamp(mouse.X, -1, 1), math.clamp(mouse.Y, -1, 1)), 1 - math.exp(-7 * dt))
+		end
+		camera.CFrame = cabin * CFrame.new(peek.X * 0.8, 5.5 + math.sin(t * 1.9) * 0.05, -1.75) * CFrame.Angles(0, -peek.X * 0.6, 0) * CFrame.Angles(-peek.Y * 0.25, 0, 0)
+	elseif ride then
+		local goal = CFrame.lookAt(along(ride.s - 8.5, -1.3), along(ride.s + 7, 0.6))
+		look = if t - ride.since < 0.5 then camera.CFrame:Lerp(goal, 1 - math.exp(-9 * dt)) else goal
+		camera.CFrame = look
+		wantField = 70 + ride.v * 0.55
+	elseif root then
+		-- look over the shoulder, and keep walls between you and the camera out of the way
+		local focus = camera.Focus.Position
+		local far = (camera.CFrame.Position - focus).Magnitude
+		if far > 1 then
+			camera.CFrame *= CFrame.new(math.clamp((far - 1) / 4, 0, 1) * 2.1, 0.5, 0)
+			local back = camera.CFrame.Position - focus
+			local hit = workspace:Raycast(focus, back, eyes)
+			if hit then
+				camera.CFrame = camera.CFrame.Rotation + (hit.Position - back.Unit * 0.4)
+			end
+		end
+		breathe(dt, humanoid)
+		if chased then
+			wantField = 76
+		end
+	end
+	field += (wantField - field) * (1 - math.exp(-6 * dt))
+	camera.FieldOfView = field
+
+	Duck.draw(dt, t, scareFrame)
+	local here = if root then root.Position else camera.CFrame.Position
+	Mood.update(dt, t, Duck.at, here, chased, ride ~= nil)
+
+	-- the ground trembles when he runs close to you
+	if not scare and Duck.state == "Chase" and Duck.pace > 8 then
+		shake = math.clamp(1 - (Duck.at - here).Magnitude / 40, 0, 1)
+		camera.CFrame *= CFrame.Angles(math.noise(t * 16, 1, 0.5) * 0.02 * shake, math.noise(t * 15, 9, 0.5) * 0.02 * shake, 0)
+	end
+
+	if character then
+		for _, part in character:GetChildren() do
+			if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" and (scare or hidden) then
+				part.LocalTransparencyModifier = 1
+			end
+		end
+	end
+	for _, player in Players:GetPlayers() do
+		local tool = player.Character and player.Character:FindFirstChild("Flashlight")
+		if tool and not dressed[tool] then
+			task.spawn(dress, tool, player == me)
+		end
+	end
+
+	-- my flashlight follows the camera, a little late, like a real hand
+	local from = if root then root.CFrame * Vector3.new(1.1, 0.9, -2.5) else camera.CFrame.Position
+	if ride then
+		from = along(ride.s + 4.5, 1)
+	end
+	glow.Enabled = ride ~= nil
+	local aim = CFrame.lookAlong(from, camera.CFrame.LookVector)
+	beam.CFrame = beam.CFrame.Rotation:Lerp(aim.Rotation, 1 - math.exp(-14 * dt)) + from
+	local close = (Duck.at - here).Magnitude < 24 and Duck.state ~= "Statue"
+	local power = if close and math.noise(t * 17, 5, 0.1) > 0.12 then 0.2 else 1
+	strong.Enabled = (torchOn and not hidden) or scare ~= nil
+	wide.Enabled = strong.Enabled
+	strong.Brightness, wide.Brightness = 7 * power, 1.1 * power
+	if scare then
+		beam.CFrame = scare.eye * CFrame.new(0.6, -0.7, 2.5)
+		strong.Brightness, wide.Brightness = 2.5, 1.6
+	end
+end)
+
+if problem then
+	warn("Soggy's Splash Park: " .. tostring(problem))
+	Screen.problem()
+	task.wait(9)
+end
+Screen.open(2.2)
+task.wait(1.5)
+if Screen.keys() then
+	Screen.hint(Screen.keys(), 9)
+end

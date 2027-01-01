@@ -1,0 +1,164 @@
+-- Packs the map, the models and all the code into SoggysSplashPark.rbxl.
+-- Run from this game's folder:  lune run tools/build     (after python art/make_models.py)
+
+local fs = require("@lune/fs")
+local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
+local env = require("./env")
+
+local Vector3, CFrame, Color3, Enum = roblox.Vector3, roblox.CFrame, roblox.Color3, roblox.Enum
+local NumberSequence, NumberRange, NumberSequenceKeypoint, ColorSequence = roblox.NumberSequence, roblox.NumberRange, roblox.NumberSequenceKeypoint, roblox.ColorSequence
+local game = roblox.Instance.new("DataModel")
+local layout = serde.decode("json", fs.readFile("art/layout.json"))
+local models = serde.decode("json", fs.readFile("art/models.json"))
+
+local function add(class, name, parent, props)
+	local object = roblox.Instance.new(class)
+	object.Name = name
+	for key, value in props or {} do
+		object[key] = value
+	end
+	object.Parent = parent
+	return object
+end
+local function vector(t)
+	return Vector3.new(t[1], t[2], t[3])
+end
+local function ghost(name, parent, size, at)
+	return add("Part", name, parent, { Size = size, CFrame = at, Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
+end
+
+local workspace = game:GetService("Workspace")
+workspace.StreamingEnabled = false -- the map is small, so every player can have all of it
+
+-- what players stand on and bump into (the models are only for looks)
+local solids = add("Folder", "Solids", workspace)
+local kinds = { Wall = add("Folder", "Wall", solids), Rail = add("Folder", "Rail", solids), Tube = add("Folder", "Tube", solids) }
+for _, s in layout.solids do
+	local part = ghost(s.kind, kinds[s.kind], vector(s.size), CFrame.new(vector(s.at)) * CFrame.Angles(0, math.rad(s.turn[2]), 0) * CFrame.Angles(math.rad(s.turn[1]), 0, 0))
+	part.CanCollide, part.CanQuery = true, true
+end
+add("SpawnLocation", "Start", workspace, { Size = Vector3.new(14, 0.2, 8), CFrame = CFrame.new(-77, 0.1, 0) * CFrame.Angles(0, math.rad(-90), 0), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, Duration = 0, Neutral = true })
+
+-- Soggy: only his place. The client draws the rest.
+local soggy = ghost("Soggy", workspace, Vector3.one, CFrame.new(-16, -2, 0) * CFrame.Angles(0, math.rad(90), 0))
+soggy:SetAttribute("State", "Statue")
+soggy:SetAttribute("Target", 0)
+
+-- cabins to hide in
+local hides = add("Folder", "Hides", workspace)
+for i, c in layout.cabins do
+	local at = CFrame.new(c[1], 0, c[2]) * CFrame.Angles(0, math.rad(c[3]), 0)
+	local spot = ghost("Hide" .. i, hides, Vector3.one, at * CFrame.new(0, 4, -3.2))
+	spot:SetAttribute("Cabin", i)
+	add("ProximityPrompt", "HidePrompt", spot, { ActionText = "Hide", ObjectText = "", HoldDuration = 0.25, MaxActivationDistance = 8, RequiresLineOfSight = false, KeyboardKeyCode = Enum.KeyCode.E })
+end
+
+-- lights
+local lights = add("Folder", "Lights", workspace)
+for i, l in layout.lamps do
+	local at = CFrame.new(l[1], 0, l[2]) * CFrame.Angles(0, math.rad(l[3]), 0) * CFrame.new(0, 15, -3.2)
+	local post = ghost("Lamp" .. i, lights, Vector3.new(0.5, 0.5, 0.5), CFrame.new(at.Position))
+	post:SetAttribute("Lamp", i)
+	add("SpotLight", "Light", post, { Face = Enum.NormalId.Bottom, Angle = 118, Range = 38, Brightness = 5, Color = Color3.fromRGB(255, 190, 112), Shadows = true })
+	local a = add("Attachment", "A", post, { CFrame = CFrame.new(0, -0.1, 0) })
+	local b = add("Attachment", "B", post, { CFrame = CFrame.new(0, -14, 0) })
+	add("Beam", "Cone", post, { Attachment0 = a, Attachment1 = b, Width0 = 1.8, Width1 = 17, FaceCamera = true, LightEmission = 1, LightInfluence = 0, Segments = 1, Color = ColorSequence.new(Color3.fromRGB(255, 196, 120)), Transparency = NumberSequence.new(0.84, 1) })
+end
+for name, s in { SignTop = { 31, { 80, 255, 225 }, 3.2 }, SignBottom = { 22, { 255, 80, 125 }, 2 } } do
+	local sign = ghost(name, lights, Vector3.one, CFrame.new(72, s[1], 31))
+	add("PointLight", "Light", sign, { Range = 56, Brightness = s[3], Color = Color3.fromRGB(s[2][1], s[2][2], s[2][3]) })
+end
+
+-- low mist in the pool and drifting fog on the deck
+local function mist(name, size, at, rate, big, clear)
+	local part = ghost(name, workspace, size, CFrame.new(at))
+	add("ParticleEmitter", "Mist", part, {
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Rate = rate, Lifetime = NumberRange.new(9, 15), Speed = NumberRange.new(0.3, 1.1),
+		SpreadAngle = roblox.Vector2.new(180, 20), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-6, 6), Size = NumberSequence.new(big),
+		Color = ColorSequence.new(Color3.fromRGB(122, 148, 140)), LightInfluence = 0.9, LightEmission = 0,
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, clear), NumberSequenceKeypoint.new(0.7, clear), NumberSequenceKeypoint.new(1, 1) }),
+	})
+end
+mist("PoolMist", Vector3.new(74, 1, 46), Vector3.new(-4, -6.5, 0), 9, 13, 0.9)
+mist("DeckMist", Vector3.new(160, 1, 120), Vector3.new(-4, 1.5, -6), 9, 18, 0.94)
+local drops = ghost("Splash", workspace, Vector3.new(5, 0.2, 5), CFrame.new(0, -50, 0))
+add("ParticleEmitter", "Drops", drops, {
+	Texture = "rbxasset://textures/particles/smoke_main.dds", Enabled = false, Lifetime = NumberRange.new(0.5, 1.1), Speed = NumberRange.new(12, 26), SpreadAngle = roblox.Vector2.new(38, 38),
+	Acceleration = Vector3.new(0, -60, 0), Size = NumberSequence.new(0.9, 0.2), Color = ColorSequence.new(Color3.fromRGB(150, 190, 150)), Transparency = NumberSequence.new(0.35, 1), LightInfluence = 1,
+})
+
+-- shared things
+local storage = game:GetService("ReplicatedStorage")
+local map = {}
+for _, key in { "path", "patrol", "cabins", "lamps", "joints", "places", "walk", "water", "pool", "tube", "top" } do
+	map[key] = layout[key]
+end
+local packed = serde.encode("json", map)
+assert(#packed < 199000, "the map text is too long for one StringValue")
+add("StringValue", "Map", storage, { Value = packed })
+env.scripts("src/shared", add("Folder", "Shared", storage))
+local remotes = add("Folder", "Remotes", storage)
+for _, name in { "Torch", "Leave", "Caught" } do
+	add("RemoteEvent", name, remotes)
+end
+local folder = add("Folder", "Models", storage)
+for name, m in models do
+	local data = add("Folder", name, folder)
+	data:SetAttribute("Center", vector(m.center))
+	data:SetAttribute("Size", vector(m.size))
+	data:SetAttribute("Points", m.points)
+	data:SetAttribute("Triangles", m.triangles)
+	data:SetAttribute("Material", m.material)
+	if m.joint then
+		data:SetAttribute("Joint", m.joint)
+	end
+	if m.copies then
+		data:SetAttribute("Copies", true)
+	end
+	if m.held then
+		data:SetAttribute("Held", true)
+	end
+	for i = 1, math.ceil(#m.data / 180000) do
+		add("StringValue", tostring(i), data, { Value = string.sub(m.data, (i - 1) * 180000 + 1, i * 180000) })
+	end
+end
+local tool = add("Tool", "Flashlight", storage, { CanBeDropped = false, ToolTip = "" })
+local handle = add("Part", "Handle", tool, { Size = Vector3.new(0.4, 0.4, 1.6), Transparency = 1, CanCollide = false, CanQuery = false, Massless = true, CastShadow = false })
+add("SpotLight", "Light", handle, { Face = Enum.NormalId.Front, Angle = 46, Range = 50, Brightness = 5, Color = Color3.fromRGB(255, 244, 222), Shadows = false })
+
+env.scripts("src/server", game:GetService("ServerScriptService"))
+local starter = game:GetService("StarterPlayer")
+env.scripts("src/client", add("StarterPlayerScripts", "StarterPlayerScripts", starter))
+starter.CharacterWalkSpeed = 12
+starter.CameraMinZoomDistance = 0.5
+starter.CameraMaxZoomDistance = 9
+starter.EnableMouseLockOption = false
+
+-- night
+local lighting = game:GetService("Lighting")
+lighting.ClockTime = 0.4
+lighting.GeographicLatitude = 30
+lighting.Brightness = 1.1
+lighting.Ambient = Color3.fromRGB(20, 25, 34)
+lighting.OutdoorAmbient = Color3.fromRGB(34, 42, 58)
+lighting.ExposureCompensation = 0.35
+lighting.EnvironmentDiffuseScale = 0.35
+lighting.EnvironmentSpecularScale = 0.6
+lighting.GlobalShadows = true
+-- the newest name for "make light and shadow look real", and the older one
+local real = pcall(function()
+	lighting.LightingStyle = Enum.LightingStyle.Realistic
+	lighting.PrioritizeLightingQuality = true
+end)
+local older = pcall(function()
+	lighting.Technology = Enum.Technology.Future
+end)
+assert(real or older, "could not turn on real lighting")
+add("Sky", "Sky", lighting, { StarCount = 900, MoonAngularSize = 9, CelestialBodiesShown = true })
+add("Atmosphere", "Atmosphere", lighting, { Density = 0.4, Offset = 0, Color = Color3.fromRGB(64, 84, 96), Decay = Color3.fromRGB(20, 30, 38), Glare = 0, Haze = 2.2 })
+add("BloomEffect", "Bloom", lighting, { Intensity = 0.7, Size = 30, Threshold = 1.3 })
+add("ColorCorrectionEffect", "Color", lighting, { Saturation = -0.12, Contrast = 0.08 })
+
+fs.writeFile("SoggysSplashPark.rbxl", roblox.serializePlace(game))
+print("Built SoggysSplashPark.rbxl", "lighting: " .. (if real then "new" else "-") .. " " .. (if older then "older" else "-"))
