@@ -13,11 +13,19 @@ Et Roblox-spill: 3 mot 3 ishockey med superkrefter, og en vinterby som lobby.
 | F | Uten pucken: takle. Med pucken: drible til siden |
 | Q | Superkraft |
 
+**Etter et mål:** scoreren feirer, og så vises målet en gang til i sakte film.
+
+**Mynter, rank og oppdrag:** du får mynter og poeng for mål, pasninger og seire. Mynter brukes i **GEAR** (køller, hjelmer, drakter, puckspor og feiringer). Poeng gir rank fra Bronze til Legend, og den vises over hodet ditt. **QUESTS** gir tre nye oppdrag hver dag. En spin har også 10 % sjanse for en ny feiring. Ingenting koster Robux.
+
+**Baner:** hver kamp spilles på et nytt sted: stadion, frossen innsjø, bytak eller piratskip.
+
+**Minispill i byen:** gå til en av bodene og trykk E. **TARGET SHOOT** (skyt på blinker i 30 sekunder) og **ICE RACE** (to runder på skøyter, opptil 8 venner).
+
 **Navn og kommentator:** du velger et navn når du blir med, og kommentatoren roper det. Roblox lager stemmen mens du spiller. Replikkene ligger i `src/Commentator.luau`, og stemmen velger du i `Config` (`VOICE`). Hører du ingenting, må spillet publiseres til Roblox først (File > Publish to Roblox).
 
 **Endre tall** (fart, sjanser, kamptid): `ReplicatedStorage > Shared > Config` i Studio, eller `src/Config.luau` her.
 
-**Kodefiler:** `Sim` (hockeyreglene: skøyting, kollisjoner, puck, mål, roboter), `Rig` (spillerne og animasjonene), `Net` (pakker kampen til små meldinger), `Server` (kamper, lobby, lagring), `Client` (kamera, knapper, effekter), `HUD` (alt på skjermen), `tools/build` (modellene og banen).
+**Kodefiler:** `Sim` (hockeyreglene: skøyting, kollisjoner, puck, mål, roboter), `Rig` (spillerne og animasjonene), `Net` (pakker kampen til små meldinger), `Server` (kamper, lobby, lagring), `Client` (kamera, knapper, effekter), `HUD` (alt på skjermen), `Menus` (butikk, oppdrag, rank), `Progress` (mynter, poeng, kjøp), `Games` og `Arcade` (minispillene: server og skjerm), `Look` (bygger spillerne), `Rinks` (bytter bane), `tools/build` og `tools/rinks` (modellene og banene).
 
 Bygge og teste med [Lune](https://github.com/lune-org/lune), fra denne mappen:
 

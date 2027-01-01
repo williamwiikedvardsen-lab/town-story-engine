@@ -57,7 +57,9 @@ local F = Enum.NormalId
 -- ------------------------------------------------ rink
 local L, W, K = Config.RINK_X, Config.RINK_Z, Config.CORNER
 local arena = new("Model", workspace, { Name = "Arena" })
-local world = new("Model", workspace, { Name = "World" })
+local world = new("Model", workspace, { Name = "World" }) -- the ground
+local top = new("Model", workspace, { Name = "StadiumTop" }) -- roofs and floodlights: put away at the other rinks
+local nature = new("Model", workspace, { Name = "Nature" }) -- so are the trees, the village and the mountains
 local ICE = rgb(238, 248, 253)
 local NAVY, STEEL, SEAT, BULB = rgb(30, 42, 66), rgb(74, 90, 116), rgb(52, 68, 98), rgb(255, 224, 150)
 local glow = { CanCollide = false, CastShadow = false, CanQuery = false }
@@ -185,7 +187,7 @@ end
 
 -- ------------------------------------------------ nature and building blocks
 local function tree(x, z, h, y, lit)
-	local m = new("Model", world, { Name = "Pine" })
+	local m = new("Model", nature, { Name = "Pine" })
 	y = (y or 0) - 0.7
 	local a, b = rgb(38, 104, 92), rgb(58, 132, 104)
 	disc(m, "Trunk", h * 0.1, h * 0.3, V(x, y + h * 0.12, z), DARKWOOD, M.Wood, glow)
@@ -203,7 +205,7 @@ local function tree(x, z, h, y, lit)
 	ball(m, "Top", h * 0.1, V(x, y + h * 1.06, z), lit and GOLD or SNOW, lit and M.Neon or nil)
 end
 local function mound(x, z, a, b, h)
-	ball(world, "Mound", 0, V(x, -0.9, z), SNOW, M.Snow, V(a, h, b))
+	ball(nature, "Mound", 0, V(x, -0.9, z), SNOW, M.Snow, V(a, h, b))
 end
 local function person(parent, x, y, z, yaw, shirt, skin, hat)
 	local f = new("Model", parent, { Name = "Fan" })
@@ -279,23 +281,23 @@ for _, g in around(28) do -- the wall behind the two ends
 end
 for _, t in { -1, 1 } do -- the two long sides have a roof
 	local back, half = t * (W + 35), L - K
-	part(arena, "BackWall", V(2 * half, 27, 1), C(0, 12.5, back), NAVY, nil, { CastShadow = false })
+	part(top, "BackWall", V(2 * half, 27, 1), C(0, 12.5, back), NAVY, nil, { CastShadow = false })
 	local roof = C(0, 28.5, t * (W + 21)) * CFrame.Angles(t * math.rad(-7), 0, 0)
-	part(arena, "RoofSnow", V(2 * half + 2, 1.3, 32), roof * C(0, 1, 0), SNOW, M.Snow, decor)
+	part(top, "RoofSnow", V(2 * half + 2, 1.3, 32), roof * C(0, 1, 0), SNOW, M.Snow, decor)
 	for _, s in { -1, 1 } do
 		local color = s < 0 and RED or BLUE
-		part(arena, "Roof", V(half + 2, 1, 34), roof * C(s * (half + 2) / 2, 0, 0), color, nil, { CastShadow = false })
-		part(arena, "SideCap", V(1, 29, 24), C(s * half, 12.5, t * (W + 23.5)), NAVY, nil, { CastShadow = false })
-		part(arena, "SideStripe", V(1.3, 2, 24.2), C(s * half, 21, t * (W + 23.5)), color, nil, decor)
+		part(top, "Roof", V(half + 2, 1, 34), roof * C(s * (half + 2) / 2, 0, 0), color, nil, { CastShadow = false })
+		part(top, "SideCap", V(1, 29, 24), C(s * half, 12.5, t * (W + 23.5)), NAVY, nil, { CastShadow = false })
+		part(top, "SideStripe", V(1.3, 2, 24.2), C(s * half, 21, t * (W + 23.5)), color, nil, decor)
 		-- the big sign along the edge of the roof, with warm lamps under it
 		local front = t * (W + 3.8)
-		local ribbon = part(arena, "Ribbon", V(half + 1.6, 3, 0.8), C(s * (half + 1.6) / 2, 25.6, front), NAVY, nil, decor)
+		local ribbon = part(top, "Ribbon", V(half + 1.6, 3, 0.8), C(s * (half + 1.6) / 2, 25.6, front), NAVY, nil, decor)
 		words(ribbon, t > 0 and F.Front or F.Back, s < 0 and "GO RED!    GO RED!    GO RED!" or "GO BLUE!    GO BLUE!    GO BLUE!", s < 0 and rgb(255, 120, 110) or rgb(130, 196, 255))
-		part(arena, "RibbonTrim", V(half + 1.6, 0.35, 1), C(s * (half + 1.6) / 2, 27.2, front), color, M.Neon, decor)
-		for i = 0, 10 do ball(arena, "RoofLight", 1, V(s * (3 + i * 6.4), 23.6, front), BULB, M.Neon).CastShadow = false end
+		part(top, "RibbonTrim", V(half + 1.6, 0.35, 1), C(s * (half + 1.6) / 2, 27.2, front), color, M.Neon, decor)
+		for i = 0, 10 do ball(top, "RoofLight", 1, V(s * (3 + i * 6.4), 23.6, front), BULB, M.Neon).CastShadow = false end
 		for i = 0, 2 do -- banners on the wall behind the fans
-			part(arena, "WallBanner", V(8, 8, 0.3), C(s * (12 + i * 22), 20.5, back - t * 0.8), i % 2 == 0 and color or CREAM, M.Fabric, decor)
-			ball(arena, "WallPuck", 0, V(s * (12 + i * 22), 20.5, back - t * 1), i % 2 == 0 and CREAM or color, nil, V(4.4, 4.4, 0.4)).CastShadow = false
+			part(top, "WallBanner", V(8, 8, 0.3), C(s * (12 + i * 22), 20.5, back - t * 0.8), i % 2 == 0 and color or CREAM, M.Fabric, decor)
+			ball(top, "WallPuck", 0, V(s * (12 + i * 22), 20.5, back - t * 1), i % 2 == 0 and CREAM or color, nil, V(4.4, 4.4, 0.4)).CastShadow = false
 		end
 	end
 end
@@ -351,17 +353,17 @@ for _, s in { -1, 1 } do
 	pane("ScoreBlue", 15, 9.6, 25.4, s * 17, BLUE, "0", CREAM, "Blue")
 	for _, y in { 19, 37 } do part(arena, "BoardGlow", V(0.5, 0.4, 54), C(front, y, 0), GOLD, M.Neon, decor) end
 	for _, t in { -1, 1 } do -- floodlights
-		disc(arena, "LampPole", 1.6, 58, V(s * 122, 28, t * 78), STEEL, M.Metal, glow)
-		local head = part(arena, "LampHead", V(2, 9, 14), CFrame.lookAt(V(s * 121, 58, t * 77), V(0, 0, 0)) * CFrame.Angles(0, math.pi / 2, 0), NAVY, M.Metal, decor)
+		disc(top, "LampPole", 1.6, 58, V(s * 122, 28, t * 78), STEEL, M.Metal, glow)
+		local head = part(top, "LampHead", V(2, 9, 14), CFrame.lookAt(V(s * 121, 58, t * 77), V(0, 0, 0)) * CFrame.Angles(0, math.pi / 2, 0), NAVY, M.Metal, decor)
 		for a = -1, 1 do for b = -1, 1, 2 do
-			local p = disc(arena, "Bulb", 3.4, 0.5, V(0, 0, 0), rgb(255, 246, 220), M.Neon, decor)
+			local p = disc(top, "Bulb", 3.4, 0.5, V(0, 0, 0), rgb(255, 246, 220), M.Neon, decor)
 			p.CFrame = head.CFrame * C(1.1, b * 2, a * 4.2)
 		end end
 	end
 	for _ = 1, 10 do mound(s * (138 + math.random() * 40), (math.random() * 2 - 1) * 90, 18 + math.random() * 24, 18 + math.random() * 20, 5 + math.random() * 5) end
 	-- a ski village on the hills
 	local hills = { { 228, -62, 150, 52, 110 }, { 236, 50, 170, 64, 120 } }
-	for _, h in hills do ball(world, "Hill", 0, V(s * h[1], -2, h[2]), SNOW, M.Snow, V(h[3], h[4], h[5])).CastShadow = false end
+	for _, h in hills do ball(nature, "Hill", 0, V(s * h[1], -2, h[2]), SNOW, M.Snow, V(h[3], h[4], h[5])).CastShadow = false end
 	local function ground(hx, z)
 		local y = 0
 		for _, h in hills do
@@ -375,13 +377,13 @@ for _, s in { -1, 1 } do
 		local y = ground(hx, z)
 		local cf = CFrame.lookAt(V(s * hx, y, z), V(0, y, z * 0.4))
 		local wall = ({ rgb(178, 92, 66), rgb(206, 140, 78), rgb(126, 84, 62) })[i % 3 + 1]
-		part(world, "Hut", V(13, 9, 11), cf * C(0, 3, 0), wall, M.WoodPlanks, decor)
+		part(nature, "Hut", V(13, 9, 11), cf * C(0, 3, 0), wall, M.WoodPlanks, decor)
 		for _, q in { -1, 1 } do
-			part(world, "HutRoof", V(10.6, 1.2, 13.4), cf * C(q * 3.9, 10.2, 0) * CFrame.Angles(0, 0, q * -0.72), SNOW, M.Snow, decor)
-			part(world, "HutWindow", V(2.8, 3, 0.3), cf * C(q * 3.4, 4.2, -5.6), rgb(255, 206, 110), M.Neon, decor)
+			part(nature, "HutRoof", V(10.6, 1.2, 13.4), cf * C(q * 3.9, 10.2, 0) * CFrame.Angles(0, 0, q * -0.72), SNOW, M.Snow, decor)
+			part(nature, "HutWindow", V(2.8, 3, 0.3), cf * C(q * 3.4, 4.2, -5.6), rgb(255, 206, 110), M.Neon, decor)
 		end
-		part(world, "HutGable", V(7.4, 7.4, 10.8), cf * C(0, 7.3, 0) * CFrame.Angles(0, 0, math.pi / 4), wall, M.WoodPlanks, decor)
-		part(world, "HutDoor", V(2.4, 5, 0.3), cf * C(0, 2.6, -5.6), DARKWOOD, M.Wood, decor)
+		part(nature, "HutGable", V(7.4, 7.4, 10.8), cf * C(0, 7.3, 0) * CFrame.Angles(0, 0, math.pi / 4), wall, M.WoodPlanks, decor)
+		part(nature, "HutDoor", V(2.4, 5, 0.3), cf * C(0, 2.6, -5.6), DARKWOOD, M.Wood, decor)
 	end
 	for i = 1, 26 do
 		local hx, z = 160 + math.random() * 74, (math.random() * 2 - 1) * 108
@@ -389,12 +391,12 @@ for _, s in { -1, 1 } do
 	end
 	-- ski lift
 	local a, b = V(s * 176, 40, -104), V(s * 214, 62, 104)
-	part(world, "LiftRope", V(0.35, 0.35, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), INK, M.Metal, decor)
+	part(nature, "LiftRope", V(0.35, 0.35, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), INK, M.Metal, decor)
 	for i = 0, 7 do
 		local p = a:Lerp(b, (i + 0.5) / 8)
-		part(world, "LiftArm", V(0.4, 4, 0.4), C(p.X, p.Y - 2, p.Z), INK, M.Metal, decor)
-		part(world, "LiftCar", V(4.6, 4.6, 6), C(p.X, p.Y - 6, p.Z), i % 2 == 0 and RED or GOLD, nil, decor)
-		part(world, "LiftWindow", V(4.8, 1.8, 5), C(p.X, p.Y - 5.4, p.Z), rgb(255, 232, 180), M.Neon, decor)
+		part(nature, "LiftArm", V(0.4, 4, 0.4), C(p.X, p.Y - 2, p.Z), INK, M.Metal, decor)
+		part(nature, "LiftCar", V(4.6, 4.6, 6), C(p.X, p.Y - 6, p.Z), i % 2 == 0 and RED or GOLD, nil, decor)
+		part(nature, "LiftWindow", V(4.8, 1.8, 5), C(p.X, p.Y - 5.4, p.Z), rgb(255, 232, 180), M.Neon, decor)
 	end
 	for i = -9, 9 do tree(i * 15 + math.random() * 8 + s * 4, -(112 + math.random() * 46), 20 + math.random() * 18) end
 end
@@ -408,9 +410,9 @@ for i = 1, 30 do
 	local turn = CFrame.Angles(0, math.random() * 6, 0)
 	local y = -size * (0.25 + math.random() * 0.2)
 	local x, z = math.cos(a) * r, 100 + math.sin(a) * r
-	part(world, "Mountain", V(size, size, size), C(x, y, z) * turn * PEAK, ({ rgb(96, 108, 158), rgb(116, 128, 176), rgb(138, 146, 190) })[i % 3 + 1], M.Slate, { CanCollide = false, CastShadow = false })
+	part(nature, "Mountain", V(size, size, size), C(x, y, z) * turn * PEAK, ({ rgb(96, 108, 158), rgb(116, 128, 176), rgb(138, 146, 190) })[i % 3 + 1], M.Slate, { CanCollide = false, CastShadow = false })
 	local cap = size * 0.4
-	part(world, "Peak", V(cap, cap, cap), C(x, y + h - cap * 0.866 + 1.5, z) * turn * PEAK, SNOW, nil, decor)
+	part(nature, "Peak", V(cap, cap, cap), C(x, y + h - cap * 0.866 + 1.5, z) * turn * PEAK, SNOW, nil, decor)
 end
 
 -- ------------------------------------------------ lobby: a little winter town beside the stadium
@@ -623,10 +625,107 @@ for i = 0, 23 do -- invisible edge so nobody walks away
 	local a = i / 24 * 2 * math.pi
 	part(lobby, "Edge", V(24, 60, 1), C(math.cos(a) * 86, 28, LZ + math.sin(a) * 86) * CFrame.Angles(0, -a + math.pi / 2, 0), WHITE, nil, { Transparency = 1, CastShadow = false, CanQuery = false })
 end
+-- mini games: a booth on each side of the path
+for _, t in { -1, 1 } do
+	local cf = CFrame.lookAt(V(t * 31, 0, 131), V(t * 10, 0, LZ))
+	local color = t < 0 and RED or BLUE
+	part(lobby, "BoothFloor", V(18, 1, 14), cf * C(0, -0.3, 0), CREAM)
+	part(lobby, "BoothBack", V(18, 12, 1), cf * C(0, 6, 6), color, nil)
+	for _, x in { -8.5, 8.5 } do part(lobby, "BoothPost", V(1, 13, 1), cf * C(x, 6.3, -6), DARKWOOD, M.Wood) end
+	for i = 0, 5 do part(lobby, "BoothCloth", V(3.1, 0.5, 15), cf * C(-7.7 + i * 3.08, 13.2, 0) * CFrame.Angles(-0.08, 0, 0), i % 2 == 0 and color or CREAM, M.Fabric, decor) end
+	local sgn = part(lobby, "BoothSign", V(18, 4.4, 0.8), cf * C(0, 16, -5.6), INK, nil, decor)
+	words(sgn, F.Front, t < 0 and "TARGET SHOOT" or "ICE RACE", GOLD)
+	for i = 0, 6 do ball(lobby, "BoothLight", 0.8, (cf * C(-8.4 + i * 2.8, 13.2, -7.3)).Position, BULB, M.Neon) end
+	if t < 0 then
+		for i, c in { CREAM, RED, CREAM, RED } do disc(lobby, "BigTarget", 9 - i * 2, 0.4, V(0, 0, 0), c, nil, decor).CFrame = cf * C(0, 6, 5.4 - i * 0.1) * CFrame.Angles(0, math.pi / 2, 0) end
+	else
+		for i = 0, 7 do for q = 0, 4 do part(lobby, "Flag", V(1.5, 1.5, 0.2), cf * C(-5.25 + i * 1.5, 3.4 + q * 1.5, 5.3), (i + q) % 2 == 0 and INK or CREAM, nil, decor) end end
+	end
+	local spot = part(lobby, t < 0 and "TargetSpot" or "RaceSpot", V(6, 5, 2), cf * C(0, 3, -1), RED, nil, { Transparency = 1, CanCollide = false })
+	new("ProximityPrompt", spot, { Name = "PlayPrompt", ActionText = "Play", ObjectText = t < 0 and "Target Shoot" or "Ice Race", MaxActivationDistance = 14, RequiresLineOfSight = false, KeyboardKeyCode = Enum.KeyCode.E, HoldDuration = 0 })
+end
+
+-- ------------------------------------------------ the mini games have their own place, far away
+do
+	local field = new("Model", workspace, { Name = "Field" })
+	local FX, FZ = Config.FIELD[1], Config.FIELD[2]
+	part(field, "FieldGround", V(1300, 4, 900), C(FX + 150, -2.7, FZ), SNOW, M.Snow)
+	local track, smooth = Config.TRACK, {}
+	for i = 1, #track do -- a soft curve through all the points
+		local a, b, c, d = track[(i - 2) % #track + 1], track[i], track[i % #track + 1], track[(i + 1) % #track + 1]
+		for q = 0, 5 do
+			local u = q / 6
+			local function f(k)
+				return 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u ^ 3)
+			end
+			table.insert(smooth, V(FX + f(1), 0, FZ + f(2)))
+		end
+	end
+	local HALF = 13
+	local function near(p, skip) -- how close is the middle of the track, not counting this piece
+		local best = 1e9
+		for i, q in smooth do
+			local gap = math.min((i - skip) % #smooth, (skip - i) % #smooth)
+			if gap > 3 then best = math.min(best, (q - p).Magnitude) end
+		end
+		return best
+	end
+	for i, a in smooth do
+		local b = smooth[i % #smooth + 1]
+		local cf = CFrame.lookAt((a + b) / 2, b)
+		local len = (b - a).Magnitude
+		part(field, "TrackIce", V(HALF * 2, 1, len + 4), cf * C(0, -0.45 + (i % 2) * 0.02, 0), i % 2 == 0 and rgb(196, 230, 248) or rgb(208, 236, 250), nil, { Reflectance = 0.08, CastShadow = false })
+		for _, t in { -1, 1 } do
+			local at = cf * C(t * HALF, 0, 0)
+			if near(at.Position, i) > HALF - 1 then
+				part(field, "TrackWall", V(1.4, 3.2, len + 2.2), at * C(0, 1.4, 0), i % 2 == 0 and RED or CREAM, nil, { CastShadow = false })
+				part(field, "TrackFence", V(1, 40, len + 2.2), at * C(0, 20, 0), CREAM, nil, { Transparency = 1, CastShadow = false, CanQuery = false })
+			end
+		end
+		if i % 6 == 4 then -- arrows on the ice
+			for _, t in { -1, 1 } do part(field, "Arrow", V(1.2, 0.06, 6), cf * C(t * 1.9, 0.12, 0) * CFrame.Angles(0, t * 0.8, 0), GOLD, nil, decor) end
+		end
+	end
+	local s0, s1 = smooth[1], smooth[2]
+	local line = CFrame.lookAt(s0, s1)
+	for i = 0, 12 do for q = 0, 1 do part(field, "StartLine", V(2, 0.06, 2), line * C(-12 + i * 2, 0.14, -3 + q * 2), (i + q) % 2 == 0 and INK or CREAM, nil, decor) end end
+	for _, t in { -1, 1 } do
+		part(field, "ArchPost", V(2.4, 20, 2.4), line * C(t * 15, 9, -2), t < 0 and RED or BLUE, nil, decor)
+		ball(field, "ArchLight", 3.4, (line * C(t * 15, 20.4, -2)).Position, BULB, M.Neon)
+	end
+	for _, f in { F.Back, F.Front } do words(part(field, "ArchSign", V(33, 5.4, 1.6), line * C(0, 17, -2), INK, nil, decor), f, "ICE RACE", GOLD) end
+	math.randomseed(77)
+	for _ = 1, 90 do
+		local x, z = FX - 220 + math.random() * 640, FZ - 190 + math.random() * 380
+		local p = V(x, 0, z)
+		if near(p, -99) > 30 and not (math.abs(x - FX - 300) < 62 and z > FZ - 80 and z < FZ + 90) then tree(x, z, 20 + math.random() * 20, 0, math.random() < 0.15) end
+	end
+	-- the shooting wall
+	local SX = FX + 300
+	part(field, "ShootIce", V(72, 1, 90), C(SX, -0.4, FZ + 20), ICE, nil, { Reflectance = 0.08, CastShadow = false })
+	part(field, "ShootBack", V(64, 30, 2), C(SX, 14, FZ - 24), NAVY, nil, { CastShadow = false })
+	part(field, "ShootTop", V(66, 2, 4), C(SX, 29.6, FZ - 24), SNOW, M.Snow, decor)
+	for i, t in { -1, 1 } do
+		part(field, "ShootSide", V(3, 31, 6), C(SX + t * 33, 14.5, FZ - 23), i == 1 and RED or BLUE, nil, decor)
+		for q = 0, 5 do ball(field, "ShootLight", 1.6, V(SX + t * 33, 3 + q * 5, FZ - 19.4), BULB, M.Neon) end
+		for q = 0, 6 do part(field, "ShootBoard", V(1.4, 4, 10.2), C(SX + t * 36, 1.6, FZ - 14 + q * 10), q % 2 == 0 and CREAM or GOLD, nil, decor) end
+	end
+	words(part(field, "ShootSign", V(50, 7, 1), C(SX, 34, FZ - 23) , INK, nil, decor), F.Back, "TARGET SHOOT", GOLD)
+	part(field, "ShootLine", V(70, 0.06, 1), C(SX, 0.14, FZ + 22), RED, nil, decor)
+end
+
 -- falling snow
 for _, p in { { 0, 70, 0, 230, 140 }, { 0, 60, LZ, 170, 170 } } do
-	local cloud = part(world, "SnowCloud", V(p[4], 1, p[5]), C(p[1], p[2], p[3]), WHITE, nil, { Transparency = 1, CanCollide = false, CanQuery = false, CastShadow = false })
+	local cloud = part(nature, "SnowCloud", V(p[4], 1, p[5]), C(p[1], p[2], p[3]), WHITE, nil, { Transparency = 1, CanCollide = false, CanQuery = false, CastShadow = false })
 	new("ParticleEmitter", cloud, { Name = "Snow", Rate = 90, Lifetime = R.NumberRange.new(9, 12), Speed = R.NumberRange.new(6, 9), EmissionDirection = F.Bottom, Size = R.NumberSequence.new(0.35), SpreadAngle = R.Vector2.new(18, 18), LightInfluence = 0.4, Texture = "rbxasset://textures/particles/sparkles_main.dds" })
+end
+
+-- ------------------------------------------------ the other rinks wait in the storage
+local storage = new("Folder", S("ReplicatedStorage"), { Name = "Rinks" })
+require("./rinks")({ V = V, C = C, M = M, rgb = rgb, part = part, disc = disc, ball = ball, words = words, wedge = wedge, new = new, Enum = Enum, F = F, decor = decor, PEAK = PEAK,
+	RED = RED, BLUE = BLUE, CREAM = CREAM, GOLD = GOLD, INK = INK, WOOD = WOOD, DARKWOOD = DARKWOOD, SNOW = SNOW, BULB = BULB }, storage)
+for _, p in storage:GetDescendants() do
+	if p:IsA("BasePart") then p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = false, false, false, false end
 end
 
 -- ------------------------------------------------ puck
@@ -747,28 +846,28 @@ for _, n in { "Action", "Fx", "Profile" } do new("RemoteEvent", remotes, { Name 
 for _, n in { "Input", "Snap" } do new("UnreliableRemoteEvent", remotes, { Name = n }) end -- small and quick: a lost message does not matter
 new("RemoteFunction", remotes, { Name = "Menu" })
 local state = new("Configuration", rs, { Name = "State" })
-for k, v in { Red = 0, Blue = 0, Time = Config.MATCH_SECONDS, Message = "", Sub = "", Waiting = 0, Phase = "Idle", Live = false } do state:SetAttribute(k, v) end
+for k, v in { Red = 0, Blue = 0, Time = Config.MATCH_SECONDS, Message = "", Sub = "", Waiting = 0, Phase = "Idle", Live = false, Replay = false, Rink = "Stadium" } do state:SetAttribute(k, v) end
 local shared = new("Folder", rs, { Name = "Shared" })
-for _, n in { "Config", "Spins", "Sim", "Rig", "Net", "Commentator", "HUD" } do new("ModuleScript", shared, { Name = n, Source = fs.readFile(`src/{n}.luau`) }) end
+for _, n in { "Config", "Spins", "Progress", "Games", "Sim", "Rig", "Net", "Commentator", "HUD", "Look", "Menus", "Arcade", "Rinks" } do new("ModuleScript", shared, { Name = n, Source = fs.readFile(`src/{n}.luau`) }) end
 new("Script", S("ServerScriptService"), { Name = "Server", Source = fs.readFile("src/Server.server.luau") })
 new("LocalScript", new("StarterPlayerScripts", sp, { Name = "StarterPlayerScripts" }), { Name = "Client", Source = fs.readFile("src/Client.client.luau") })
 
 -- big things beside the rink throw no shadow, so the ice stays clean and the puck is easy to see
 for _, p in workspace:GetDescendants() do
-	if p:IsA("BasePart") and (p:IsDescendantOf(world) or p.Name:match("^Gate") or p.Name:match("^Front") or p.Name == "Board" or p.Name == "GlassPost") then p.CastShadow = false end
+	if p:IsA("BasePart") and (p:IsDescendantOf(world) or p:IsDescendantOf(nature) or p.Name:match("^Gate") or p.Name:match("^Front") or p.Name == "Board" or p.Name == "GlassPost") then p.CastShadow = false end
 end
 fs.writeFile("SlapshotLegends.rbxl", R.serializePlace(game))
 
 -- parts list for the preview pictures
 if process.args[1] then
 	local out = {}
-	for _, src in { workspace, icons } do
+	for _, src in { workspace, icons, storage } do
 		for _, p in src:GetDescendants() do
 			if p:IsA("BasePart") then
 				local mesh, sg = p:FindFirstChildOfClass("SpecialMesh"), p:FindFirstChildOfClass("SurfaceGui")
 				local label = sg and sg:FindFirstChildOfClass("TextLabel")
 				if p.Transparency < 1 or label then
-					table.insert(out, { n = p.Name, g = p.Parent.Name, s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { p.CFrame:GetComponents() }, k = { p.Color.R, p.Color.G, p.Color.B }, m = p.Material.Name, t = p.Transparency, sh = p.CastShadow,
+					table.insert(out, { n = p.Name, g = p.Parent.Name, top = (function() local o = p; while o.Parent and o.Parent ~= src do o = o.Parent end return o.Name end)(), s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { p.CFrame:GetComponents() }, k = { p.Color.R, p.Color.G, p.Color.B }, m = p.Material.Name, t = p.Transparency, sh = p.CastShadow,
 						shape = mesh and mesh.MeshType.Name or p.ClassName == "WedgePart" and "Wedge" or p.Shape.Name,
 						text = label and label.Text, face = sg and sg.Face.Name, tk = label and { label.TextColor3.R, label.TextColor3.G, label.TextColor3.B } })
 				end

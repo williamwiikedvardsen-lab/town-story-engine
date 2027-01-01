@@ -32,6 +32,7 @@ local LINES = {
 	Left = { " Right in the left corner!", " Into the left side of the net!" },
 	Right = { " Just inside the right post!", " Into the right side of the net!" },
 	Middle = { " Straight down the middle!", " Right past the goalie!" },
+	Again = { " What a goal! Let's see that again!", " Oh my goodness! Watch this one again!", " I can't believe it! Show me that one more time!" },
 	Overtime = { "It's all tied up! Overtime! The next goal wins!" },
 	Win = { "It's all over! {a} wins it, {c}! What a game!" },
 	Tie = { "It's all over, and nobody wins! {c}. What a battle!" },
@@ -183,6 +184,9 @@ function Commentator:goal(team, e, z, red, blue)
 		text ..= ` It's {red} to {blue}!`
 	else
 		text ..= ` {math.max(red, blue)} to {math.min(red, blue)} for {if red > blue then "red" else "blue"}!`
+	end
+	if e and e.team == team and self.random() < 0.6 then
+		text ..= self:pick("Again") -- the replay starts now
 	end
 	self:big(text)
 end

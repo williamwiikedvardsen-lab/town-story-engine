@@ -7,7 +7,7 @@ HUD.INK, HUD.CREAM, HUD.GOLD, HUD.RED, HUD.BLUE = INK, CREAM, GOLD, RED, BLUE
 HUD.PITCH = 268 -- distance between two cards
 local DISPLAY = Font.new("rbxasset://fonts/families/Bangers.json")
 local BODY = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-HUD.FONT = DISPLAY
+HUD.FONT, HUD.BODY = DISPLAY, BODY
 
 function HUD.rgb(c)
 	return rgb(c[1], c[2], c[3])
@@ -55,6 +55,8 @@ local function chunky(parent, name, str, x, y, w, h, color, textColor, size)
 	outline(face, INK, 6)
 	return face
 end
+
+HUD.kit = { make = make, round = round, outline = outline, inkText = inkText, text = text, box = box, chunky = chunky }
 
 -- a real 3D model inside the menu
 function HUD.icon(parent, icons, id, x, y, size)
@@ -114,6 +116,8 @@ function HUD.build(gui, config, icons)
 		return b
 	end
 
+	ui.group, ui.push = group, push -- the other menus use these too
+
 	-- ------------------------------------------------ during a match
 	local top = group("Score", 0.5, 0, 0, 16, 640, 140)
 	local red = outline(round(box(top, 0, 20, 290, 92, RED), 14), INK, 6)
@@ -165,6 +169,19 @@ function HUD.build(gui, config, icons)
 
 	ui.match = { top, pow, act, out, cap }
 
+	-- the replay after a goal
+	ui.bars = {}
+	for i = 0, 1 do
+		ui.bars[i + 1] = make("Frame", gui, { Name = "ReplayBar", AnchorPoint = Vector2.new(0, i), Position = UDim2.fromScale(0, i), Size = UDim2.fromScale(1, 0.1), BackgroundColor3 = INK, BorderSizePixel = 0, Visible = false, ZIndex = 5 })
+	end
+	local rep = group("ReplayTag", 0, 0, 40, 130, 330, 90)
+	rep.ZIndex = 6
+	local sticker = outline(round(box(rep, 0, 0, 300, 80, RED), 14), CREAM, 5)
+	round(box(sticker, 22, 26, 28, 28, CREAM), 14)
+	text(sticker, "REPLAY", 64, 0, 230, 78, 56, CREAM, nil, "Left")
+	rep.Visible = false
+	ui.replay = rep
+
 	local msg = group("Message", 0.5, 0.29, 0, 0, 1200, 190)
 	ui.message = inkText(text(msg, "", 0, 0, 1200, 130, 124, CREAM), 9)
 	ui.sub = inkText(text(msg, "", 0, 128, 1200, 50, 38, GOLD), 5)
@@ -176,6 +193,7 @@ function HUD.build(gui, config, icons)
 	ui.playInfo = inkText(text(lob, "3 VS 3", 0, 144, 560, 40, 30, CREAM), 4)
 
 	local left = group("SpinButton", 0, 0.45, 30, 0, 190, 200)
+	ui.spinGroup = left
 	ui.open = push(chunky(left, "OpenSpin", "", 0, 20, 170, 158, GOLD, INK, 50))
 	box(ui.open, 52, 24, 62, 84, INK).Rotation = -14 -- a little hand of cards
 	local mini = outline(round(box(ui.open, 58, 18, 62, 84, CREAM), 8), INK, 4)
@@ -263,6 +281,7 @@ function HUD.build(gui, config, icons)
 		text(odds, string.upper(r.name), 68, y, 250, 36, 32, INK, nil, "Left")
 		text(odds, `{r.chance}%`, 300, y, 144, 36, 32, INK, nil, "Right")
 	end
+	text(stage, `+ {config.DANCE_CHANCE}% chance for a new celebration`, 1380, 1016, 470, 34, 24, INK, BODY)
 	return ui
 end
 

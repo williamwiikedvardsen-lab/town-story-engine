@@ -9,8 +9,11 @@ local DataStoreService = game:GetService("DataStoreService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Spins = require(Shared.Spins)
+local Progress = require(Shared.Progress)
+local Games = require(Shared.Games)
 local Sim = require(Shared.Sim)
 local Remotes = ReplicatedStorage.Remotes
+local Town = workspace:WaitForChild("Lobby")
 local State = ReplicatedStorage.State
 local Roster = workspace.Roster -- who is on the ice; every device builds its skaters from this
 local Net = require(Shared.Net)
@@ -34,10 +37,18 @@ local voice = Commentator.new(Config, math.random, function(text, big)
 	end
 end)
 
+local track -- filled in further down: counts for the daily quests
 local sim
 sim = Sim.new(Config, {
 	event = function(name, d)
 		voice:event(name, d)
+		if not sim.dead then
+			if name == "Hit" and d.by then
+				track(owners[d.by.id], "tackle")
+			elseif d.ent and (name == "Pass" or name == "Dribble" or name == "Power") then
+				track(owners[d.ent.id], name:lower())
+			end
+		end
 		local e = d.ent
 		local at = if e and name ~= "Post" then Vector3.new(e.x, 0, e.z) else Vector3.new(sim.puck.x, sim.puck.y, sim.puck.z)
 		if name == "Power" then
@@ -86,11 +97,87 @@ local function save(player)
 	end
 end
 
+local function pack(d)
+	return {
+		spins = d.spins, style = d.style, stored = d.stored, pity = d.pity, name = d.name, coins = d.coins, points = d.points,
+		owned = d.owned, gear = d.gear, quests = d.quests, bestRace = d.bestRace, bestTarget = d.bestTarget, arcade = d.arcade,
+	}
+end
 local function sendProfile(player)
 	local d = profiles[player]
 	if d then
-		Remotes.Profile:FireClient(player, { spins = d.spins, style = d.style, stored = d.stored, pity = d.pity, name = d.name })
+		Remotes.Profile:FireClient(player, pack(d))
 	end
+end
+local function today()
+	return Progress.today(os.time())
+end
+
+-- a small message that slides in on one player's screen
+local function toast(player, text, kind)
+	Remotes.Fx:FireClient(player, "Toast", text, kind)
+end
+function track(player, what, n)
+	local d = player and profiles[player]
+	if d then
+		Progress.daily(Config, d, today(), math.random)
+		local done = Progress.count(Config, d, what, n)
+		if done then
+			toast(player, "QUEST DONE! " .. done, "Quest")
+			sendProfile(player)
+		end
+	end
+end
+
+-- the rank over your head in the town, and in the list of players
+local function showRank(player)
+	local d = profiles[player]
+	if not d then
+		return
+	end
+	local _, rank = Progress.rank(Config, d.points)
+	local stats = player:FindFirstChild("leaderstats")
+	if stats and stats:FindFirstChild("Rank") then
+		stats.Rank.Value = rank.name
+	end
+	local head = player.Character and player.Character:FindFirstChild("Head")
+	if head then
+		local tag = head:FindFirstChild("RankTag")
+		if not tag then
+			tag = Instance.new("BillboardGui")
+			tag.Name, tag.Size, tag.StudsOffsetWorldSpace, tag.MaxDistance = "RankTag", UDim2.fromOffset(140, 24), Vector3.new(0, 3.1, 0), 90
+			local t = Instance.new("TextLabel")
+			t.Name, t.Size, t.BackgroundTransparency, t.TextSize = "Text", UDim2.fromScale(1, 1), 1, 22
+			t.FontFace, t.TextStrokeTransparency = Font.new("rbxasset://fonts/families/Bangers.json"), 0.1
+			t.Parent = tag
+			tag.Parent = head
+		end
+		tag:FindFirstChild("Text").Text = rank.name:upper()
+		tag:FindFirstChild("Text").TextColor3 = Color3.fromRGB(rank.color[1], rank.color[2], rank.color[3])
+	end
+end
+-- coins and rank points after a goal or a match
+local function reward(player, coins, points, text, kind)
+	local d = profiles[player]
+	if not d then
+		return
+	end
+	d.coins += coins
+	local up = Progress.points(Config, d, points)
+	local parts = {}
+	if coins > 0 then
+		table.insert(parts, `+{coins} coins`)
+	end
+	if points ~= 0 then
+		table.insert(parts, `{if points > 0 then "+" else ""}{points} rank points`)
+	end
+	toast(player, text .. "  " .. table.concat(parts, ", "), kind or "Coins")
+	if up then
+		local _, rank = Progress.rank(Config, d.points)
+		toast(player, `RANK UP! You are {rank.name} now!`, "Rank")
+	end
+	showRank(player)
+	sendProfile(player)
 end
 
 local function load(player)
@@ -110,13 +197,14 @@ local function load(player)
 	if data.stored and not Config.STYLES[data.stored] then
 		data.stored = nil
 	end
-	local today = os.time() // 86400
+	local today = Progress.today(os.time())
 	if data.day ~= today then
 		if data.day ~= 0 then
 			data.spins += 1 -- daily gift
 		end
 		data.day = today
 	end
+	Progress.fix(Config, data, today, math.random)
 	return data
 end
 
@@ -166,9 +254,26 @@ local function useName(player, name)
 end
 
 local busy = {}
-Remotes.Menu.OnServerInvoke = function(player, what, value)
+Remotes.Menu.OnServerInvoke = function(player, what, value, id)
 	local d = profiles[player]
-	if not d or busy[player] then
+	if not d then
+		return nil
+	end
+	-- the gear shop and the quests answer at once
+	if what == "Look" or what == "Buy" or what == "Wear" or what == "Claim" then
+		Progress.daily(Config, d, today(), math.random)
+		if (what == "Buy" or what == "Wear") and type(value) == "string" and type(id) == "string" then
+			if what == "Buy" then
+				Progress.buy(Config, d, value, id)
+			else
+				Progress.wear(Config, d, value, id)
+			end
+		elseif what == "Claim" and type(value) == "number" then
+			Progress.claim(Config, d, value)
+		end
+		return pack(d)
+	end
+	if busy[player] then
 		return nil
 	end
 	busy[player] = true
@@ -185,9 +290,11 @@ Remotes.Menu.OnServerInvoke = function(player, what, value)
 	task.delay(0.4, function()
 		busy[player] = nil
 	end)
+	local dance = nil
 	if what == "Spin" and d.spins > 0 then
 		d.spins -= 1
 		d.style = Spins.roll(Config, d, math.random)
+		dance = Progress.luckyDance(Config, d, math.random)
 	elseif what == "Swap" then
 		d.style, d.stored = d.stored or "Flash", d.style
 	else
@@ -198,7 +305,9 @@ Remotes.Menu.OnServerInvoke = function(player, what, value)
 		e.style = d.style
 	end
 	player:SetAttribute("Style", d.style)
-	return { spins = d.spins, style = d.style, stored = d.stored, pity = d.pity }
+	local answer = pack(d)
+	answer.dance = dance
+	return answer
 end
 
 -- ---------------------------------------------------------------- skaters
@@ -216,7 +325,7 @@ local function place(e)
 end
 
 -- a card in the roster tells every device how this skater looks
-local function addCard(e, number, player, skin)
+local function addCard(e, number, player, skin, gear, rank)
 	local slot = 1
 	while slots[slot] do
 		slot += 1
@@ -224,8 +333,11 @@ local function addCard(e, number, player, skin)
 	slots[slot], e.slot, e.seq = e.id, slot, 0
 	local card = Instance.new("Configuration")
 	card.Name = tostring(slot)
-	for k, v in { Name = e.name, Team = e.team, Number = number, Goalie = e.goalie, UserId = if player then player.UserId else 0, Skin = skin } do
+	for k, v in { Name = e.name, Team = e.team, Number = number, Goalie = e.goalie, UserId = if player then player.UserId else 0, Skin = skin, Rank = rank or 0 } do
 		card:SetAttribute(k, v)
+	end
+	for kind, id in gear or {} do
+		card:SetAttribute(kind, id)
 	end
 	cards[e.id] = card
 	card.Parent = Roster
@@ -264,7 +376,7 @@ local function addBot(team, goalie)
 		name = free[math.random(#free)]
 	end
 	local e = sim:add(id, team, { bot = true, goalie = goalie, lane = if goalie then 0 else freeLane(team), style = style, name = name })
-	addCard(e, if goalie then 1 else 10 + jerseys * 7 % 89, nil, SKINS[math.random(#SKINS)])
+	addCard(e, if goalie then 1 else 10 + jerseys * 7 % 89, nil, SKINS[math.random(#SKINS)], if goalie then nil else Progress.randomGear(Config, math.random))
 	place(e)
 	return e
 end
@@ -331,7 +443,7 @@ function topScorers()
 	table.sort(list, function(a, b)
 		return a.goals > b.goals
 	end)
-	for _, o in workspace.Lobby.TopScorers:GetDescendants() do
+	for _, o in Town.TopScorers:GetDescendants() do
 		local i = o:IsA("TextLabel") and tonumber(o.Name:match("^Row(%d)$"))
 		if i then
 			o.Text = if list[i] then `{i}.  {list[i].name}   {list[i].goals}` else `{i}.  ---`
@@ -359,6 +471,33 @@ local function skinOf(player)
 	return if head and head:IsA("BasePart") then head.Color else SKINS[1]
 end
 
+local joined = {} -- Player -> when they came onto the ice
+local games = Games.new(Config, {
+	profile = function(player)
+		return profiles[player]
+	end,
+	name = nameOf,
+	notice = function(player, text)
+		Remotes.Fx:FireClient(player, "Notice", text)
+	end,
+	count = track,
+	pay = function(player, coins, text)
+		local d = profiles[player]
+		local got = Progress.arcade(Config, d, coins)
+		toast(player, text .. (if got > 0 then `  +{got} coins` else "  (You have all the mini game coins for today)"), "Coins")
+		sendProfile(player)
+	end,
+	home = function(player)
+		local character = player.Character
+		if character and character:FindFirstChild("HumanoidRootPart") and not player:GetAttribute("InMatch") then
+			character:PivotTo(workspace.Spawn.CFrame * CFrame.new(math.random(-4, 4), 4, math.random(-4, 4)))
+		end
+	end,
+})
+RunService.Heartbeat:Connect(function(dt)
+	games:step(dt)
+end)
+
 -- From the lobby onto the ice. wanted = 1, 2 or 0 (any team)
 local function enter(player, wanted)
 	local data = profiles[player]
@@ -374,6 +513,7 @@ local function enter(player, wanted)
 		Remotes.Fx:FireClient(player, "Notice", "The match is full. Try again soon!")
 		return
 	end
+	games:quit(player, true)
 	local id = "p" .. player.UserId
 	-- a bot leaves first so there is a free starting place
 	for botId, e in sim.ents do
@@ -384,7 +524,8 @@ local function enter(player, wanted)
 	end
 	owners[id] = player
 	local e = sim:add(id, team, { name = nameOf(player), style = data.style, lane = freeLane(team) })
-	addCard(e, player.UserId % 98 + 2, player, skinOf(player))
+	addCard(e, player.UserId % 98 + 2, player, skinOf(player), data.gear, (Progress.rank(Config, data.points)))
+	joined[player] = sim.time
 	place(e)
 	player:SetAttribute("Team", team)
 	player:SetAttribute("PowerReadyAt", 0)
@@ -394,9 +535,12 @@ local function enter(player, wanted)
 	fillBots()
 end
 
-local function leave(player)
+local function leave(player, over)
 	if not player:GetAttribute("InMatch") then
 		return
+	end
+	if not over and State:GetAttribute("Phase") == "Playing" and sim.time - (joined[player] or 0) > Config.MIN_PLAYED then
+		reward(player, 0, Config.POINTS.quit, "You left early.", "Bad")
 	end
 	player:SetAttribute("InMatch", false)
 	player.Team = nil
@@ -421,6 +565,8 @@ local function join(player)
 		v.Name, v.Value = n, data[n:lower()]
 		v.Parent = stats
 	end
+	local rankValue = Instance.new("StringValue")
+	rankValue.Name, rankValue.Parent = "Rank", stats
 	stats.Parent = player
 	player:SetAttribute("InMatch", false)
 	player:SetAttribute("Style", data.style)
@@ -433,7 +579,9 @@ local function join(player)
 		if player:GetAttribute("InMatch") and player.Character == character then
 			park(player)
 		end
+		showRank(player)
 	end)
+	showRank(player)
 	sendProfile(player)
 	topScorers()
 	if data.name then -- the rules can change, so an old name is checked again
@@ -447,7 +595,7 @@ end
 -- stand on a pad by the stadium gate to play
 local padTime = {}
 for i = 1, 3 do
-	local pad = workspace.Lobby["Pad" .. i]
+	local pad = Town["Pad" .. i]
 	pad.Touched:Connect(function(hit)
 		local player = hit.Parent and Players:GetPlayerFromCharacter(hit.Parent)
 		if player and os.clock() - (padTime[player] or 0) > 2 then
@@ -459,7 +607,8 @@ end
 
 Players.PlayerRemoving:Connect(function(player)
 	save(player)
-	profiles[player], busy[player], padTime[player] = nil, nil, nil
+	games:quit(player, true)
+	profiles[player], busy[player], padTime[player], joined[player], names[player] = nil, nil, nil, nil, nil
 	removeEnt("p" .. player.UserId)
 	fillBots()
 	topScorers()
@@ -472,6 +621,18 @@ Remotes.Action.OnServerEvent:Connect(function(player, what, ax, az)
 		enter(player, 0)
 	elseif what == "Leave" then
 		leave(player)
+	elseif what == "Race" or what == "TargetStart" then
+		if not player:GetAttribute("InMatch") then
+			if what == "Race" then
+				games:race(player)
+			else
+				games:targetStart(player)
+			end
+		end
+	elseif what == "TargetEnd" then
+		games:targetEnd(player, ax, az)
+	elseif what == "QuitGame" then
+		games:quit(player)
 	end
 	local id = "p" .. player.UserId
 	local e = sim.ents[id]
@@ -599,6 +760,8 @@ local function goalScored()
 	score[team] += 1
 	showScore()
 	local e = sim.puck.lastHit
+	local helper = if e and e.team == team then voice:helper(e) else nil
+	local lifted = voice.shot and voice.shot.lift and voice.shot.by == e
 	voice:goal(team, e, sim.puck.z, score[1], score[2])
 	local name = "OWN GOAL!"
 	if e and e.team == team then
@@ -608,11 +771,27 @@ local function goalScored()
 			profiles[player].goals += 1
 			player.leaderstats.Goals.Value += 1
 			topScorers()
+			reward(player, Config.COINS.goal, Config.POINTS.goal, "GOAL!")
+			track(player, "goal")
+			if lifted then
+				track(player, "liftGoal")
+			end
+		end
+		local friend = helper and owners[helper.id]
+		if friend then
+			reward(friend, Config.COINS.assist, Config.POINTS.assist, "Nice pass!")
+			track(friend, "assist")
 		end
 	end
-	Remotes.Fx:FireAllClients("Goal", Vector3.new(if team == 1 then Config.GOAL_X else -Config.GOAL_X, 0, 0), nil, team, if e and e.team == team then e.slot else 0)
+	Remotes.Fx:FireAllClients("Goal", Vector3.new(if team == 1 then Config.GOAL_X else -Config.GOAL_X, 0, 0), sim.time, team, if e and e.team == team then e.slot else 0)
 	say(Config.TEAM_NAMES[team] .. " SCORES!", name)
-	task.wait(3.6)
+	task.wait(Config.CHEER_TIME)
+	if humans() > 0 then -- everybody sees the goal again in slow motion
+		say("")
+		State:SetAttribute("Replay", true)
+		task.wait(Config.REPLAY_TIME)
+		State:SetAttribute("Replay", false)
+	end
 end
 
 local function period(seconds, golden)
@@ -668,7 +847,22 @@ game:BindToClose(function()
 	end
 end)
 
+local function nextRink() -- a new place for every match
+	local now, list = State:GetAttribute("Rink"), {}
+	for _, id in Config.RINKS do
+		if id ~= now then
+			table.insert(list, id)
+		end
+	end
+	State:SetAttribute("Rink", list[math.random(#list)])
+end
+
+local first = true
 while true do
+	if not first then
+		nextRink()
+	end
+	first = false
 	-- wait for somebody to walk onto the ice
 	sim.frozen = true
 	score = { 0, 0 }
@@ -711,6 +905,20 @@ while true do
 	else
 		local winner = if score[1] > score[2] then 1 else 2
 		say(Config.TEAM_NAMES[winner] .. " WINS!", "Winners get +1 spin")
+	end
+	for id, e in sim.ents do
+		local player = owners[id]
+		if player and profiles[player] and sim.time - (joined[player] or 0) > Config.MIN_PLAYED then
+			local how = if score[1] == score[2] then "tie" elseif (score[1] > score[2]) == (e.team == 1) then "win" else "loss"
+			track(player, "match")
+			if how == "win" then
+				track(player, "win")
+			end
+			reward(player, Config.COINS.play + (Config.COINS[how] or 0), Config.POINTS[how], if how == "win" then "YOU WON!" elseif how == "tie" then "TIE!" else "Good game!")
+		end
+	end
+	if score[1] ~= score[2] then
+		local winner = if score[1] > score[2] then 1 else 2
 		for id, e in sim.ents do
 			local player = owners[id]
 			if player and e.team == winner and profiles[player] then
@@ -723,6 +931,6 @@ while true do
 	end
 	task.wait(6)
 	for _, player in Players:GetPlayers() do
-		task.spawn(leave, player)
+		task.spawn(leave, player, true)
 	end
 end

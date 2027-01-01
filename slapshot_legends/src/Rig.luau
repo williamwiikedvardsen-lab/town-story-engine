@@ -14,12 +14,92 @@ local STEEL, WOOD, LEATHER = rgb(190, 200, 210), rgb(176, 120, 72), rgb(150, 92,
 Rig.LIMBS = { "Hips", "Chest", "Head", "ArmR", "ForeR", "ArmL", "ForeL", "ThighR", "ShinR", "FootR", "ThighL", "ShinL", "FootL", "Stick", "Blade" }
 local THIGH, SHIN, ARM, FORE, ANKLE = 1.2, 1.2, 1.1, 1.15, 0.62
 
+local GOLD = rgb(246, 184, 28)
+-- ---------------------------------------------------------------- gear from the shop
+local STICKS = {
+	Wood = { shaft = WOOD, grip = CREAM, blade = INK, tape = CREAM, material = "Wood" },
+	Candy = { shaft = CREAM, grip = TEAMS[1], blade = CREAM, tape = TEAMS[1], rings = TEAMS[1] },
+	Ice = { shaft = rgb(150, 222, 255), grip = rgb(226, 248, 255), blade = rgb(110, 200, 250), tape = rgb(226, 248, 255), rings = rgb(226, 248, 255) },
+	Toxic = { shaft = rgb(120, 255, 90), grip = INK, blade = rgb(120, 255, 90), tape = INK, material = "Neon" },
+	Lava = { shaft = rgb(44, 30, 34), grip = rgb(255, 110, 30), blade = rgb(255, 110, 30), tape = rgb(44, 30, 34), rings = rgb(255, 120, 30), glow = true },
+	Gold = { shaft = GOLD, grip = CREAM, blade = rgb(255, 205, 70), tape = CREAM, rings = rgb(190, 130, 14), material = "Metal" },
+}
+local function hat(add, name, color)
+	if name == "Mohawk" then
+		for i = 0, 5 do
+			add("Head", "Hair", 0.3, 0.75 - abs(i - 2) * 0.1, 0.34, 0, 1.72 - (i - 2) ^ 2 * 0.05, -0.55 + i * 0.27, if i % 2 == 0 then GOLD else CREAM).cf *= A(-0.5 + i * 0.25, 0, 0)
+		end
+	elseif name == "TopHat" then
+		add("Head", "Brim", 2.1, 0.16, 2.1, 0, 1.5, 0.08, INK)
+		add("Head", "HatTop", 1.3, 1.25, 1.3, 0, 2.15, 0.08, INK)
+		add("Head", "HatBand", 1.36, 0.3, 1.36, 0, 1.72, 0.08, color)
+	elseif name == "Viking" then
+		add("Head", "HornBand", 1.5, 0.24, 1.5, 0, 1.1, 0.08, GOLD, nil, { material = "Metal" })
+		for _, s in { -1, 1 } do
+			add("Head", "Horn", 0.7, 0.42, 0.42, s * 1, 1.15, 0.08, CREAM).cf *= A(0, 0, s * 0.25)
+			add("Head", "Horn", 0.34, 0.75, 0.34, s * 1.38, 1.55, 0.08, CREAM).cf *= A(0, 0, s * -0.2)
+			add("Head", "HornTip", 0.2, 0.5, 0.2, s * 1.4, 2.05, 0.08, rgb(214, 190, 150)).cf *= A(0, 0, s * 0.25)
+		end
+	elseif name == "Halo" then
+		for i = 0, 9 do
+			local a = i / 10 * 2 * math.pi
+			add("Head", "Halo", 0.16, 0.16, 0.58, cos(a) * 0.85, 2.25, 0.08 + sin(a) * 0.85, rgb(255, 232, 130), nil, { material = "Neon" }).cf *= A(0, -a, 0)
+		end
+	elseif name == "Crown" then
+		add("Head", "CrownBand", 1.5, 0.36, 1.5, 0, 1.5, 0.08, GOLD, nil, { material = "Metal" })
+		for i = 0, 7 do
+			local a = i / 8 * 2 * math.pi + math.pi / 8
+			add("Head", "CrownTip", 0.3, 0.6, 0.3, cos(a) * 0.72, 1.9, 0.08 + sin(a) * 0.72, GOLD, nil, { material = "Metal" }).cf *= A(0, -a, 0)
+		end
+		for i, c in { TEAMS[1], TEAMS[2], rgb(60, 190, 110) } do
+			add("Head", "Jewel", 0.26, 0.26, 0.1, (i - 2) * 0.48, 1.5, -0.7, c, nil, { material = "Neon" })
+		end
+	end
+end
+local function shirt(add, name, color, dark)
+	if name == "Stripes" then
+		for i = 0, 2 do
+			add("Chest", "Stripe", 2.14, 0.17, 1.19, 0, 0.56 + i * 0.3, 0, CREAM)
+		end
+	elseif name == "Checker" then
+		for side = -1, 1, 2 do
+			for i = 0, 3 do
+				for k = 0, 2 do
+					if (i + k) % 2 == 0 then
+						add("Chest", "Check", 0.52, 0.3, 0.05, -0.78 + i * 0.52, 0.58 + k * 0.3, side * 0.58, if side < 0 then CREAM else dark)
+					end
+				end
+			end
+		end
+	elseif name == "Midnight" then
+		add("Chest", "Night", 2.13, 0.62, 1.18, 0, 0.6, 0, INK)
+		for _, n in { "ArmR", "ArmL" } do
+			add(n, "NightSleeve", 0.85, 0.5, 0.85, 0, -0.42, 0, INK)
+		end
+	elseif name == "Bolt" then
+		add("Chest", "Bolt", 0.34, 0.85, 0.07, 0.62, 1.05, -0.6, GOLD, nil, { material = "Neon" }).cf *= A(0, 0, -0.45)
+		add("Chest", "Bolt", 0.34, 0.85, 0.07, 0.56, 0.5, -0.6, GOLD, nil, { material = "Neon" }).cf *= A(0, 0, -0.45)
+		for _, n in { "ArmR", "ArmL" } do
+			add(n, "BoltSleeve", 0.87, 0.14, 0.87, 0, -0.5, 0, GOLD, nil, { material = "Neon" })
+		end
+	elseif name == "Royal" then
+		add("Chest", "RoyalHem", 2.2, 0.3, 1.24, 0, 0.32, 0, GOLD, nil, { material = "Metal" })
+		add("Chest", "RoyalYoke", 2.2, 0.2, 1.26, 0, 1.44, 0, GOLD, nil, { material = "Metal" })
+		for _, n in { "ArmR", "ArmL" } do
+			add(n, "RoyalSleeve", 0.9, 0.3, 0.9, 0, -0.74, 0, GOLD, nil, { material = "Metal" })
+			add(n, "RoyalPad", 1.2, 0.2, 1.2, 0, 0.3, 0, GOLD, nil, { material = "Metal" })
+		end
+	end
+end
+
 -- ---------------------------------------------------------------- the blocks
 -- Every block belongs to a limb. cf is measured from the joint; limbs hang down from their joint.
-function Rig.parts(team, number, goalie, skin)
+function Rig.parts(team, number, goalie, skin, gear)
 	local list = {}
 	local color, dark = TEAMS[team], DARK[team]
 	skin = skin or SKIN
+	gear = if goalie then {} else gear or {}
+	local wood = STICKS[gear.Stick] or STICKS.Wood
 	local function add(limb, name, x, y, z, px, py, pz, c, shape, extra)
 		local p = { limb = limb, name = name, size = V(x, y, z), cf = C(px, py, pz), color = c, shape = shape or "Block", material = "SmoothPlastic" }
 		for k, v in extra or {} do
@@ -100,15 +180,22 @@ function Rig.parts(team, number, goalie, skin)
 		add("ForeL", "CatcherCuff", 1.15, 0.45, 1.15, 0, -0.55, 0, CREAM)
 	end
 	-- the stick: the joint is the heel of the blade, the shaft goes up
-	add("Stick", "Shaft", 0.2, 4.5, 0.28, 0, 2.35, 0, if goalie then CREAM else WOOD, nil, { material = "Wood" })
-	add("Stick", "Grip", 0.26, 0.9, 0.34, 0, 4.1, 0, CREAM)
+	add("Stick", "Shaft", 0.2, 4.5, 0.28, 0, 2.35, 0, if goalie then CREAM else wood.shaft, nil, { material = wood.material or "SmoothPlastic" })
+	if wood.rings then
+		for i = 0, 4 do
+			add("Stick", "Ring", 0.23, 0.26, 0.31, 0, 1 + i * 0.6, 0, wood.rings, nil, { material = if wood.glow then "Neon" else nil })
+		end
+	end
+	add("Stick", "Grip", 0.26, 0.9, 0.34, 0, 4.1, 0, wood.grip)
 	add("Stick", "Knob", 0.34, 0.2, 0.42, 0, 4.62, 0, INK)
 	if goalie then
 		add("Stick", "Paddle", 0.26, 1.7, 0.7, 0, 1, -0.1, CREAM)
 	end
-	add("Blade", "BladeHeel", 0.2, if goalie then 0.85 else 0.62, 0.9, 0, 0.3, -0.35, INK)
-	add("Blade", "BladeTip", 0.2, if goalie then 0.8 else 0.56, 0.7, -0.07, 0.28, -1.05, INK).cf *= A(0, 0.2, 0)
-	add("Blade", "BladeTape", 0.24, if goalie then 0.87 else 0.64, 0.36, 0, 0.3, -0.55, CREAM)
+	add("Blade", "BladeHeel", 0.2, if goalie then 0.85 else 0.62, 0.9, 0, 0.3, -0.35, wood.blade, nil, { material = if wood.glow or wood.material == "Neon" then "Neon" else nil })
+	add("Blade", "BladeTip", 0.2, if goalie then 0.8 else 0.56, 0.7, -0.07, 0.28, -1.05, wood.blade, nil, { material = if wood.glow or wood.material == "Neon" then "Neon" else nil }).cf *= A(0, 0.2, 0)
+	add("Blade", "BladeTape", 0.24, if goalie then 0.87 else 0.64, 0.36, 0, 0.3, -0.55, wood.tape)
+	hat(add, gear.Helmet, color)
+	shirt(add, gear.Jersey, color, dark)
 	return list
 end
 
@@ -183,6 +270,12 @@ function Rig.pose(s, o, dt)
 	s.down = soft(s.down, if o.down then 1 else 0, if o.down then 22 else 7)
 	s.glove = soft(s.glove, if o.glove then 1 else 0, if o.glove then 24 else 8)
 	local stride, cheer = s.stride, s.cheer
+	local dance, beat = o.dance, s.clock * 9
+	if o.cheer then
+		s.party = (s.party or 0) + dt
+	elseif cheer < 0.05 then
+		s.party = 0
+	end
 
 	-- ---- the stick and the turn of the chest
 	local blade, turn, lean = REST + V(0, 0, 0.15 * sin(s.clock * 2)), 0, 0.22 + 0.3 * quick
@@ -221,6 +314,19 @@ function Rig.pose(s, o, dt)
 	if cheer > 0.02 then
 		blade = blade:Lerp(V(2.7, 9 + 0.4 * sin(s.clock * 11), -0.9), cheer)
 		lean, turn = lean * (1 - cheer) - 0.12 * cheer, turn * (1 - cheer)
+		if dance == "KneeSlide" then
+			blade = blade:Lerp(V(5.4, 4.6, -0.6), cheer)
+			lean = -0.5 * cheer
+		elseif dance == "Guitar" then
+			blade = blade:Lerp(V(2.3, 2.5 + 0.12 * sin(beat * 2), -1.3), cheer)
+			lean, turn = (0.1 + 0.3 * max(sin(beat * 0.5), 0)) * cheer, 0.25 * sin(beat * 0.5) * cheer
+		elseif dance == "Flex" then
+			blade = blade:Lerp(V(2.6, 8.4, 0.5), cheer)
+			turn = 0.55 * sin(beat * 0.45) * cheer
+		elseif dance == "Wiggle" then
+			blade = blade:Lerp(V(2.2 + 1.6 * sin(beat), 0.9, -1.6), cheer)
+			turn, lean = 0.5 * sin(beat) * cheer, 0.1 * cheer
+		end
 	end
 	if fall > 0.02 then
 		blade = blade:Lerp(V(2.4, 0.3, -1.5), fall)
@@ -237,9 +343,14 @@ function Rig.pose(s, o, dt)
 	if s.goalie then
 		height = 2.2 - 0.85 * s.down + 0.12 * s.glove
 	end
+	local knees = if dance == "KneeSlide" and not s.goalie then cheer else 0
+	height = height * (1 - knees) + 1.5 * knees
 	height = height * (1 - fall) + 0.78 * fall
 	s.hips = soft(s.hips, height, 20)
 	local sway = sin(s.phase) * 0.09 * stride -- the weight moves from skate to skate
+	if dance == "Wiggle" then
+		sway = sway * (1 - cheer) - 0.2 * sin(beat) * cheer
+	end
 	local lie = A(0, 0, s.roll + sway) -- leans into the turn
 	local sideways = -1.15 * s.brake
 	local hips = lie * C(sway * 1.6, s.hips, 0.1 * quick) * A(-0.25 * s.lean * (1 - fall) + 0.55 * fall, sideways + s.turn * 0.25, 0)
@@ -273,6 +384,9 @@ function Rig.pose(s, o, dt)
 			local shuffle = clamp(abs(v.X) / 8, 0, 1) * max(up, 0) * 0.35
 			x, y, z, yaw = side * (1.05 + shuffle + 1.25 * s.down), ANKLE - 0.12 * s.down, 0.1 + 0.55 * s.down, -side * (0.2 + 0.9 * s.down)
 		end
+		if knees > 0.02 then -- down on the knees, skates behind
+			x, y, z, yaw = x * (1 - knees) + side * 0.75 * knees, y * (1 - knees) + 0.5 * knees, z * (1 - knees) + 1.35 * knees, yaw * (1 - knees)
+		end
 		if fall > 0.02 then -- sitting on the ice, skates in the air
 			x, y, z = x * (1 - fall) + side * 0.75 * fall, y * (1 - fall) + (1.1 + 0.35 * sin(s.clock * 13 + side)) * fall, z * (1 - fall) - 1.9 * fall
 			yaw *= 1 - fall
@@ -282,11 +396,14 @@ function Rig.pose(s, o, dt)
 		if s.brake > 0.3 then
 			pole = A(0, sideways, 0):VectorToWorldSpace(pole)
 		end
+		if knees > 0.02 then
+			pole = pole:Lerp(V(side * 0.2, -1, -0.9), knees)
+		end
 		local knee, ankle = reach(hip, V(x, y, z), THIGH, SHIN, pole)
 		local front = A(0, yaw, 0):VectorToWorldSpace(V(0, 0, -1))
 		legs[i] = {
 			bone(hip, knee, front), bone(knee, ankle, if s.goalie and s.down > 0.3 then V(0, 0.25, -1) else front),
-			C(ankle) * A(0, yaw, 0) * A(fall * 0.9, 0, -side * 0.35 * out_ + s.roll * 0.6),
+			C(ankle) * A(0, yaw, 0) * A(fall * 0.9 - knees * 1.3, 0, -side * 0.35 * out_ + s.roll * 0.6),
 		}
 	end
 
@@ -296,7 +413,17 @@ function Rig.pose(s, o, dt)
 		top = chest * V(0.95, 0.55, -1.15) -- only one hand on the stick
 	end
 	if cheer > 0.02 then
-		top = top:Lerp(chest * V(1.5, 2.9, -0.5), cheer)
+		local hand = V(1.5, 2.9, -0.5)
+		if dance == "KneeSlide" then
+			hand = V(2.6, 2.5, -0.4)
+		elseif dance == "Guitar" then
+			hand = V(-1.5, 1.5, -1.1)
+		elseif dance == "Flex" then
+			hand = V(1.75, 2.35 + 0.3 * sin(beat), -0.35)
+		elseif dance == "Wiggle" then
+			hand = V(0.9 + 0.9 * sin(beat), 0, -1)
+		end
+		top = top:Lerp(chest * hand, cheer)
 	end
 	local along = blade - top
 	local shaft = if along.Magnitude < 0.1 then V(0, -1, 0) else along.Unit
@@ -311,8 +438,19 @@ function Rig.pose(s, o, dt)
 		handL = s.catch
 	elseif cheer > 0.02 or fall > 0.02 then
 		local k = max(cheer, fall)
-		handL = handL:Lerp(if cheer > fall then chest * V(-1.5, 2.8 + 0.3 * sin(s.clock * 11 + 1), -0.5) else chest * V(-2.1, 0.3, 0.9), k)
-		handR = handR:Lerp(if cheer > fall then top else handR, k)
+		local left, right = V(-1.5, 2.8 + 0.3 * sin(s.clock * 11 + 1), -0.5), nil
+		if dance == "KneeSlide" then
+			left = V(-2.6, 2.5, -0.4)
+		elseif dance == "Flex" then
+			left = V(-1.75, 2.35 + 0.3 * sin(beat), -0.35)
+		elseif dance == "Wiggle" then
+			left = V(-0.9 + 0.9 * sin(beat), 0, -1)
+		elseif dance == "Guitar" then
+			left = V(-1.5, 1.5, -1.1)
+			right = top + shaft * (2.3 + 0.35 * sin(beat * 2.5)) -- the strumming hand
+		end
+		handL = handL:Lerp(if cheer > fall then chest * left else chest * V(-2.1, 0.3, 0.9), k)
+		handR = handR:Lerp(if cheer > fall then right or top else handR, k)
 	end
 	local arms = {}
 	for i, side in { 1, -1 } do
@@ -335,6 +473,9 @@ function Rig.pose(s, o, dt)
 	local flat = C(heel) * A(0, s.turn * 0.5, 0)
 	local bladeCf = if s.goalie then C(heel) * A(0, 0.7, 0) else flat:Lerp(stick, open)
 
+	if dance == "IceMachine" and cheer > 0.02 then -- standing on top of the ice machine
+		root *= C(0, 5.3 * cheer, 0)
+	end
 	local local_ = { hips, chest, head, arms[1][1], arms[1][2], arms[2][1], arms[2][2], legs[1][1], legs[1][2], legs[1][3], legs[2][1], legs[2][2], legs[2][3], stick, bladeCf }
 	for i, cf in local_ do
 		out[i] = root * cf

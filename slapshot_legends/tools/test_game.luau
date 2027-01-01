@@ -67,8 +67,10 @@ local method = R.implementMethod
 local newCharacter
 local puts, renders = {}, {}
 if process.args[3] and process.args[3] ~= "-" then puts.p1 = { spins = 0, style = process.args[3], pity = 0, goals = 0, wins = 0, day = 1, name = "Kim" } end -- start with this style
+if not puts.p1 then puts.p1 = { coins = 3000, points = 240, quests = { { id = "goal", have = 3, got = false }, { id = "target", have = 0, got = false }, { id = "race", have = 0, got = false } }, questDay = 1.8e9 // 86400 } end -- somebody who has played a little
 method("DataStoreService", "GetDataStore", function() return { GetAsync = function(_, k) return puts[k] end, SetAsync = function(_, k, v) serde.encode("json", v); puts[k] = v end } end)
 method("DataModel", "BindToClose", function(_, f) bag(game).close = f end)
+method("GuiService", "GetGuiInset", function() return R.Vector2.new(0, 36) end)
 method("Players", "GetPlayers", function() return me and { me } or {} end)
 method("Workspace", "GetServerTimeNow", function() return now end)
 method("RunService", "BindToRenderStep", function(_, n, _, f) renders[n] = f end)
@@ -94,7 +96,7 @@ end)
 method("Debris", "AddItem", function(_, o) assert(o) end)
 method("TweenService", "Create", function(_, o, info, goals) for k in goals do local _ = o[k] end; return { Play = function() end } end)
 method("UserInputService", "GetMouseLocation", function() return R.Vector2.new(900, 300) end)
-method("Camera", "ViewportPointToRay", function(c) return { Origin = V3.new(aimAt[1], 30, aimAt[2]), Direction = V3.new(0, -1, 0) } end)
+method("Camera", "ViewportPointToRay", function(c) if aimAt[1] == "wall" then local o = c.CFrame.Position; return { Origin = o, Direction = (aimAt[2] - o).Unit } end return { Origin = V3.new(aimAt[1], 30, aimAt[2]), Direction = V3.new(0, -1, 0) } end)
 method("Instance", "WaitForChild", function(o, n) return (assert(o:FindFirstChild(n), "WaitForChild " .. n .. " in " .. o.Name)) end)
 method("Instance", "GetPropertyChangedSignal", function(o, n) local b = bag(o); b["p" .. n] = b["p" .. n] or signal(); return b["p" .. n] end)
 method("Instance", "GetAttributeChangedSignal", function(o, n) local b = bag(o); b["a" .. n] = b["a" .. n] or signal(); return b["a" .. n] end)
@@ -128,12 +130,14 @@ local modules = {}
 local env
 local watched = {}
 local function exec(script)
-	return luau.load(script.Source, { debugName = script.Name, environment = env })
+	local mine = table.clone(env)
+	mine.script = script
+	return luau.load(script.Source, { debugName = script.Name, environment = mine })
 end
 env = { game = game, workspace = workspace, task = faketask, warn = function(...) errors["warn " .. tostring((...)) .. tostring(select(-1, ...))] = true end, print = print, Instance = R.Instance,
 	require = function(m)
 		if type(m) == "table" then return m end
-		if m.Name == "PlayerModule" then return { GetControls = function() return { GetMoveVector = function() return steer() end } end } end
+		if m.Name == "PlayerModule" then return { GetControls = function() return { GetMoveVector = function() return steer() end, Enable = function() me:SetAttribute("Controls", true) end, Disable = function() me:SetAttribute("Controls", false) end } end } end
 		if modules[m.Name] == nil then modules[m.Name] = exec(m)() end
 		return modules[m.Name]
 	end,
@@ -165,6 +169,9 @@ local function tick(dt)
 	for n, c in known do if not cards_[n] then workspace.Roster.ChildRemoved:Fire(c) end end
 	known = cards_
 	for _, o in { state, me } do
+		for _, n in { "Game", "RaceTime" } do -- things that can go away
+			if o == me and last[o.Name .. n] ~= nil and o:GetAttribute(n) == nil then last[o.Name .. n] = nil; fireAttr(o, n) end
+		end
 		for n, v in o:GetAttributes() do
 			local k = o.Name .. n
 			if last[k] ~= v then last[k] = v; fireAttr(o, n) end
@@ -209,6 +216,15 @@ local function dump(o)
 	elseif o:IsA("UIScale") then t.scale = o.Scale
 	elseif o:IsA("UICorner") then t.r = o.CornerRadius.Offset
 	elseif o:IsA("UIStroke") then t.c, t.w = o.Color:ToHex(), o.Thickness; pcall(function() t.mode = o.ApplyStrokeMode.Name end) end
+	if o.ClassName == "ViewportFrame" and o.Name == "Doll" then -- the 3D skaters in the shop
+		local c = o:FindFirstChildOfClass("Camera")
+		t.doll, t.cam, t.fov = {}, { c.CFrame:GetComponents() }, c.FieldOfView
+		for _, p in o:GetChildren() do if p:IsA("BasePart") then
+			local m, g = p:FindFirstChildOfClass("SpecialMesh"), p:FindFirstChild("Number")
+			table.insert(t.doll, { l = 0, n = p.Name, s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { p.CFrame:GetComponents() }, k = { p.Color.R, p.Color.G, p.Color.B }, t = p.Transparency, m = p.Material.Name, shape = if m then m.MeshType.Name elseif p.Shape == R.Enum.PartType.Cylinder then "Cylinder" else nil,
+				text = g and g.TextLabel.Text, face = g and g.Face.Name, tk = g and { g.TextLabel.TextColor3.R, g.TextLabel.TextColor3.G, g.TextLabel.TextColor3.B } })
+		end end
+	end
 	for _, k in o:GetChildren() do if o.ClassName ~= "ViewportFrame" then table.insert(t.kids, dump(k)) end end
 	return t
 end
@@ -217,7 +233,7 @@ local function picture(name) -- saves what the real menus look like right now
 end
 local roster = workspace.Roster
 assert(#roster:GetChildren() == 8 and not find("Score").Visible and find("LobbyBar").Visible, "should start in the lobby")
-if not puts.p1 then
+if not process.args[3] or process.args[3] == "-" then
 assert(find("NameMenu").Visible, "a new player should be asked for a name")
 picture("name")
 local function tryName(n)
@@ -241,6 +257,84 @@ picture("result")
 find("Close").Activated:Fire()
 assert(not find("SpinMenu").Visible)
 local messages = {}
+local function wait_(t) for _ = 1, t * 30 do tick(1 / 30) end end
+-- the gear shop: try everything on, and buy it
+if process.args[3] == nil or process.args[3] == "-" then
+	local cfg = exec(powers.Config)()
+	local function coins() return tonumber(find("Coins").Text) end
+	local had = coins()
+	assert(had == 3000, "coins should be saved")
+	find("OpenGear").Activated:Fire(); tick(1 / 30)
+	assert(find("GearMenu").Visible)
+	for k, pick in { "Lava", "TopHat", "Bolt", "Fire", "Guitar" } do
+		local g = cfg.GEAR[k]
+		find("Tab" .. g.id).Activated:Fire()
+		for _, item in g.items do find("Item" .. item.id).Activated:Fire(); tick(1 / 30) end
+		find("Item" .. pick).Activated:Fire()
+		picture("gear" .. k)
+		find("GearAction").Activated:Fire()
+		tick(1 / 30)
+	end
+	picture("gearbought")
+	assert(coins() < had and find("GearAction").Text == "YOU WEAR IT", "buying must work")
+	local before = coins()
+	find("GearAction").Activated:Fire(); assert(coins() == before, "never pay twice")
+	local menu = game:GetService("ReplicatedStorage").Remotes.Menu
+	for _, bad in { { "Buy", "Stick", "Nope" }, { "Buy", 5, {} }, { "Wear", "Jersey", "Royal" }, { "Claim", 9 }, { "Claim", "x" }, { "Claim", 2 } } do
+		menu:InvokeServer(table.unpack(bad)); assert(coins() == before)
+	end
+	assert(me:GetAttribute("InMatch") ~= true)
+	find("GearClose").Activated:Fire()
+	-- quests
+	find("OpenQuests").Activated:Fire(); tick(1 / 30)
+	picture("quests")
+	find("Claim1").Activated:Fire(); wait_(0.2)
+	assert(coins() > before, "a finished quest must pay")
+	before = coins()
+	find("Claim1").Activated:Fire(); assert(coins() == before, "only once")
+	picture("claimed")
+	find("QuestClose").Activated:Fire()
+	-- target shoot: hit whatever is on the wall
+	local char = me.Character
+	workspace.Lobby.TargetSpot.PlayPrompt.Triggered:Fire(me); wait_(0.3)
+	assert(me:GetAttribute("Game") == "Target" and me:GetAttribute("Controls") == false and not find("LobbyBar").Visible)
+	picture("target0")
+	local old = R.implementMethod
+	for i = 1, 33 * 30 do
+		local t = workspace:FindFirstChild("Target")
+		aimAt = { "wall", t and t.CFrame.Position or V3.new(300, 10, 1377) }
+		if t and i % 15 == 0 then uis.InputBegan:Fire(click, false) end
+		tick(1 / 30)
+		if i == 500 then picture("target") end
+	end
+	assert(me:GetAttribute("Game") == nil and me:GetAttribute("Controls") == true and not workspace:FindFirstChild("Target"), "the target game must end")
+	assert(coins() > before, "target shoot must pay")
+	aimAt = { 0, 0 }
+	before = coins()
+	-- race: skate along the track
+	workspace.Lobby.RaceSpot.PlayPrompt.Triggered:Fire(me); wait_(0.3)
+	assert(me:GetAttribute("Game") == "Race")
+	local root = me.Character.HumanoidRootPart
+	wait_(cfg.RACE_WAIT + 1)
+	for i = 1, 60 * 30 do
+		if not me:GetAttribute("Game") then break end
+		local to = cfg.TRACK[me:GetAttribute("RaceNext")]
+		local way = V3.new(cfg.FIELD[1] + to[1] - root.Position.X, 0, cfg.FIELD[2] + to[2] - root.Position.Z)
+		me.Character.Humanoid.MoveDirection = way.Unit
+		local speed = me.Character.Humanoid.WalkSpeed
+		root.CFrame += way.Unit * speed / 30; root.Position = root.CFrame.Position
+		if i == 300 then picture("race"); print("speed in the race", speed) end
+		tick(1 / 30)
+	end
+	assert(me:GetAttribute("Game") == nil and coins() > before and me.Character.Humanoid.WalkSpeed == 16, "the race must end")
+	print("race", game:GetService("ReplicatedStorage").Remotes.Menu:InvokeServer("Look").bestRace, "s, target", game:GetService("ReplicatedStorage").Remotes.Menu:InvokeServer("Look").bestTarget)
+	assert(find("LobbyBar").Visible and cam.CameraType == R.Enum.CameraType.Custom)
+	-- join while a mini game runs, and stop early
+	workspace.Lobby.RaceSpot.PlayPrompt.Triggered:Fire(me); wait_(0.3)
+	assert(me:GetAttribute("Game") == "Race")
+	find("ArcadeLeave").Activated:Fire(); wait_(0.3)
+	assert(me:GetAttribute("Game") == nil)
+end
 -- a simple robot holds the controls of the player
 local E, R_, F, Q = R.Enum.KeyCode.E, R.Enum.KeyCode.R, R.Enum.KeyCode.F, R.Enum.KeyCode.Q
 local function press(k) uis.InputBegan:Fire(key(k), false) end
@@ -302,7 +396,10 @@ function steer()
 end
 local labels, dribblePicture, sayPicture = {}, false, false
 local frame, worst, steps, jumps, myJumps = 0, 0, 0, 0, 0
-local seconds = tonumber(process.args[2]) or 420
+local seconds = now + (tonumber(process.args[2]) or 420)
+local replays, replayPicture, rinks = 0, false, {}
+local was, lastPlace, placeAt = false, "", 0
+local home = { ice = workspace.Arena.Ice.Color, lobby = workspace.Lobby, n = #workspace:GetChildren() }
 while now < seconds do
 	tick(1 / 30); frame += 1
 	messages[state:GetAttribute("Message")] = true
@@ -320,18 +417,40 @@ while now < seconds do
 		labels[find("Check").Text] = true
 		if mine and not dribblePicture and frame > 900 then dribblePicture = true; picture("dribble") end
 	end
+	local again = state:GetAttribute("Replay") == true and me:GetAttribute("InMatch")
+	if again and not was then
+		replays += 1
+		local z = snap.puck.X
+	end
+	if again and hud.ReplayBar.Visible and not replayPicture then replayPicture = true; picture("replay") end
+	if was and again and math.abs(workspace.Puck.CFrame.Position.X) > 79 then seen.ReplayGoal = (seen.ReplayGoal or 0) + 1 end
+	was = again
+	if workspace:FindFirstChild("IceMachine") then seen.Machine = (seen.Machine or 0) + 1 end
+	local place = tostring(me:GetAttribute("InMatch")) .. state:GetAttribute("Rink")
+	if place ~= lastPlace then lastPlace, placeAt = place, now end
+	if now - placeAt < 0.2 then
+	elseif me:GetAttribute("InMatch") then
+		local r_ = state:GetAttribute("Rink")
+		rinks[r_] = true
+		assert((workspace:FindFirstChild("Lobby") ~= nil) == (r_ == "Stadium") and (r_ == "Stadium" or workspace:FindFirstChild("Rink" .. r_)), "wrong rink")
+	elseif me:GetAttribute("InMatch") ~= true then
+		assert(workspace:FindFirstChild("Lobby") and workspace:FindFirstChild("StadiumTop") and workspace.Arena.Ice.Color == home.ice, "the town must come back")
+	end
 	-- does anybody jump on the screen?
 	for _, m in workspace.SkaterModels:GetChildren() do
 		local p = V3.new(m.Pants.CFrame.Position.X, 0, m.Pants.CFrame.Position.Z)
 		local w = watched[m.Name]
-		local live = state:GetAttribute("Live")
+		local live = state:GetAttribute("Live") and not state:GetAttribute("Replay")
 		if w and w.m == m and live and now - w.live > 1 then
 			local step = (p - w.p).Magnitude * 30
 			worst = math.max(worst, step); steps += 1
 			local mine = roster:FindFirstChild(string.sub(m.Name, 7)) and roster[string.sub(m.Name, 7)]:GetAttribute("UserId") == 1
-			if step > 62 then jumps += 1; if mine then myJumps += 1 end end
+			-- hard hits and the speed power really are this fast
+			local real = snap.skaters[tonumber(string.sub(m.Name, 7))]
+			if real and (real.stunned or real.fast) then w.wild = now end
+			if step > (if now - (w.wild or -9) < 0.8 then 76 else 62) then jumps += 1; if mine then myJumps += 1 end end
 		end
-		watched[m.Name] = { p = p, m = m, live = if live then (w and w.m == m and w.live or now) else now }
+		watched[m.Name] = { p = p, m = m, wild = w and w.wild, live = if live then (w and w.m == m and w.live or now) else now }
 	end
 	if frame == 1500 then find("Swap").Activated:Fire() end
 end
@@ -345,8 +464,9 @@ assert(#spoken > 3)
 print(string.format("movement: fastest %.0f studs/s, jumps %d of %d (mine %d)", worst, jumps, steps, myJumps))
 assert(myJumps == 0 and jumps <= steps / 10000, "skaters jump on the screen")
 assert(labels.DRIBBLE and labels.TACKLE)
+print("replays", replays, "rinks", rinks); assert(replays > 0 and seen.ReplayGoal, "no replay")
 print("F button", labels); print("events", seen); print("messages", messages); print("styles", spun)
-for _, o in workspace.Lobby.TopScorers:GetDescendants() do if o.Name == "Row1" and o:IsA("TextLabel") then assert(string.find(o.Text, "Kim")) end end
+for _, o in assert(game:GetDescendants() and (workspace:FindFirstChild("Lobby") or game:GetService("ReplicatedStorage").Rinks.Lobby)).TopScorers:GetDescendants() do if o.Name == "Row1" and o:IsA("TextLabel") then assert(string.find(o.Text, "Kim")) end end
 players.PlayerRemoving:Fire(me)
 print("lobby returns", loads, "boards", workspace.Arena:FindFirstChild("ScoreTime", true).Sign.Time.Text); print("saved", puts); print("bots after leaving", #roster:GetChildren())
 local bad = 0

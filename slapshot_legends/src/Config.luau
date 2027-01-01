@@ -107,4 +107,79 @@ Config.STYLE_ORDER = {
 	"Flash", "Wall", "Bruiser", "Cannon", "Grappler", "Magnet", "Cyclone", "Phantom", "TimeKeeper", "BlackHole",
 }
 
+-- ---------------------------------------------------------------- coins, ranks, quests and the gear shop
+-- Coins can only be earned by playing. They cannot be bought.
+Config.COINS = { goal = 10, assist = 6, win = 30, tie = 18, play = 12 }
+Config.POINTS = { goal = 3, assist = 2, win = 25, tie = 10, loss = -10, quit = -10 }
+Config.MIN_PLAYED = 40 -- seconds on the ice before a match counts for your rank
+Config.RANKS = {
+	{ name = "Bronze", from = 0, color = { 190, 118, 66 } },
+	{ name = "Silver", from = 100, color = { 168, 184, 200 } },
+	{ name = "Gold", from = 250, color = { 246, 184, 28 } },
+	{ name = "Platinum", from = 500, color = { 64, 190, 180 } },
+	{ name = "Diamond", from = 900, color = { 84, 150, 255 } },
+	{ name = "Legend", from = 1500, color = { 226, 60, 200 } },
+}
+
+-- Three of these are picked for every player every day
+Config.QUESTS = {
+	goal = { text = "Score %d goals", need = 3, coins = 30, spins = 1 },
+	liftGoal = { text = "Score %d lifted goals", need = 2, coins = 30, spins = 1 },
+	assist = { text = "Get %d assists", need = 2, coins = 40, spins = 1 },
+	pass = { text = "Make %d passes", need = 15, coins = 40, spins = 0 },
+	tackle = { text = "Tackle %d opponents", need = 5, coins = 50, spins = 0 },
+	dribble = { text = "Dribble %d times", need = 10, coins = 40, spins = 0 },
+	power = { text = "Use your power %d times", need = 6, coins = 50, spins = 0 },
+	match = { text = "Finish %d matches", need = 2, coins = 30, spins = 1 },
+	win = { text = "Win %d match", need = 1, coins = 30, spins = 1 },
+	target = { text = "Hit %d targets in Target Shoot", need = 20, coins = 50, spins = 0 },
+	race = { text = "Finish %d ice races", need = 2, coins = 50, spins = 0 },
+}
+Config.QUEST_ORDER = { "goal", "liftGoal", "assist", "pass", "tackle", "dribble", "power", "match", "win", "target", "race" }
+
+-- The first item of every kind is free
+Config.GEAR = {
+	{ id = "Stick", name = "STICKS", items = {
+		{ id = "Wood", name = "Wood", price = 0 }, { id = "Candy", name = "Candy Cane", price = 80 }, { id = "Ice", name = "Icicle", price = 150 },
+		{ id = "Toxic", name = "Glow Stick", price = 250 }, { id = "Lava", name = "Lava", price = 400 }, { id = "Gold", name = "Solid Gold", price = 800 },
+	} },
+	{ id = "Helmet", name = "HELMETS", items = {
+		{ id = "Classic", name = "Classic", price = 0 }, { id = "Mohawk", name = "Mohawk", price = 100 }, { id = "TopHat", name = "Top Hat", price = 180 },
+		{ id = "Viking", name = "Viking", price = 300 }, { id = "Halo", name = "Halo", price = 450 }, { id = "Crown", name = "Crown", price = 900 },
+	} },
+	{ id = "Jersey", name = "JERSEYS", items = {
+		{ id = "Classic", name = "Classic", price = 0 }, { id = "Stripes", name = "Stripes", price = 80 }, { id = "Checker", name = "Checkers", price = 150 },
+		{ id = "Midnight", name = "Midnight", price = 250 }, { id = "Bolt", name = "Lightning", price = 400 }, { id = "Royal", name = "Royal Gold", price = 800 },
+	} },
+	{ id = "Trail", name = "PUCK TRAILS", items = {
+		{ id = "Frost", name = "Frost", price = 0 }, { id = "Gold", name = "Gold Dust", price = 100 }, { id = "Toxic", name = "Slime", price = 180 },
+		{ id = "Fire", name = "Fire", price = 300 }, { id = "Galaxy", name = "Galaxy", price = 450 }, { id = "Rainbow", name = "Rainbow", price = 900 },
+	} },
+	{ id = "Dance", name = "CELEBRATIONS", items = {
+		{ id = "ArmsUp", name = "Arms Up", price = 0 }, { id = "Wiggle", name = "Wiggle", price = 120 }, { id = "Flex", name = "Strong Arms", price = 200 },
+		{ id = "KneeSlide", name = "Knee Slide", price = 350 }, { id = "Guitar", name = "Stick Guitar", price = 500 }, { id = "IceMachine", name = "Ice Machine", price = 1200 },
+	} },
+}
+Config.DANCE_CHANCE = 10 -- % chance that a spin also gives you a celebration you do not have yet
+
+-- Rinks: a new one is picked for every match
+Config.RINKS = { "Stadium", "Lake", "Rooftop", "Pirate" }
+Config.RINK_NAMES = { Stadium = "LEGENDS STADIUM", Lake = "FROZEN LAKE", Rooftop = "CITY ROOFTOP", Pirate = "PIRATE SHIP" }
+
+-- After a goal
+Config.CHEER_TIME = 3.2 -- seconds of celebration
+Config.REPLAY_BACK = 1.6 -- the replay starts this long before the goal
+Config.REPLAY_SPEED = 0.45 -- 1 = normal speed
+Config.REPLAY_TIME = 4.6
+
+-- Mini games in the lobby
+Config.ARCADE_MAX = 150 -- most coins from mini games in one day
+Config.TARGET_SECONDS = 30
+Config.RACE_LAPS = 2
+Config.RACE_WAIT = 8 -- seconds for friends to join
+Config.RACE_LIMIT = 75 -- seconds
+Config.RACE_SPEED = 44
+Config.FIELD = { 0, 1400 } -- the mini games are far away from the town (x, z)
+Config.TRACK = { { -20, 62 }, { 40, 62 }, { 88, 50 }, { 104, 12 }, { 70, -14 }, { 40, -2 }, { 10, -18 }, { -8, -56 }, { -52, -66 }, { -92, -44 }, { -84, -4 }, { -104, 34 }, { -72, 60 } }
+
 return Config

@@ -13,6 +13,11 @@ local HUD = require(Shared:WaitForChild("HUD"))
 local Sim = require(Shared:WaitForChild("Sim"))
 local Rig = require(Shared:WaitForChild("Rig"))
 local Net = require(Shared:WaitForChild("Net"))
+local Look = require(Shared:WaitForChild("Look"))
+local Menus = require(Shared:WaitForChild("Menus"))
+local Arcade = require(Shared:WaitForChild("Arcade"))
+local Rinks = require(Shared:WaitForChild("Rinks"))
+local Progress = require(Shared:WaitForChild("Progress"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local State = ReplicatedStorage:WaitForChild("State")
 local camera = workspace.CurrentCamera
@@ -72,6 +77,36 @@ local function ball(at, color, from, to, seconds, material)
 	Debris:AddItem(p, seconds)
 end
 
+-- ---------------------------------------------------------------- the gear shop, quests and mini games
+local profile = nil -- what the server has saved about you
+local showProfile -- filled in further down
+local controls_ = nil
+local pressAt = Vector2.zero
+local arcade
+local menus = Menus.new(gui, ui, {
+	remotes = Remotes, sound = sound, playing = playing,
+	get = function()
+		return profile
+	end,
+	set = function(data)
+		profile = data
+		showProfile()
+	end,
+	busy = function()
+		return arcade.mode ~= nil or ui.menu.Visible or ui.nameMenu.Visible
+	end,
+})
+arcade = Arcade.new(ui, {
+	player = player, remotes = Remotes, camera = camera, sound = sound, ball = ball,
+	controls = function()
+		return controls_
+	end,
+	mouse = function()
+		return pressAt.X, pressAt.Y
+	end,
+})
+resize()
+
 local POWER_COLORS = {}
 for id, s in Config.STYLES do
 	POWER_COLORS[id] = HUD.rgb(Config.RARITIES[s.rarity].color)
@@ -100,6 +135,15 @@ local function hideStands(x)
 		end
 	end
 end
+-- every match is played in a new place
+Rinks.ends = { stands[-1], stands[1] }
+local function showRink()
+	hideStands(0)
+	Rinks.show(if playing() then State:GetAttribute("Rink") else "Stadium")
+end
+player:GetAttributeChangedSignal("InMatch"):Connect(showRink)
+State:GetAttributeChangedSignal("Rink"):Connect(showRink)
+showRink()
 local cheering = 0
 local function cheer()
 	cheering = os.clock() + 2.8
@@ -205,12 +249,15 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, slot)
 		ui.playInfo.Text = at
 		notice = os.clock() + 3
 		return
+	elseif name == "Toast" then
+		menus.toast(at, extra)
+		return
 	end
 	if MOVES[name] and animate then
-		animate(slot, if extra == "Lift" then "Lift" else MOVES[name])
+		animate(slot, if extra == "Lift" then "Lift" else MOVES[name], true)
 	end
 	if name == "Goal" and onGoal then
-		task.spawn(onGoal, team, slot)
+		task.spawn(onGoal, team, slot, extra)
 	end
 	if not playing() then
 		return
@@ -291,59 +338,43 @@ local skaters = {} -- slot number -> skater
 local snaps = {} -- the last messages from the server
 local viewTime, heardAt = nil, 0
 local mySlot = 0
+local newest = nil -- the very last message
+local tape, tapeMoves = {}, {} -- the last seconds, for the replay
+local replay = nil -- what we show while a goal is played again
 local folder = Instance.new("Folder")
 folder.Name = "SkaterModels"
 folder.Parent = workspace
 
-local SHAPES = { Sphere = Enum.MeshType.Sphere, Head = Enum.MeshType.Head }
 local function buildSkater(card)
 	local slot, team = tonumber(card.Name), card:GetAttribute("Team")
 	local goalie = card:GetAttribute("Goalie")
 	local model = Instance.new("Model")
 	model.Name = "Skater" .. slot
-	local limb = {}
-	for i, n in Rig.LIMBS do
-		limb[n] = i
+	local gear = {}
+	for _, g in Config.GEAR do
+		gear[g.id] = card:GetAttribute(g.id)
 	end
 	local parts, offsets, limbs, clear = {}, {}, {}, {}
-	for i, d in Rig.parts(team, card:GetAttribute("Number"), goalie, card:GetAttribute("Skin")) do
-		local p = Instance.new("Part")
-		p.Name, p.Size, p.Color, p.Material = d.name, d.size, d.color, Enum.Material[d.material]
-		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery = true, false, false, false
-		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
-		p.CastShadow = d.size.X * d.size.Y * d.size.Z > 0.15
-		p.Transparency = d.transparency or 0
-		if SHAPES[d.shape] then
-			local m = Instance.new("SpecialMesh")
-			m.MeshType = SHAPES[d.shape]
-			if d.shape == "Head" then
-				m.Scale = Vector3.one * 1.25
-				local face = Instance.new("Decal")
-				face.Name, face.Face, face.Texture = "face", Enum.NormalId.Front, "rbxasset://textures/face.png"
-				face.Parent = p
-			end
-			m.Parent = p
-		end
-		if d.text then
-			local g = Instance.new("SurfaceGui")
-			g.Name, g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence = "Number", Enum.NormalId[d.face], Enum.SurfaceGuiSizingMode.PixelsPerStud, 60, 1
-			local t = Instance.new("TextLabel")
-			t.BackgroundTransparency, t.Size, t.Text, t.TextScaled, t.TextColor3 = 1, UDim2.fromScale(1, 1), d.text, true, d.ink
-			t.FontFace = HUD.FONT
-			t.Parent = g
-			g.Parent = p
-		end
+	for i, d in Rig.parts(team, card:GetAttribute("Number"), goalie, card:GetAttribute("Skin"), gear) do
+		local p = Look.part(d)
 		p.Parent = model
-		parts[i], offsets[i], limbs[i], clear[i] = p, d.cf, limb[d.limb], p.Transparency
+		parts[i], offsets[i], limbs[i], clear[i] = p, d.cf, Look.LIMB[d.limb], p.Transparency
 		if d.name == "Head" then
 			local b = Instance.new("BillboardGui") -- the name over the helmet
-			b.Name, b.Size, b.StudsOffsetWorldSpace, b.AlwaysOnTop, b.MaxDistance = "NameTag", UDim2.fromOffset(160, 26), Vector3.new(0, 2.5, 0), false, 110
+			b.Name, b.Size, b.StudsOffsetWorldSpace, b.AlwaysOnTop, b.MaxDistance = "NameTag", UDim2.fromOffset(170, 46), Vector3.new(0, if gear.Helmet and gear.Helmet ~= "Classic" and not goalie then 4 else 2.9, 0), false, 110
 			local t = Instance.new("TextLabel")
-			t.Size, t.BackgroundTransparency, t.TextSize, t.FontFace = UDim2.fromScale(1, 1), 1, 20, HUD.FONT
+			t.Position, t.Size, t.BackgroundTransparency, t.TextSize, t.FontFace = UDim2.fromOffset(0, 20), UDim2.fromOffset(170, 26), 1, 20, HUD.FONT
 			t.Text, t.TextColor3, t.TextStrokeTransparency = string.upper(card:GetAttribute("Name") or ""), HUD.CREAM, 0.2
 			t.TextStrokeColor3 = HUD.INK
 			t.Parent = b
 			b.Parent = p
+			local level = Config.RANKS[card:GetAttribute("Rank") or 0]
+			if level then -- bots have no rank
+				local k = t:Clone()
+				k.Name, k.Position, k.Size, k.TextSize = "Rank", UDim2.fromOffset(0, 0), UDim2.fromOffset(170, 22), 16
+				k.Text, k.TextColor3 = string.upper(level.name), HUD.rgb(level.color)
+				k.Parent = b
+			end
 			card:GetAttributeChangedSignal("Name"):Connect(function()
 				t.Text = string.upper(card:GetAttribute("Name") or "")
 			end)
@@ -360,7 +391,7 @@ local function buildSkater(card)
 	skaters[slot] = {
 		card = card, team = team, goalie = goalie, model = model, parts = parts, offsets = offsets, limbs = limbs, clear = clear,
 		state = Rig.state(goalie), frames = table.create(#parts), ghost = false, played = 0,
-		at = { x = 0, z = 0, vx = 0, vz = 0, a = 0 }, flags = {},
+		at = { x = 0, z = 0, vx = 0, vz = 0, a = 0 }, flags = {}, dance = gear.Dance,
 	}
 	if card:GetAttribute("UserId") == player.UserId then
 		mySlot = slot
@@ -386,8 +417,14 @@ for _, card in Roster:GetChildren() do
 end
 
 -- starts a shot, lift, pass or tackle animation
-function animate(slot, move)
+function animate(slot, move, real)
 	local s = skaters[slot]
+	if real and newest then
+		table.insert(tapeMoves, { time = newest.time, slot = slot, move = move })
+		if #tapeMoves > 40 then
+			table.remove(tapeMoves, 1)
+		end
+	end
 	if s and os.clock() - s.played > 0.3 then -- your own moves have already started
 		s.played = os.clock()
 		Rig.play(s.state, move)
@@ -402,7 +439,6 @@ local offX, offZ, lastX, lastZ = 0, 0, 0, 0
 local history, seq = {}, 0
 local moveX, moveZ, faceTo = 0, 0, nil
 local charging = nil
-local newest = nil
 
 local function listen(message)
 	local s = Net.unpack(message)
@@ -414,6 +450,10 @@ local function listen(message)
 	table.insert(snaps, s)
 	if #snaps > 20 then
 		table.remove(snaps, 1)
+	end
+	table.insert(tape, s)
+	while s.time - tape[1].time > Config.CHEER_TIME + Config.REPLAY_BACK + 1.5 or s.time < tape[1].time do
+		table.remove(tape, 1)
 	end
 	if not viewTime or math.abs(s.time - DELAY - viewTime) > 0.5 then
 		viewTime = s.time - DELAY
@@ -485,7 +525,10 @@ local function skateMe(dt)
 	if not live or jumpX * jumpX + jumpZ * jumpZ > 400 then
 		offX, offZ = 0, 0 -- a new face-off: just go there
 	else
-		offX, offZ = (offX - jumpX) * k, (offZ - jumpZ) * k
+		offX, offZ = offX - jumpX, offZ - jumpZ
+		local long = math.sqrt(offX * offX + offZ * offZ)
+		k = math.max(k, 1 - 26 * dt / math.max(long, 0.01)) -- a big correction glides, it never pulls you away
+		offX, offZ = offX * k, offZ * k
 	end
 	shown.x, shown.z, shown.vx, shown.vz = me.x + offX, me.z + offZ, me.vx, me.vz
 	shown.a += ((me.a - shown.a + math.pi) % (2 * math.pi) - math.pi) * (1 - math.exp(-30 * dt))
@@ -616,6 +659,16 @@ UserInputService.InputBegan:Connect(function(input, used)
 	if used then
 		return
 	end
+	if arcade.mode == "Target" then
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			pressAt = UserInputService:GetMouseLocation()
+			arcade.shoot()
+		elseif input.UserInputType == Enum.UserInputType.Touch then
+			pressAt = Vector2.new(input.Position.X, input.Position.Y) + game:GetService("GuiService"):GetGuiInset()
+			arcade.shoot()
+		end
+		return
+	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.ButtonR2 then
 		chargeStart()
 	elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
@@ -656,6 +709,7 @@ task.spawn(function()
 		warn("Could not find the controls:", controls)
 		return
 	end
+	controls_ = controls
 	RunService:BindToRenderStep("Skate", Enum.RenderPriority.Input.Value + 1, function()
 		if not playing() or ui.nameMenu.Visible then
 			moveX, moveZ = 0, 0
@@ -684,7 +738,9 @@ for i, name in { "BlueGoal", "RedGoal" } do -- red scores in the blue goal
 	lamps[i] = workspace:WaitForChild("Arena"):WaitForChild(name):WaitForChild("Lamp")
 end
 local star = nil -- the one who scored: the camera goes there
-function onGoal(team, slot)
+local goalAt, goalSide = nil, 1
+function onGoal(team, slot, time)
+	goalAt, goalSide = time, if team == 1 then 1 else -1
 	if slot and slot > 0 then
 		star = { slot = slot, at = os.clock() }
 	end
@@ -702,6 +758,32 @@ function onGoal(team, slot)
 	end
 end
 
+-- the goal once more, in slow motion
+local replayLook = Vector3.zero
+local function setReplay()
+	local on = State:GetAttribute("Replay") == true and playing() and goalAt ~= nil and #tape > 10
+	if on then
+		local t = math.max(goalAt - Config.REPLAY_BACK, tape[1].time)
+		local side = 1
+		for _, s in tape do
+			if s.time <= goalAt - 0.5 then
+				side = if s.puck.Z < 0 then -1 else 1
+			end
+		end
+		replay = { list = table.clone(tape), t = t, side = side, moves = table.clone(tapeMoves) }
+		replayLook = Vector3.zero
+	elseif replay then
+		replay = nil
+		viewTime = if newest then newest.time - DELAY else nil
+	end
+	ui.replay.Visible = replay ~= nil
+	for _, b in ui.bars do
+		b.Visible = replay ~= nil
+	end
+end
+State:GetAttributeChangedSignal("Replay"):Connect(setReplay)
+player:GetAttributeChangedSignal("InMatch"):Connect(setReplay)
+
 -- ---------------------------------------------------------------- every frame
 local function turnTo(a, b, k)
 	return a + ((b - a + math.pi) % (2 * math.pi) - math.pi) * k
@@ -710,6 +792,7 @@ end
 local look = Vector3.zero
 local camSoft = 0
 local allParts, allFrames = {}, {}
+local machine, lastTrail = nil, nil
 
 local function drawSkaters(dt)
 	-- the two messages around the moment we show
@@ -717,9 +800,20 @@ local function drawSkaters(dt)
 	if newest then
 		viewTime += dt
 		viewTime += (newest.time + math.min(os.clock() - heardAt, 0.2) - DELAY - viewTime) * math.min(dt * 5, 1)
-		for i = #snaps, 1, -1 do
-			if snaps[i].time <= viewTime or i == 1 then
-				a, b = snaps[i], snaps[i + 1]
+		local list, t = snaps, viewTime
+		if replay then
+			dt *= Config.REPLAY_SPEED
+			replay.t += dt
+			list, t = replay.list, replay.t
+			for _, m in replay.moves do
+				if m.time > t - dt and m.time <= t and skaters[m.slot] then
+					Rig.play(skaters[m.slot].state, m.move)
+				end
+			end
+		end
+		for i = #list, 1, -1 do
+			if list[i].time <= t or i == 1 then
+				a, b = list[i], list[i + 1]
 				break
 			end
 		end
@@ -727,12 +821,14 @@ local function drawSkaters(dt)
 	if not a then
 		return
 	end
+	local viewTime = if replay then replay.t else viewTime
+	local haveIt = not replay and iHaveIt()
 	local k = if b then math.clamp((viewTime - a.time) / (b.time - a.time), 0, 1) else 0
 	local ahead = if b then 0 else math.clamp(viewTime - a.time, 0, 0.12)
 
 	-- the puck
 	local target
-	if iHaveIt() then
+	if haveIt then
 		local x, z = Sim.blade(shown, math.sin(newest.time * 7) * 0.3)
 		x, z = Sim.goalBox(Config, x, z, Config.PUCK_R)
 		x, z = Sim.boards(Config, x, z, Config.PUCK_R)
@@ -756,9 +852,15 @@ local function drawSkaters(dt)
 	table.clear(allParts)
 	table.clear(allFrames)
 	local holder = (b or a).carrier
+	local color = skaters[holder] and skaters[holder].card:GetAttribute("Trail") or (if holder > 0 then "Frost" else lastTrail)
+	if color ~= lastTrail then -- the trail of the one who touched the puck last
+		lastTrail = color
+		trail.Color = Look.trail(color)
+	end
+	local riding = false
 	for slot, s in skaters do
 		local at, flags
-		if slot == mySlot and newest.skaters[slot] then
+		if slot == mySlot and not replay and newest.skaters[slot] then
 			at, flags = shown, newest.skaters[slot]
 		else
 			local p, q = a.skaters[slot], b and b.skaters[slot]
@@ -777,11 +879,30 @@ local function drawSkaters(dt)
 			flags = if k > 0.5 and q then q else p
 		end
 		s.at, s.flags = at, flags
-		local mine = slot == mySlot
-		local carrying = if mine then iHaveIt() else holder == slot
+		local mine = slot == mySlot and not replay
+		local carrying = if mine then haveIt else holder == slot
+		local dance = s.dance
+		if dance == "IceMachine" then
+			if flags.cheer and star and star.slot == slot and not s.goalie then
+				riding = true
+				if not machine then
+					local m = Instance.new("Model")
+					m.Name = "IceMachine"
+					m.Parent = workspace
+					machine = { model = m, parts = Look.machine(m, s.team) }
+				end
+				local under = CFrame.new(at.x, 0, at.z) * CFrame.Angles(0, -at.a - math.pi / 2, 0)
+				for _, q in machine.parts do
+					table.insert(allParts, q.p)
+					table.insert(allFrames, under * q.cf)
+				end
+			else
+				dance = nil
+			end
+		end
 		local pose = Rig.pose(s.state, {
 			x = at.x, z = at.z, a = at.a, vx = at.vx, vz = at.vz, puck = puckAt, carrying = carrying,
-			charging = if mine then charging ~= nil and carrying else flags.charging, stunned = flags.stunned, cheer = flags.cheer, down = flags.down, glove = flags.glove,
+			charging = if mine then charging ~= nil and carrying else flags.charging, stunned = flags.stunned, cheer = flags.cheer, down = flags.down, glove = flags.glove, dance = dance,
 		}, dt)
 		for i, p in s.parts do
 			table.insert(allParts, p)
@@ -797,6 +918,10 @@ local function drawSkaters(dt)
 			end
 		end
 	end
+	if machine and not riding then
+		machine.model:Destroy()
+		machine = nil
+	end
 	workspace:BulkMoveTo(allParts, allFrames, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
@@ -806,9 +931,11 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 		skateMe(dt)
 	end
 	drawSkaters(dt)
-	ring.Transparency = if on then 0.45 else 1
+	menus.step(dt)
+	arcade.step(dt)
+	ring.Transparency = if on and not replay then 0.45 else 1
 	ring.CFrame = CFrame.new(shown.x, 0.07, shown.z) * FLAT
-	local aiming = on and charging ~= nil and iHaveIt()
+	local aiming = on and not replay and charging ~= nil and iHaveIt()
 	aimLine.Transparency = if aiming then 0.45 else 1
 	if aiming then
 		local x, z = aim()
@@ -822,7 +949,7 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 
 	if not on then
 		look = Vector3.zero
-		if camera.CameraType == Enum.CameraType.Scriptable then
+		if camera.CameraType == Enum.CameraType.Scriptable and not arcade.mode then
 			camera.CameraType = Enum.CameraType.Custom
 			camera.FieldOfView = 70
 			hideStands(0)
@@ -848,11 +975,17 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 	elseif hero and camSoft > 0.01 then
 		local h = hero.at
 		local out = math.max(math.sqrt(h.x * h.x + h.z * h.z), 1) -- from the middle of the rink, so the net is never in the way
+		local up = if machine then 4 else 0 -- the ice machine is tall
 		local turn = math.atan2(-h.z / out, -h.x / out) + 0.35 - since * 0.1
-		cf = cf:Lerp(CFrame.lookAt(Vector3.new(h.x + math.cos(turn) * 15, 8, h.z + math.sin(turn) * 15), Vector3.new(h.x, 5.6, h.z)), camSoft)
+		cf = cf:Lerp(CFrame.lookAt(Vector3.new(h.x + math.cos(turn) * (15 + up), 8 + up, h.z + math.sin(turn) * (15 + up)), Vector3.new(h.x, 5.6 + up * 0.7, h.z)), camSoft)
 	end
 	camera.CameraType = Enum.CameraType.Scriptable
-	camera.FieldOfView = 62
+	camera.FieldOfView = if replay then 46 else 62
+	if replay then -- a camera by the boards, close to the goal
+		local at = Vector3.new(math.clamp(puckAt.X * 0.8 + goalSide * Config.GOAL_X * 0.2, -Config.GOAL_X, Config.GOAL_X), 2.5, puckAt.Z * 0.8)
+		replayLook = if replayLook == Vector3.zero then at else replayLook:Lerp(at, 1 - math.exp(-6 * dt))
+		cf = CFrame.lookAt(Vector3.new(goalSide * (Config.GOAL_X - 20), 13, replay.side * -33), replayLook)
+	end
 	camera.CFrame = cf
 	hideStands(cf.Position.X)
 
@@ -882,10 +1015,13 @@ local function refresh()
 	local on = playing()
 	ui.message.Text = if on then State:GetAttribute("Message") or "" else ""
 	ui.sub.Text = if on then State:GetAttribute("Sub") or "" else ""
-	for _, g in ui.match do
-		g.Visible = on
+	local again = State:GetAttribute("Replay") == true
+	for i, g in ui.match do
+		g.Visible = on and not (again and i < 4)
 	end
-	ui.lobby.Visible, ui.nameGroup.Visible = not on, not on
+	local town = not on and not arcade.mode
+	ui.lobby.Visible, ui.nameGroup.Visible, ui.spinGroup.Visible = town, town, town
+	menus.visible(town)
 	if os.clock() > notice then
 		local phase, waiting = State:GetAttribute("Phase"), State:GetAttribute("Waiting") or 0
 		ui.playInfo.Text = if waiting > 0 then `Match starts in {waiting}. Jump in!`
@@ -895,6 +1031,7 @@ local function refresh()
 end
 State.AttributeChanged:Connect(refresh)
 player:GetAttributeChangedSignal("InMatch"):Connect(refresh)
+player:GetAttributeChangedSignal("Game"):Connect(refresh)
 refresh()
 ui.play.Activated:Connect(function()
 	Remotes.Action:FireServer("Play")
@@ -928,7 +1065,6 @@ end
 
 -- ---------------------------------------------------------------- style draft
 local PITCH = HUD.PITCH
-local profile = nil
 local spinning = false
 local sure = false
 
@@ -964,10 +1100,11 @@ local function randomStyle() -- the cards flying past use the real chances
 	return "Flash"
 end
 
-local function showProfile()
+function showProfile()
 	if not profile then
 		return
 	end
+	menus.refresh()
 	ui.badge.Text, ui.spins.Text = tostring(profile.spins), tostring(profile.spins)
 	ui.spin.Text = if sure then "REPLACE IT?" elseif profile.spins < 1 then "NO SPINS" else "SPIN"
 	ui.spin.TextSize = if sure then 76 else 104
@@ -1047,7 +1184,7 @@ end)
 showStyle()
 
 local function openMenu()
-	if profile and not ui.menu.Visible then
+	if profile and not ui.menu.Visible and not menus.isOpen() and not arcade.mode then
 		ui.menu.Visible = true
 		charging = nil
 		if not spinning then
@@ -1065,6 +1202,14 @@ end)
 task.spawn(function()
 	local spot = workspace:WaitForChild("Lobby"):WaitForChild("StyleMachine"):WaitForChild("PromptSpot")
 	spot:WaitForChild("SpinPrompt").Triggered:Connect(openMenu)
+	for name, what in { TargetSpot = "TargetStart", RaceSpot = "Race" } do -- the two booths
+		workspace.Lobby:WaitForChild(name):WaitForChild("PlayPrompt").Triggered:Connect(function()
+			if not playing() and not arcade.mode then
+				ui.menu.Visible = false
+				Remotes.Action:FireServer(what)
+			end
+		end)
+	end
 end)
 
 ui.spin.Activated:Connect(function()
@@ -1081,8 +1226,8 @@ ui.spin.Activated:Connect(function()
 	ui.headline.Text = ""
 	local result = Remotes.Menu:InvokeServer("Spin")
 	if result then
-		result.name = profile.name
 		profile = result
+		menus.refresh()
 		ui.spin.Text, ui.spin.TextSize = "...", 104
 		ui.badge.Text, ui.spins.Text = tostring(result.spins), tostring(result.spins)
 		local ids = {}
@@ -1123,13 +1268,15 @@ ui.spin.Activated:Connect(function()
 	spinning = false
 	showProfile()
 	showStyle()
+	if result and result.dance then -- lucky!
+		menus.toast(`NEW CELEBRATION: {string.upper(Progress.item(Config, "Dance", result.dance).name)}!`, "Rank")
+	end
 end)
 ui.swap.Activated:Connect(function()
 	if not spinning and profile then
 		sure = false
 		local result = Remotes.Menu:InvokeServer("Swap")
 		if result then
-			result.name = profile.name
 			profile = result
 			ui.headline.Text = ""
 			showProfile()
