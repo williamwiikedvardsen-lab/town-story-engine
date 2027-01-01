@@ -73,11 +73,12 @@ do
 	local function match()
 		local c
 		local sim = Sim.new(Config, { impulse = function() end, event = function(name, d) c:event(name, d) end }, math.random)
-		c = Commentator.new(Config, function() n = (n * 7 + 3) % 97; return n / 97 end, function(text, big) if big then table.insert(said, text) end end)
+		c = Commentator.new(Config, function() n = (n * 7 + 3) % 97; return n / 97 end, function(text, big) table.insert(said, text) end)
+		c.small = function(self, kind, a, b, x) if kind ~= "Pass" then self.say(self:pick(kind, a and a.name, b and b.name, if type(x) == "table" then x.name else x)) end end -- no dice, no waiting
 		local kim, tim = sim:add("k", 1, { name = "Kim", x = 0 }), sim:add("t", 1, { name = "Tim", x = 40 })
-		sim:add("g", 2, { name = "Gus", goalie = true, bot = true, x = 77 })
+		local gus = sim:add("g", 2, { name = "Gus", goalie = true, bot = true, x = 77 })
 		sim.frozen = false
-		return c, sim, kim, tim
+		return c, sim, kim, tim, gus
 	end
 	local function has(...) for _, w in { ... } do assert(string.find(said[#said], w), said[#said] .. " should have: " .. w) end assert(#said[#said] < 300) end
 	for _ = 1, 12 do
@@ -93,8 +94,22 @@ do
 		c, sim, kim, tim = match()
 		sim:take(tim); sim:shoot("t", -1, 0, 1)
 		c:goal(2, sim.puck.lastHit, 0, 0, 1); has("Tim.*own goal")
+		-- misses, posts and saves, through the real puck rules
+		local function fire(z, block)
+			local gus
+			c, sim, kim, tim, gus = match()
+			if not block then gus.absent = true end
+			sim:take(kim); sim:pass("k"); sim:take(tim)
+			tim.x, tim.z, tim.fx, tim.fz = 50, 0, 1, 0; sim:step(1 / 60)
+			sim:shoot("t", 80 - sim.puck.x, z - sim.puck.z, 0)
+			for _ = 1, 40 do if sim:step(1 / 60) then break end end
+		end
+		fire(12); has("Kim.*Tim SHOOTS"); assert(string.find(said[#said], "misses") or string.find(said[#said], "close"))
+		fire(6.6); has("Tim SHOOTS.*post")
+		fire(0, true); has("Kim.*Tim SHOOTS.*Gus")
+		if #said > 7 and n == 0 then print(said[#said]) end
 	end
-	print("commentator ok, for example:"); for i = 1, 4 do print("   " .. said[i]) end
+	print("commentator ok, for example:"); for i = 1, 8 do print("   " .. said[i]) end
 end
 -- spins
 local count, n, d, since, worst = {0,0,0,0,0}, 300000, { pity = 0 }, 0, 0

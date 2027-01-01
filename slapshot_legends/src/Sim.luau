@@ -52,6 +52,7 @@ end
 function Sim:reset()
 	local p = self.puck
 	p.x, p.z, p.vx, p.vz, p.carrier, p.lastTeam, p.lastHit, p.cannon = 0, 0, 0, 0, nil, 0, nil, nil
+	p.shotBy = nil
 	-- a small random slide makes the face-off fair
 	p.vx, p.vz = (self.random() - 0.5) * 24, (self.random() - 0.5) * 12
 	self.heat = 1
@@ -94,14 +95,14 @@ end
 function Sim:take(e)
 	local p = self.puck
 	p.carrier, p.vx, p.vz, p.cannon = e, 0, 0, nil
-	p.lastTeam, p.lastHit = e.team, e
+	p.lastTeam, p.lastHit, p.shotBy = e.team, e, nil
 	e.heldAt = self.time
 	self.hooks.event("Take", { ent = e })
 end
 
 function Sim:drop(e, vx, vz)
 	local p = self.puck
-	p.carrier, p.vx, p.vz = nil, vx, vz
+	p.carrier, p.vx, p.vz, p.shotBy = nil, vx, vz, nil
 	e.noPick = self.time + 0.45
 	e.charging = nil
 end
@@ -150,6 +151,7 @@ function Sim:shoot(id, ax, az, charge)
 	e.shotAt, e.armed = self.time + 0.35, 0
 	p.lastTeam, p.lastHit = e.team, e
 	p.cannon = if cannon then e.team else nil
+	p.shotBy = e
 	self.hooks.event(if oneTimer then "OneTimer" else "Shot", { ent = e, speed = v, cannon = cannon })
 	return true
 end
@@ -325,8 +327,15 @@ function Sim:movePuck(dt)
 		elseif abs(z) < c.GOAL_HALF + 0.7 then
 			p.vx *= -0.7
 			p.vz += (self.random() - 0.5) * 50
+			p.shotBy = nil
 			self.hooks.event("Post", {})
 			return nil
+		end
+		-- a shot that went wide of the net
+		local e = p.shotBy
+		p.shotBy = nil
+		if e and abs(z) < 24 and (x > 0) == (e.team == 1) then
+			self.hooks.event("Miss", { ent = e })
 		end
 	end
 	-- the outside of the net
@@ -349,6 +358,7 @@ function Sim:movePuck(dt)
 				p.vx -= 1.8 * vn * w.nx
 				p.vz -= 1.8 * vn * w.nz
 				x, z = px, pz
+				p.shotBy = nil
 				self.hooks.event("Bounce", {})
 			end
 		end
@@ -360,6 +370,7 @@ function Sim:movePuck(dt)
 		if vn < 0 then
 			p.vx -= 1.85 * vn * nx
 			p.vz -= 1.85 * vn * nz
+			p.shotBy = nil
 			if vn < -25 then
 				self.hooks.event("Bounce", {})
 			end

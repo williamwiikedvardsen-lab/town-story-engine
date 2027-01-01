@@ -12,6 +12,10 @@ local LINES = {
 	SaveFrom = { "{b} shoots... and {a} saves it! Unbelievable!", "{a} stops {b}! How did that stay out?" },
 	Hit = { "Boom! {a} flattens {b}!", "Ouch! {b} gets crushed by {a}!", "Oh! {b} will feel that one tomorrow!" },
 	Fooled = { "{a} dribbles right past {b}! Oh, that is nasty!", "{b} falls for it! Beautiful move by {a}!" },
+	SavePass = { "{a} passes to {b}... {b} SHOOTS! Ohhh, and {c} saves it!", "Nice pass from {a}... {b} SHOOTS! No! Stopped by {c}!" },
+	Miss = { "{b} SHOOTS! Ahhh, {b} misses!", "{b} SHOOTS! Ohhh, just wide!", "{b} goes for it... Ahhh! Past the net!" },
+	MissPass = { "A nice pass from {a}... and {b} SHOOTS! Ahhh, {b} misses!", "{a} finds {b}... {b} SHOOTS! Ohhh, so close!" },
+	PostShot = { "{b} SHOOTS! Ahhh, off the post!", "{b} SHOOTS! Ohhh no! It hits the post!" },
 	Post = { "Off the post! So close!", "Ohhh! It hits the post!" },
 	Power = { "{a} uses {c}! Here we go!", "Watch this! {a} has {c}!" },
 	-- goals are put together from three pieces
@@ -29,7 +33,8 @@ local LINES = {
 	Tie = { "It's all over, and nobody wins! {c}. What a battle!" },
 }
 -- how often a small thing is worth talking about
-local CHANCE = { Carry = 0.4, Steal = 0.45, Pass = 0.45, Save = 1, SaveFrom = 1, Hit = 0.7, Fooled = 1, Post = 1, Power = 0.5 }
+local CHANCE = { Carry = 0.25, Steal = 0.3, Pass = 0.35, Hit = 0.5, Fooled = 1, Power = 0.35,
+	Save = 1, SaveFrom = 1, SavePass = 1, Miss = 1, MissPass = 1, Post = 1, PostShot = 1 }
 
 -- say(text, big) is called with every finished line; big = shout it
 function Commentator.new(config, random, say)
@@ -63,6 +68,7 @@ end
 function Commentator:small(kind, a, b, c)
 	local bots = (a or b) and not (a and not a.bot) and not (b and not b.bot)
 	a, b = a and a.name, b and b.name
+	c = if type(c) == "table" then c.name else c
 	if self.random() < CHANCE[kind] * (if bots then 0.15 else 1) and self:pay(1) then -- always keep one line for a goal
 		self.say(self:pick(kind, a, b, c), false)
 	end
@@ -75,7 +81,13 @@ function Commentator:big(text)
 end
 
 function Commentator:faceoff()
-	self.pass, self.holder, self.shot, self.told = nil, nil, nil, nil
+	self.pass, self.holder, self.shot, self.told, self.lastShooter, self.saveHelper = nil, nil, nil, nil, nil, nil
+end
+
+-- who passed to the shooter just now, if anybody
+function Commentator:helper(e)
+	local pass = self.pass
+	return if pass and pass.by ~= e and pass.by.team == e.team and self.time - pass.time < 10 then pass.by else nil
 end
 
 -- the same events as the effects get
@@ -107,7 +119,11 @@ function Commentator:event(name, d)
 	elseif name == "Save" then
 		-- a save is announced after the goalie took the puck, so remember who shot
 		if self.lastShooter and self.lastShooter.team ~= e.team then
-			self:small("SaveFrom", e, self.lastShooter)
+			if self.saveHelper then
+				self:small("SavePass", self.saveHelper, self.lastShooter, e)
+			else
+				self:small("SaveFrom", e, self.lastShooter)
+			end
 		else
 			self:small("Save", e)
 		end
@@ -116,12 +132,19 @@ function Commentator:event(name, d)
 	elseif name == "Fooled" then
 		self:small("Fooled", e, d.foe)
 	elseif name == "Post" then
-		self:small("Post")
+		if self.lastShooter then
+			self:small("PostShot", nil, self.lastShooter)
+		else
+			self:small("Post")
+		end
+	elseif name == "Miss" then
+		local helper = self:helper(e)
+		self:small(if helper then "MissPass" else "Miss", helper, e)
 	elseif name == "Power" then
 		self:small("Power", e, nil, self.cfg.STYLES[d.style].name)
 	end
 	if name == "Shot" or name == "OneTimer" then
-		self.lastShooter = e
+		self.lastShooter, self.saveHelper = e, self:helper(e)
 	elseif name == "Take" and not e.goalie then
 		self.lastShooter = nil
 	end
@@ -142,8 +165,7 @@ function Commentator:goal(team, e, z, red, blue)
 	if not e or e.team ~= team then
 		text = self:pick("OwnGoal", nil, e and e.name or "Somebody")
 	else
-		local pass, shot = self.pass, self.shot
-		local helper = pass and pass.by ~= e and pass.by.team == team and self.time - pass.time < 10 and pass.by
+		local shot, helper = self.shot, self:helper(e)
 		if helper then
 			text = self:pick("BuildUp", helper.name)
 				.. self:pick(if shot and shot.oneTimer then "GoalOneTimer" else "GoalPass", helper.name, e.name)
