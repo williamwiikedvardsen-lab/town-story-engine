@@ -180,12 +180,12 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, model)
 			task.spawn(cheer)
 		end
 		local color = if team == 1 then HUD.RED else HUD.BLUE
-		local horn = own("goal", 0.8)
+		local clapping = own("goal", 0.6)
 		for i = 1, 8 do
 			task.delay(i * 0.15, function()
 				ball(at + Vector3.new(math.random(-12, 12), math.random(6, 22), math.random(-18, 18)), color, 1, 14, 0.7)
-				if not horn then
-					sound("electronicpingshort.wav", 0.5, 0.6 + i * 0.12)
+				if not clapping and i <= 3 then -- three quiet notes
+					sound("electronicpingshort.wav", 0.15, 0.6 + i * 0.15)
 				end
 			end)
 		end

@@ -1,4 +1,4 @@
-"""Makes the game's sounds from scratch (no samples). Run: python tools/make_sounds.py   (needs numpy, scipy)"""
+"""Makes the game's sounds. Only the applause is recorded (free CC0 files in sounds/source). Run: python tools/make_sounds.py   (needs numpy, scipy)"""
 import numpy as np
 from pathlib import Path
 from scipy.io import wavfile
@@ -39,17 +39,20 @@ def check():
         parts.append((.05 + i * .062 + rng.uniform(0, .015), unit(r), .34 * .72 ** i))
     s = t_(.3); parts.append((.3, unit(band(noise(.3), 2500, 7500)) * np.sin(np.pi * s / .3) ** 2, .13))
     save("check", room(mix(1.0, *parts), amount=.18))
-def goal():
-    d = 2.1; t = t_(d); env = np.clip(t / .06, 0, 1) * np.clip((d - t) / .25, 0, 1)
-    horn = sum(sum(np.sin(2 * np.pi * f * k * (1 + .0015 * np.sin(31 * t)) * t + k) / k ** .9 for k in range(1, 12)) for f in (174.6, 220.0, 261.6)) * env
-    D = 4.2; T = t_(D); swell = np.clip(T / .35, 0, 1) * np.clip((D - T) / 1.9, 0, 1) ** 1.3
-    crowd = np.zeros(len(T))
-    for lo, hi, g in ((350, 900, 1), (900, 1900, .8), (1900, 3600, .35)):
-        wob = np.interp(T, np.linspace(0, D, 40), rng.uniform(.6, 1, 40)); crowd += unit(band(noise(D), lo, hi)) * wob * g
-    claps = np.zeros(len(T))
-    for s in rng.uniform(.3, 3.9, 420):
-        c = band(noise(.02), 900, 3500) * np.exp(-t_(.02) * 260); i = int(s * SR); n = min(len(c), len(claps) - i); claps[i:i + n] += c[:n] * rng.uniform(.3, 1)
-    save("goal", room(mix(D, (0, unit(horn), .75), (.05, unit(crowd) * swell, .6), (.05, unit(claps) * swell, .4)), .7, .22))
+def load(name):
+    sr, x = wavfile.read(OUT / "source" / f"{name}.wav"); assert sr == SR
+    return unit(x.astype(float))
+def goal():  # real people clapping, with three soft warm notes at the start
+    D = 5.0; T = t_(D)
+    fade = lambda rise, fall: np.clip(T / rise, 0, 1) ** .7 * np.cos(np.clip((T - (D - fall)) / fall, 0, 1) * np.pi / 2) ** 2
+    soft = butter(2, 6500, fs=SR, output="sos")  # takes away the sharp top
+    fit = lambda x: np.pad(x, (0, max(0, len(T) - len(x))))[:len(T)]
+    level = lambda x: x / np.sqrt(np.mean(x ** 2))
+    hall = level(fit(sosfilt(soft, load("applause_hall")))) * fade(.35, 2.4)
+    close = level(fit(sosfilt(soft, load("applause_close")))) * fade(.2, 2.2)
+    note = lambda f: sum(np.sin(2 * np.pi * f * m * t_(1.6)) * g for m, g in ((1, 1), (2, .22), (3, .06))) * np.clip(t_(1.6) / .025, 0, 1) * np.exp(-t_(1.6) * 2.6) * np.clip((1.6 - t_(1.6)) / .2, 0, 1)
+    notes = mix(D, (0, note(392.0), 1), (.13, note(523.25), 1), (.26, note(659.25), 1))
+    save("goal", mix(D, (0, hall, .12), (0, close, .07), (0, unit(notes), .3)), .7)
 def reveal():
     flip = unit(band(noise(.07), 1500, 8000)) * np.sin(np.pi * t_(.07) / .07) ** 2
     slap = unit(band(noise(.06), 300, 4000)) * np.exp(-t_(.06) * 70); body = drop(240, 110, .1, 40) * np.exp(-t_(.1) * 35)
