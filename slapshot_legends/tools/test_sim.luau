@@ -3,7 +3,7 @@ local Config, Spins, Sim = require("../src/Config"), require("../src/Spins"), re
 local process = require("@lune/process")
 local N = tonumber(process.args[1]) or 30
 local FIRST = tonumber(process.args[2]) or 1
-local n = { Shot = 0, OneTimer = 0, Save = 0, Post = 0, Miss = 0, Hit = 0, Pass = 0, Dribble = 0, Fooled = 0, Block = 0, Take = 0, lift = 0, liftGoal = 0, Check = 0 }
+local n = { Shot = 0, OneTimer = 0, Save = 0, Post = 0, Miss = 0, Hit = 0, Pass = 0, Flick = 0, Fooled = 0, Block = 0, Take = 0, lift = 0, liftGoal = 0, Check = 0 }
 local goals, ties, seconds, longest, overlap, crowd, held, steals = { 0, 0 }, 0, 0, 0, 0, 0, 0, 0
 local lastTeam, why, ways = nil, "", {}
 for m = FIRST, FIRST + N - 1 do
@@ -11,7 +11,7 @@ for m = FIRST, FIRST + N - 1 do
 	local sim, lifted
 	sim = Sim.new(Config, { event = function(name, d)
 		if n[name] then n[name] += 1 end
-		if name ~= "Take" and name ~= "Check" and name ~= "Dribble" and name ~= "Bounce" then why = name .. (if d.lift then " lift" else "") end
+		if name ~= "Take" and name ~= "Check" and name ~= "Flick" and name ~= "Bounce" then why = name .. (if d.lift then " lift" else "") end
 		if name == "Shot" or name == "OneTimer" then lifted = d.lift; if d.lift then n.lift += 1 end end
 		if name == "Take" then if lastTeam and lastTeam ~= d.ent.team then local k = why .. (if d.ent.goalie then "+goalie" else ""); ways[k] = (ways[k] or 0) + 1 end; if lastTeam and lastTeam ~= d.ent.team then steals += 1 end lastTeam = d.ent.team end
 	end }, math.random)
@@ -57,7 +57,7 @@ for m = FIRST, FIRST + N - 1 do
 end
 local shots = n.Shot + n.OneTimer
 print(string.format("matches %d  goals/match %.1f (red %d blue %d)  shots %.1f (lifted %.1f)  saves %.1f  posts %.1f  misses %.1f  ties %d", N, (goals[1] + goals[2]) / N, goals[1], goals[2], shots / N, n.lift / N, n.Save / N, n.Post / N, n.Miss / N, ties))
-print(string.format("scoring: lifted %.0f%%  flat %.0f%%   tackles %.1f (hit %.1f)  passes %.1f  dribbles %.1f  fooled %.1f  blocks %.1f  puck changes team %.1f", n.liftGoal / math.max(n.lift, 1) * 100, (goals[1] + goals[2] - n.liftGoal) / (shots - n.lift) * 100, n.Check / N, n.Hit / N, n.Pass / N, n.Dribble / N, n.Fooled / N, n.Block / N, steals / N))
+print(string.format("scoring: lifted %.0f%%  flat %.0f%%   tackles %.1f (hit %.1f)  passes %.1f  flicks %.1f  fooled %.1f  blocks %.1f  puck changes team %.1f", n.liftGoal / math.max(n.lift, 1) * 100, (goals[1] + goals[2] - n.liftGoal) / (shots - n.lift) * 100, n.Check / N, n.Hit / N, n.Pass / N, n.Flick / N, n.Fooled / N, n.Block / N, steals / N))
 print(string.format("somebody has the puck %.0f%%  players close to the puck %.2f  longest idle puck %.1f s  worst overlap %.2f studs", held / seconds * 100, crowd / seconds, longest, overlap))
 print("how the puck changes team", ways)
 assert(overlap < 1.2, "players go through each other")
@@ -113,13 +113,32 @@ do
 	sim:take(friend); run(sim, 20); sim:pass("me")
 	for _ = 1, 120 do sim:step(1 / 60) end
 	assert(table.find(log, "Pass") and sim.puck.lastHit == me, "a friend should pass when you ask")
-	-- dribble: a tackle during it misses, and the tackler falls
+	-- flick: a tackle during it misses, and the tackler falls
 	local sim = rink()
-	local a, b = sim:add("a", 1, { x = 0, z = 41 }), sim:add("b", 2, { x = 4, z = 41, a = math.pi })
-	assert(not sim:dribble("a"), "no dribble without the puck")
-	sim:take(a); assert(sim:dribble("a") and not sim:dribble("a"), "one dribble, then wait"); assert(a.vz < 0, "dribble must go away from the boards")
-	assert(sim:check("b")); sim:step(1 / 60)
-	assert(sim.puck.carrier == a and a.stun == 0 and b.stun > sim.time, "the tackler should fall")
+	local a, b = sim:add("a", 1, { x = 0, z = 10 }), sim:add("b", 2, { x = 4, z = 13, a = math.pi * 1.2 })
+	assert(not sim:flick("a"), "no flick without the puck")
+	sim:take(a); assert(sim:flick("a") and not sim:flick("a"), "one flick, then wait")
+	assert(sim:check("b")); for _ = 1, 8 do sim:step(1 / 60) end
+	assert(a.stun == 0 and b.stun > sim.time, "the tackler should fall")
+	-- the whole move, straight and in a turn: up over the sticks, a dash, and the puck comes back
+	for _, turn in { 0, 1, -1 } do for _, start in { 0, 25 } do
+		local sim = rink(); local a = sim:add("a", 1, { x = -30, vx = start, mx = 1 })
+		sim:take(a); run(sim, 40); assert(sim:flick("a"))
+		local top, fast, far, x0, back = 0, 0, 0, a.x, nil
+		for i = 1, 70 do
+			if i > 12 then a.mx, a.mz = 1, turn end
+			local was = { sim.puck.x, sim.puck.z }; sim:step(1 / 60); local p = sim.puck
+			assert(((p.x - was[1]) ^ 2 + (p.z - was[2]) ^ 2) ^ 0.5 * 60 < 88, "the puck jumps")
+			if not p.carrier then assert(not sim:check("a") and not sim:pass("a"), "no tackle or call during your own flick") end
+			top = math.max(top, p.y); fast = math.max(fast, math.sqrt(a.vx ^ 2 + a.vz ^ 2)); far = math.max(far, ((p.x - a.x) ^ 2 + (p.z - a.z) ^ 2) ^ 0.5)
+			if p.carrier == a and i > 15 and not back then back = i / 60 end
+		end
+		assert(back and back < 0.8 and top > 1.6 and top < 2.2 and fast > 40 and fast <= Config.FLICK_TOP + 0.1 and far > 5 and far < 8.5, `flick {back} {top} {fast} {far}`)
+	end end
+	-- it can be stolen: a body in the way stops it
+	local sim = rink(); local a = sim:add("a", 1, { x = 0 }); sim:add("b", 2, { x = 11, z = 2.6, a = math.pi })
+	sim:take(a); sim:flick("a"); a.mx = 1; for _ = 1, 30 do sim:step(1 / 60) end
+	assert(sim.puck.carrier ~= a and sim.puck.flick == nil, "a flick into somebody is lost")
 	local sim = rink()
 	local a, b = sim:add("a", 1, { x = 0 }), sim:add("b", 2, { x = 5, a = math.pi })
 	sim:take(a); assert(sim:check("b")); run(sim, 6); assert(sim.puck.carrier ~= a and a.stun > sim.time, "a normal tackle should work")

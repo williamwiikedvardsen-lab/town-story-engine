@@ -33,8 +33,16 @@ Config.CHECK_REACH = 4.6
 Config.CHECK_WAIT = 2
 Config.FALL_TIME = 1.05 -- seconds on the ice after a tackle
 Config.SAFE_TIME = 1.2 -- nobody can tackle you again right after you get up
-Config.DRIBBLE_WAIT = 2.2
-Config.DRIBBLE_SAFE = 0.5 -- seconds a dribble protects you from tackles
+-- The flick: pull the puck back, flick it over the sticks, dash after it and catch it again
+Config.FLICK_WAIT = 2.5 -- seconds before you can do it again
+Config.FLICK_SAFE = 0.5 -- seconds a flick protects you from tackles
+Config.FLICK_SNAP = 0.18 -- seconds from the button to the flick (the animation fits this)
+Config.FLICK_AIR = 0.55 -- seconds until you have the puck again
+Config.FLICK_UP = 14 -- higher = a higher flick
+Config.FLICK_FAR = 4.4 -- how far in front of you the puck goes
+Config.FLICK_WIDE = 1.8 -- how far to the right it curves, so you can see it past your own player
+Config.FLICK_DASH = 22 -- how much faster you get
+Config.FLICK_TOP = 46 -- but never faster than this
 
 -- Puck
 Config.PUCK_R = 0.6
@@ -159,14 +167,14 @@ Config.QUESTS = {
 	assist = { text = "Get %d assists", need = 2, coins = 90 },
 	pass = { text = "Make %d passes", need = 15, coins = 40 },
 	tackle = { text = "Tackle %d opponents", need = 5, coins = 50 },
-	dribble = { text = "Dribble %d times", need = 10, coins = 40 },
+	flick = { text = "Flick the puck %d times", need = 10, coins = 40 },
 	power = { text = "Use your power %d times", need = 6, coins = 50 },
 	match = { text = "Finish %d matches", need = 2, coins = 80 },
 	win = { text = "Win %d match", need = 1, coins = 80 },
 	target = { text = "Hit %d targets in Target Shoot", need = 20, coins = 50 },
 	race = { text = "Finish %d ice races", need = 2, coins = 50 },
 }
-Config.QUEST_ORDER = { "goal", "liftGoal", "assist", "pass", "tackle", "dribble", "power", "match", "win", "target", "race" }
+Config.QUEST_ORDER = { "goal", "liftGoal", "assist", "pass", "tackle", "flick", "power", "match", "win", "target", "race" }
 
 -- The first item of every kind is free
 Config.GEAR = {

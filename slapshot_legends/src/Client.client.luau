@@ -237,12 +237,13 @@ player:GetAttributeChangedSignal("InMatch"):Connect(function()
 end)
 
 local notice = 0
-local checkReady, dribbleReady = 0, 0
+local checkReady, flickReady = 0, 0
+local myFlick = nil -- your own flick starts on your screen at once: { at = when, dashed, heard }
 local shake = 0
 local lamps = {}
 local onGoal -- filled in further down
 local animate
-local MOVES = { Shot = "Shot", OneTimer = "Shot", Pass = "Pass", Check = "Check" }
+local MOVES = { Shot = "Shot", OneTimer = "Shot", Pass = "Pass", Check = "Check", Flick = "Flick" }
 local WHITE, ICE = Color3.new(1, 1, 1), Color3.fromRGB(215, 240, 255)
 Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, slot)
 	if name == "Say" then
@@ -289,10 +290,9 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, slot)
 		if mine then
 			checkReady = os.clock() + Config.CHECK_WAIT
 		end
-	elseif name == "Dribble" then
-		sound("swordslash.wav", 0.35, 2)
-		if mine then
-			dribbleReady = os.clock() + Config.DRIBBLE_WAIT
+	elseif name == "Flick" then
+		if mine and myFlick then
+			myFlick.heard = true
 		end
 	elseif name == "Fooled" then
 		ball(at + Vector3.yAxis * 4, HUD.GOLD, 1, 6, 0.4)
@@ -489,7 +489,11 @@ function animate(slot, move, real)
 			table.remove(tapeMoves, 1)
 		end
 	end
-	if s and os.clock() - s.played > 0.3 then -- your own moves have already started
+	if s and real and move == "Flick" then
+		if slot ~= mySlot then -- the others are shown a moment late, so this waits for the puck
+			task.delay(DELAY, Rig.play, s.state, move)
+		end
+	elseif s and os.clock() - s.played > 0.3 then -- your own moves have already started
 		s.played = os.clock()
 		Rig.play(s.state, move)
 	end
@@ -532,8 +536,11 @@ local function listen(message)
 		table.clear(history)
 		return
 	end
-	local hard = (real.vx - then_.vx) ^ 2 + (real.vz - then_.vz) ^ 2 > 100 -- a tackle or a dribble
+	local hard = (real.vx - then_.vx) ^ 2 + (real.vz - then_.vz) ^ 2 > 100 -- a tackle
 	local k, kv = 0.2, if hard then 1 else 0.2
+	if myFlick and not real.stunned then
+		kv = 0 -- the dash has started here already, and the server is a moment behind
+	end
 	local dx, dz = (real.x - then_.x) * k, (real.z - then_.z) * k
 	local dvx, dvz = (real.vx - then_.vx) * kv, (real.vz - then_.vz) * kv
 	me.x, me.z, me.vx, me.vz = me.x + dx, me.z + dz, me.vx + dvx, me.vz + dvz
@@ -554,12 +561,43 @@ local function iHaveIt()
 	return newest ~= nil and mySlot > 0 and newest.carrier == mySlot
 end
 
+-- your own flick: the animation, the dash and the puck on your screen
+local function flickNow()
+	local now = os.clock()
+	if myFlick then
+		return
+	elseif iHaveIt() and now >= flickReady then
+		charging = nil
+		myFlick = { at = now }
+		flickReady = now + Config.FLICK_WAIT
+		skaters[mySlot].played = now
+		Rig.play(skaters[mySlot].state, "Flick")
+	end
+	Remotes.Action:FireServer("Check")
+end
+local function stepFlick(flags)
+	local f = myFlick
+	if not f then
+		return
+	end
+	local t = os.clock() - f.at
+	local over = Config.FLICK_SNAP + Config.FLICK_AIR
+	local lost = newest.carrier ~= 0 and newest.carrier ~= mySlot
+	if flags.stunned or lost or (t > 0.4 and not f.heard) or t > over + 0.35 or (t > over and iHaveIt()) or not State:GetAttribute("Live") then
+		myFlick = nil
+	elseif t >= Config.FLICK_SNAP and not f.dashed then
+		f.dashed = true
+		Sim.flickDash(Config, me)
+	end
+end
+
 local late, sendLate = 0, 0
 local function skateMe(dt)
 	local flags = newest and newest.skaters[mySlot]
 	if not flags then
 		return
 	end
+	stepFlick(flags)
 	local live = State:GetAttribute("Live")
 	local top = if live then Sim.topSpeed(Config, {
 		stunned = flags.stunned, charging = charging ~= nil and iHaveIt(), carrying = iHaveIt(), fast = flags.fast, phantom = flags.phantom, slow = flags.slow,
@@ -715,9 +753,14 @@ local function act(what)
 	end
 end
 
+local function check()
+	if free() then
+		flickNow()
+	end
+end
 local keys = {
-	[Enum.KeyCode.E] = pass, [Enum.KeyCode.R] = lift, [Enum.KeyCode.F] = act("Check"), [Enum.KeyCode.Q] = act("Power"),
-	[Enum.KeyCode.ButtonX] = pass, [Enum.KeyCode.ButtonL2] = lift, [Enum.KeyCode.ButtonB] = act("Check"), [Enum.KeyCode.ButtonY] = act("Power"),
+	[Enum.KeyCode.E] = pass, [Enum.KeyCode.R] = lift, [Enum.KeyCode.F] = check, [Enum.KeyCode.Q] = act("Power"),
+	[Enum.KeyCode.ButtonX] = pass, [Enum.KeyCode.ButtonL2] = lift, [Enum.KeyCode.ButtonB] = check, [Enum.KeyCode.ButtonY] = act("Power"),
 }
 UserInputService.InputBegan:Connect(function(input, used)
 	if used then
@@ -761,7 +804,7 @@ ui.shoot.InputEnded:Connect(function(input)
 end)
 ui.pass.Activated:Connect(pass)
 ui.lift.Activated:Connect(lift)
-ui.check.Activated:Connect(act("Check"))
+ui.check.Activated:Connect(check)
 ui.power.Activated:Connect(act("Power"))
 
 -- WASD, thumbstick or gamepad -> a direction on the ice
@@ -858,6 +901,16 @@ local camSoft = 0
 local allParts, allFrames = {}, {}
 local machine, lastTrail = nil, nil
 
+local FLICK_BLUE = Color3.fromRGB(111, 208, 255)
+-- the moment of a flick: a sound and a thin ring on the ice
+local function snap(at)
+	sound("swordslash.wav", 0.4, 2)
+	local d = disc("FlickRing", 1.4, Color3.fromRGB(159, 224, 255), 0.35)
+	d.CFrame = CFrame.new(at.x + math.cos(at.a) * 2, 0.1, at.z + math.sin(at.a) * 2) * FLAT
+	TweenService:Create(d, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.06, 6.5, 6.5), Transparency = 1 }):Play()
+	task.delay(0.35, d.Destroy, d)
+end
+
 local function drawSkaters(dt)
 	-- the two messages around the moment we show
 	local a, b
@@ -892,7 +945,11 @@ local function drawSkaters(dt)
 
 	-- the puck
 	local target
-	if haveIt then
+	local flick = if replay then nil else myFlick
+	if flick then
+		target = Vector3.new(Sim.flickSpot(Config, shown, os.clock() - flick.at))
+		puckSpeed = 0
+	elseif haveIt then
 		local x, z = Sim.blade(shown, math.sin(newest.time * 7) * 0.3)
 		x, z = Sim.goalBox(Config, x, z, Config.PUCK_R)
 		x, z = Sim.boards(Config, x, z, Config.PUCK_R)
@@ -916,6 +973,7 @@ local function drawSkaters(dt)
 	table.clear(allParts)
 	table.clear(allFrames)
 	local holder = (b or a).carrier
+	local airborne = flick ~= nil and os.clock() - flick.at > Config.FLICK_SNAP
 	local color = skaters[holder] and skaters[holder].card:GetAttribute("Trail") or (if holder > 0 then "Frost" else lastTrail)
 	if color ~= lastTrail then -- the trail of the one who touched the puck last
 		lastTrail = color
@@ -945,7 +1003,7 @@ local function drawSkaters(dt)
 		end
 		s.at, s.flags = at, flags
 		local mine = slot == mySlot and not replay
-		local carrying = if mine then haveIt else holder == slot
+		local carrying = if mine then (haveIt or flick ~= nil) and not airborne else holder == slot
 		local dance = s.dance
 		if hero then -- everybody cheers, one dances
 			dance = if slot ~= hero then "ArmsUp" elseif dance == "IceMachine" then "Flex" else dance
@@ -971,6 +1029,16 @@ local function drawSkaters(dt)
 			x = at.x, z = at.z, a = at.a, vx = at.vx, vz = at.vz, puck = puckAt, carrying = carrying,
 			charging = if mine then charging ~= nil and carrying else flags.charging, stunned = flags.stunned, cheer = flags.cheer, down = flags.down, glove = flags.glove, dance = dance,
 		}, dt)
+		local m = s.state.move
+		if m and m.name == "Flick" and m.t >= Config.FLICK_SNAP then
+			if not m.snapped then
+				m.snapped = true
+				snap(at)
+			end
+			if m.t < Config.FLICK_SNAP + 0.14 then
+				s.chips = true -- ice flies from the skate that pushes
+			end
+		end
 		if slot == hero then
 			for i, cf in pose do
 				pose[i] = cf + Vector3.yAxis * podium.height
@@ -983,10 +1051,11 @@ local function drawSkaters(dt)
 		for i, p in s.parts do
 			table.insert(allParts, p)
 			table.insert(allFrames, pose[s.limbs[i]] * s.offsets[i])
-			if s.state.brake > 0.5 and p.Name == "Steel" then
-				p.Spray:Emit(2)
+			if (s.state.brake > 0.5 or s.chips) and p.Name == "Steel" then
+				p.Spray:Emit(if s.chips then 4 else 2)
 			end
 		end
+		s.chips = nil
 		if flags.phantom ~= s.ghost then
 			s.ghost = flags.phantom
 			for i, p in s.parts do
@@ -1072,10 +1141,10 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 	ui.charge.Size = UDim2.fromScale(c, 1)
 	ui.chargeBar.Visible = c > 0
 	-- two buttons change when you get the puck, and fade while you wait
-	local mine = iHaveIt()
-	ui.check.Text = if mine then "DRIBBLE" else "TACKLE"
-	ui.checkRing.Color = if mine then HUD.GOLD else HUD.RED
-	local resting = os.clock() < (if mine then dribbleReady else checkReady)
+	local mine = iHaveIt() or myFlick ~= nil
+	ui.check.Text = if mine then "FLICK" else "TACKLE"
+	ui.checkRing.Color = if mine then FLICK_BLUE else HUD.RED
+	local resting = os.clock() < (if mine then flickReady else checkReady)
 	ui.check.BackgroundTransparency = if resting then 0.5 else 0
 	ui.check.TextTransparency = if resting then 0.5 else 0
 	ui.pass.Text = if mine or newest == nil then "PASS" else "ASK"

@@ -14,7 +14,7 @@ local LINES = {
 	{ "Pass", "Lovely pass! Kim finds Tim!" },
 	{ "Steal", "Tim steals it from Waffles!" },
 	{ "Tackle", "Boom! Kim flattens Turbo!" },
-	{ "Dribble", "Kim dribbles right past Moose! Oh, that is nasty!" },
+	{ "Flick", "Kim flicks it right past Moose! Oh, that is nasty!" },
 	{ "Save", "What a save by Big Walter!" },
 	{ "Post", "Off the post! So close!" },
 	{ "Power", "Kim uses Black Hole! Here we go!" },

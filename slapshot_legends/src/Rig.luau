@@ -232,6 +232,7 @@ local MOVES = {
 	Shot = { { 0.07, V(1, 0.06, -2.5), 0.15, 0.1 }, { 0.17, V(-0.6, 1.2, -3.2), 0.75, 0.25 }, { 0.34, V(-1.1, 2.3, -2.7), 0.85, 0.15 }, { 0.6, REST, 0, 0 } },
 	Lift = { { 0.05, V(1, 0.05, -2.2), -0.15, 0.3 }, { 0.18, V(0.7, 1.5, -3.3), 0.2, -0.15 }, { 0.38, V(0.5, 3, -2.9), 0.25, -0.28 }, { 0.62, REST, 0, 0 } },
 	Pass = { { 0.06, V(0.9, 0.06, -2.6), 0.1, 0.1 }, { 0.17, V(-0.7, 0.35, -3.1), 0.5, 0.1 }, { 0.3, V(-0.8, 0.4, -2.9), 0.5, 0.05 }, { 0.48, REST, 0, 0 } },
+	Flick = { { 0.15, V(2, 0.06, -1.2), -0.6, 0.2 }, { 0.24, V(0.7, 0.3, -3.4), 0.35, 0.28 }, { 0.36, V(-0.3, 1.6, -3.5), 0.65, 0.3 }, { 0.5, V(0.2, 0.9, -3.3), 0.3, 0.3 }, { 0.72, REST, 0, 0 } },
 	Check = { { 0.08, V(0.9, 0.9, -1.8), 0.55, 0.5 }, { 0.28, V(0.9, 1, -1.9), 0.6, 0.45 }, { 0.5, REST, 0, 0 } },
 }
 
@@ -264,7 +265,7 @@ function Rig.pose(s, o, dt)
 	end
 	local puck = root:PointToObjectSpace(o.puck)
 	local quick = clamp(speed / 24, 0, 1.2)
-	local braking = speed > 3 and v.Unit:Dot(s.push) < -24
+	local braking = not (s.move and s.move.name == "Flick") and speed > 3 and v.Unit:Dot(s.push) < -24
 	local fall = soft(s.fall, if o.stunned then 1 else 0, if o.stunned then 14 else 7)
 	s.fall = fall
 	s.brake = soft(s.brake, if braking and not s.goalie and not o.stunned then clamp(speed / 14, 0, 1) else 0, 11)
@@ -298,6 +299,14 @@ function Rig.pose(s, o, dt)
 		lean += 0.08 * k
 	end
 	local move, rate = s.move, 26
+	-- the flick: cup the puck, snap the wrists, push off with the back skate
+	local function bump(t, a, b, c, d) -- 0 -> 1 from a to b, and back from c to d
+		local k = clamp((t - a) / (b - a), 0, 1) * (1 - clamp((t - c) / (d - c), 0, 1))
+		return k * k * (3 - 2 * k)
+	end
+	local ft = if move and move.name == "Flick" then move.t + dt else 9
+	local dash, load = bump(ft, 0.14, 0.27, 0.4, 0.7), bump(ft, 0, 0.13, 0.15, 0.24)
+	local wrist = -0.55 * load + 1.15 * bump(ft, 0.17, 0.26, 0.34, 0.6)
 	if move then
 		move.t += dt
 		local from, at, t0, t1, l0 = move.from, 0, move.turn, nil, move.lean
@@ -351,7 +360,7 @@ function Rig.pose(s, o, dt)
 	end
 	local knees = if dance == "KneeSlide" and not s.goalie then cheer else 0
 	height = height * (1 - knees) + 1.5 * knees
-	height = height * (1 - fall) + 0.78 * fall
+	height = height * (1 - fall) + 0.78 * fall - 0.3 * load - 0.42 * dash
 	s.hips = soft(s.hips, height, 20)
 	local sway = sin(s.phase) * 0.09 * stride -- the weight moves from skate to skate
 	if dance == "Wiggle" then
@@ -381,6 +390,16 @@ function Rig.pose(s, o, dt)
 		local yaw = -side * (0.1 + 0.45 * out_)
 		if stride < 0.3 then -- gliding: one skate a little in front
 			z += side * 0.22 * (1 - stride / 0.3)
+		end
+		if load > 0.02 then -- gather: skates wide
+			x, z = x + side * 0.3 * load, z + side * 0.25 * load
+		end
+		if dash > 0.02 then -- the front skate glides, the back skate pushes
+			if side == 1 then
+				x, y, z, yaw = x * (1 - dash) + 1 * dash, y * (1 - dash) + 1.05 * dash, z * (1 - dash) + 2.15 * dash, yaw * (1 - dash) - 0.6 * dash
+			else
+				x, y, z, yaw = x * (1 - dash) - 0.35 * dash, y * (1 - dash) + ANKLE * dash, z * (1 - dash) - 0.75 * dash, yaw * (1 - dash)
+			end
 		end
 		if s.brake > 0.02 then -- hockey stop: both skates sideways
 			local b = s.brake
@@ -477,7 +496,7 @@ function Rig.pose(s, o, dt)
 	local open = clamp((heel.Y - 0.1) / 1.5, 0, 1)
 	local stick = bone(heel + up, heel, ahead) * C(0, -1, 0)
 	local flat = C(heel) * A(0, s.turn * 0.5, 0)
-	local bladeCf = if s.goalie then C(heel) * A(0, 0.7, 0) else flat:Lerp(stick, open)
+	local bladeCf = if s.goalie then C(heel) * A(0, 0.7, 0) else flat:Lerp(stick, open * (1 - 0.6 * max(dash, 0))) * A(0, 0, wrist)
 
 	if dance == "IceMachine" and cheer > 0.02 then -- standing on top of the ice machine
 		root *= C(0, 5.3 * cheer, 0)

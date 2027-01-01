@@ -476,6 +476,7 @@ function steer()
 	w = w.Unit
 	return V3.new(w.Z * d, 0, -w.X * d)
 end
+local flickAt, nextFlick, flickTop, flickFar, flickNear, flicks, flickKept = nil, 0, 0, 0, 99, 0, 0
 local labels, dribblePicture, sayPicture = {}, false, false
 local frame, worst, steps, jumps, myJumps = 0, 0, 0, 0, 0
 local seconds = now + (tonumber(process.args[2]) or 420)
@@ -497,8 +498,15 @@ while now < seconds do
 	if seen.PowerPicture then seen.PowerPicture += 1; if seen.PowerPicture == 5 then picture("power") end end
 	if not sayPicture and frame > 900 and string.find(find("Caption"):FindFirstChildOfClass("TextLabel").Text, "Kim") then sayPicture = true; picture("say") end
 	if me:GetAttribute("InMatch") then
-		local mine = find("Check").Text == "DRIBBLE"
+		local mine = find("Check").Text == "FLICK"
 		labels[find("Check").Text] = true
+		local puckP, body = workspace.Puck.CFrame.Position, nil
+		for _, c in roster:GetChildren() do if c:GetAttribute("UserId") == 1 then body = workspace.SkaterModels:FindFirstChild("Skater" .. c.Name) end end
+		if flickAt and body then
+			local p = body.Pants.CFrame.Position; local gap = ((puckP.X - p.X) ^ 2 + (puckP.Z - p.Z) ^ 2) ^ 0.5
+			if now - flickAt < 0.72 and find("Check").Text == "FLICK" then flickTop = math.max(flickTop, puckP.Y); flickFar = math.max(flickFar, gap); flickNear = math.min(flickNear, gap); if puckP.Y > 1.6 and not seen.FlickPicture then seen.FlickPicture = 1; picture("flick") end end
+			if now - flickAt > 0.85 + DELAY * 2 then flicks += 1; if snap.carrier == tonumber(string.sub(body.Name, 7)) then flickKept += 1 end; flickAt = nil end
+		elseif mine and frame % 20 == 0 and now > nextFlick and state:GetAttribute("Live") and not state:GetAttribute("Replay") then flickAt, nextFlick = now, now + 4; press(R.Enum.KeyCode.F) end
 		if mine and not dribblePicture and frame > 900 then dribblePicture = true; picture("dribble") end
 	end
 	local again = state:GetAttribute("Replay") == true and me:GetAttribute("InMatch")
@@ -560,7 +568,8 @@ print("voice requests", #voiceCalls); for i, s in spoken do if i <= 30 then prin
 assert(#spoken > 3)
 print(string.format("movement: fastest %.0f studs/s, jumps %d of %d (mine %d)", worst, jumps, steps, myJumps))
 assert(myJumps == 0 and jumps <= steps / 10000, "skaters jump on the screen")
-assert(labels.DRIBBLE and labels.TACKLE)
+print(string.format("flicks %d, still have the puck after %d, highest %.1f, farthest %.1f, closest %.1f", flicks, flickKept, flickTop, flickFar, flickNear))
+assert(labels.FLICK and labels.TACKLE)
 print("replays", replays, "rinks", rinks); assert(replays > 0 and seen.ReplayGoal, "no replay")
 if (tonumber(process.args[2]) or 420) >= 360 and DELAY == 0 then assert(seen.Podium, "no player of the match") end
 print("style levels", serde.encode("json", puts.p1 and puts.p1.styleXp or {}))

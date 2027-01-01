@@ -10,7 +10,7 @@ Et Roblox-spill: 3 mot 3 ishockey med superkrefter, og en vinterby som lobby.
 | Hold og slipp venstre museknapp | Lad og skyt dit musa peker |
 | R eller høyre museknapp | Løft pucken: saktere, men den flyr over køller og keeper |
 | E | Med pucken: sentre. Uten pucken: be om pasning |
-| F | Uten pucken: takle. Med pucken: drible til siden |
+| F | Uten pucken: takle. Med pucken: flick. Pucken løftes over køllene, du skyter fart fremover og tar den igjen (kan stjeles i lufta) |
 | Q | Superkraft |
 
 **Etter et mål:** scoreren feirer, og så vises målet en gang til i sakte film.

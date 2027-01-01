@@ -179,7 +179,7 @@ function Sim:add(id, team, props)
 	local e = {
 		id = id, team = team, x = 0, z = 0, vx = 0, vz = 0, a = if team == 1 then 0 else math.pi, mx = 0, mz = 0, face = nil,
 		style = "Flash", level = 1, bot = false, goalie = false, lane = 0,
-		stun = 0, safe = 0, fast = 0, phantom = 0, magnet = 0, slow = 0, armed = 0, noPick = 0, checkAt = 0, dribbleAt = 0, dodge = 0, powerAt = 0,
+		stun = 0, safe = 0, fast = 0, phantom = 0, magnet = 0, slow = 0, armed = 0, noPick = 0, checkAt = 0, flickAt = 0, dodge = 0, powerAt = 0,
 		shotAt = 0, heldAt = 0, down = 0, glove = 0, near = 0, think = 0, call = 0,
 	}
 	for k, v in props or {} do
@@ -212,7 +212,7 @@ end
 function Sim:reset()
 	local p = self.puck
 	p.x, p.y, p.z, p.vx, p.vy, p.vz = 0, 0.25, 0, 0, 0, 0
-	p.carrier, p.lastTeam, p.lastHit, p.cannon, p.shotBy, p.to, p.inNet = nil, 0, nil, nil, nil, nil, nil
+	p.carrier, p.lastTeam, p.lastHit, p.cannon, p.shotBy, p.to, p.inNet, p.flick = nil, 0, nil, nil, nil, nil, nil, nil
 	p.vx, p.vz = 0, (self.random() - 0.5) * 20 -- a small random slide makes the face-off fair
 	self.heat, self.dead, self.scorer = 1, false, nil
 	table.clear(self.walls)
@@ -220,7 +220,7 @@ function Sim:reset()
 	for _, e in self.list do
 		e.stun, e.safe, e.fast, e.phantom, e.magnet, e.slow, e.armed, e.noPick, e.dodge, e.down, e.glove = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 		e.vx, e.vz, e.a = 0, 0, if e.team == 1 then 0 else math.pi
-		e.charging, e.windup, e.lunge, e.react, e.cover, e.want = nil, nil, nil, nil, nil, nil
+		e.charging, e.windup, e.lunge, e.react, e.cover, e.want, e.flick = nil, nil, nil, nil, nil, nil, nil
 	end
 end
 
@@ -238,7 +238,7 @@ end
 
 function Sim:take(e)
 	local p = self.puck
-	p.carrier, p.vx, p.vy, p.vz, p.cannon, p.to, p.lifted = e, 0, 0, 0, nil, nil, nil
+	p.carrier, p.vx, p.vy, p.vz, p.cannon, p.to, p.lifted, p.flick = e, 0, 0, 0, nil, nil, nil, nil
 	p.lastTeam, p.lastHit, p.shotBy = e.team, e, nil
 	e.heldAt, e.want = self.time, nil
 	self.hooks.event("Take", { ent = e })
@@ -246,9 +246,9 @@ end
 
 function Sim:drop(e, vx, vz, vy)
 	local p = self.puck
-	p.carrier, p.vx, p.vy, p.vz, p.shotBy, p.to = nil, vx, vy or 0, vz, nil, nil
+	p.carrier, p.vx, p.vy, p.vz, p.shotBy, p.to, p.flick = nil, vx, vy or 0, vz, nil, nil, nil
 	e.noPick = self.time + 0.4
-	e.charging, e.windup = nil, nil
+	e.charging, e.windup, e.flick = nil, nil, nil
 end
 
 -- by = who did it. A skater who was just hit is left alone for a moment.
@@ -365,6 +365,8 @@ function Sim:pass(id, ax, az, mate)
 	local e, p, c = self.ents[id], self.puck, self.cfg
 	if not self:canAct(e) then
 		return false
+	elseif p.flick == e then
+		return false -- the puck is in the air, on its way back to you
 	elseif p.carrier ~= e then
 		e.call = self.time + 1.2 -- "pass it to me!"
 		return false
@@ -396,10 +398,10 @@ function Sim:pass(id, ax, az, mate)
 	return true
 end
 
--- ---------------------------------------------------------------- tackles, dribbles, powers
+-- ---------------------------------------------------------------- tackles, flicks, powers
 function Sim:check(id)
 	local e = self.ents[id]
-	if not self:canAct(e) or e.checkAt > self.time or self.puck.carrier == e or e.goalie then
+	if not self:canAct(e) or e.checkAt > self.time or self.puck.carrier == e or self.puck.flick == e or e.goalie then
 		return false
 	end
 	e.checkAt = self.time + self.cfg.CHECK_WAIT
@@ -421,32 +423,43 @@ function Sim:check(id)
 	return true
 end
 
--- A quick sidestep with the puck. A tackle that comes during it misses, and the tackler slips.
-function Sim:dribble(id)
+-- The flick, step 1: pull the puck back. A tackle that comes now misses, and the tackler slips.
+function Sim:flick(id)
 	local e = self.ents[id]
-	if not self:canAct(e) or e.dribbleAt > self.time or self.puck.carrier ~= e then
+	if not self:canAct(e) or e.flickAt > self.time or self.puck.carrier ~= e or e.goalie then
 		return false
 	end
-	local fx, fz = math.cos(e.a), math.sin(e.a)
-	local sx, sz = -fz, fx
-	local foe, foeD = nil, 16
-	for _, o in self.list do
-		if o.team ~= e.team and not o.goalie and dist(o, e) < foeD then
-			foe, foeD = o, dist(o, e)
-		end
-	end
-	local side = if self.random() < 0.5 then 1 else -1
-	if foe then -- away from the nearest opponent
-		side = if (foe.x - e.x) * sx + (foe.z - e.z) * sz > 0 then -1 else 1
-	end
-	local _, _, wall = Sim.boards(self.cfg, e.x + sx * side * 7, e.z + sz * side * 7, 2)
-	if wall then -- not into the boards
-		side = -side
-	end
-	e.dribbleAt, e.dodge, e.dodgeSide = self.time + self.cfg.DRIBBLE_WAIT, self.time + self.cfg.DRIBBLE_SAFE, side
-	e.vx, e.vz = fx * 18 + sx * side * 24, fz * 18 + sz * side * 24
-	self.hooks.event("Dribble", { ent = e, side = side })
+	e.charging, e.windup = nil, nil
+	e.flickAt, e.dodge, e.flick = self.time + self.cfg.FLICK_WAIT, self.time + self.cfg.FLICK_SAFE, self.time
+	self.hooks.event("Flick", { ent = e })
 	return true
+end
+local function soft(k)
+	k = clamp(k, 0, 1)
+	return k * k * (3 - 2 * k)
+end
+-- Where the puck is during a flick, t seconds after the button. Everything here is also used by the player's own screen.
+function Sim.flickSpot(c, e, t)
+	local fx, fz = math.cos(e.a), math.sin(e.a)
+	local ahead, side, y
+	if t < c.FLICK_SNAP then
+		local k = soft(t / (c.FLICK_SNAP * 0.85))
+		ahead, side, y = 2.9 - 1.1 * k, 0.75 + 0.9 * k, 0.25
+	else
+		local s = t - c.FLICK_SNAP
+		local k = clamp(s / c.FLICK_AIR, 0, 1)
+		ahead = 1.8 + 1.1 * soft(k) + c.FLICK_FAR * math.sin(math.pi * k)
+		side = 1.65 - 0.9 * soft(k) + c.FLICK_WIDE * math.sin(math.pi * k)
+		y = 0.25 + max(0, c.FLICK_UP * s - c.GRAVITY * s * s / 2)
+	end
+	local x, z = Sim.boards(c, e.x + fx * ahead - fz * side, e.z + fz * ahead + fx * side, c.PUCK_R)
+	return x, y, z
+end
+-- Step 2: the small dash. b = anything with a, vx, vz
+function Sim.flickDash(c, b)
+	local fx, fz = math.cos(b.a), math.sin(b.a)
+	local v = min(max(b.vx * fx + b.vz * fz, 0) + c.FLICK_DASH, c.FLICK_TOP)
+	b.vx, b.vz = fx * v, fz * v
 end
 
 -- how strong a power is at this level: 1 = normal
@@ -670,8 +683,19 @@ function Sim:stepPuck(dt)
 	local c, p, t, r = self.cfg, self.puck, self.time, self.random
 	local e = p.carrier
 	if e then
-		local sway = if e.dodge > t then e.dodgeSide * 1.3 else math.sin(t * 7) * 0.3
-		local x, z = Sim.blade(e, sway)
+		if e.flick and t - e.flick >= c.FLICK_SNAP then -- snap!
+			local began = e.flick
+			self:drop(e, e.vx, e.vz, c.FLICK_UP)
+			p.flick, p.began, p.lastTeam, p.lastHit = e, began, e.team, e
+			e.noPick = began + c.FLICK_SNAP + c.FLICK_AIR
+			Sim.flickDash(c, e)
+			return nil
+		end
+		local x, z = Sim.blade(e, math.sin(t * 7) * 0.3)
+		if e.flick then
+			local _
+			x, _, z = Sim.flickSpot(c, e, t - e.flick)
+		end
 		local k = 1 - exp(-26 * dt) -- the puck follows the stick softly
 		x, z = p.x + (x - p.x) * k + e.vx * dt * (1 - k), p.z + (z - p.z) * k + e.vz * dt * (1 - k)
 		x, z = Sim.goalBox(c, x, z, c.PUCK_R)
@@ -698,6 +722,18 @@ function Sim:stepPuck(dt)
 		return nil
 	end
 
+	local who = p.flick
+	if who then -- the puck flies in front of the one who flicked it, also in a turn
+		local x, _, z = Sim.flickSpot(c, who, t - p.began)
+		local dx, dz, d = unit(x - p.x, z - p.z)
+		if p.inNet or self.dead or who.stun > t or d > 6 or t >= who.noPick then
+			p.flick = nil
+			p.vx, p.vz = who.vx, who.vz
+		else
+			local v = min(d / dt, 85)
+			p.vx, p.vz = dx * v, dz * v
+		end
+	end
 	for _, h in self.holes do
 		local dx, dz, d = unit(h.x - p.x, h.z - p.z)
 		if d < 32 then
@@ -758,7 +794,8 @@ function Sim:stepPuck(dt)
 			elseif o.noPick <= t then
 				local bx, bz = Sim.blade(o, 0)
 				local reach = min(sqrt((bx - p.x) ^ 2 + (bz - p.z) ^ 2), d)
-				if p.y < 1.6 and ((p.to == o and reach < 3.4) or (reach < (if p.to and p.to.team ~= o.team then 1.3 else 2.1) and speed < c.CATCH_SPEED)) then
+				local rising = p.flick ~= nil and t - p.began < c.FLICK_SNAP + c.FLICK_AIR * 0.5 -- a flick goes over the sticks
+				if p.y < 1.6 and not rising and ((p.to == o and reach < 3.4) or (reach < (if p.to and p.to.team ~= o.team then 1.3 else 2.1) and speed < c.CATCH_SPEED)) then
 					if not bestD or reach < bestD then
 						best, bestD = o, reach
 					end
@@ -767,7 +804,7 @@ function Sim:stepPuck(dt)
 					local vn = p.vx * dx + p.vz * dz
 					if vn < 0 then
 						p.vx, p.vz = (p.vx - 1.3 * vn * dx) * 0.5, (p.vz - 1.3 * vn * dz) * 0.5
-						p.shotBy, p.to = nil, nil
+						p.shotBy, p.to, p.flick = nil, nil, nil
 						self.hooks.event("Block", { ent = o })
 					end
 				end
@@ -842,7 +879,7 @@ function Sim:plan(team)
 		return plan
 	end
 	plan.think = t + 0.2
-	local carrier = p.carrier
+	local carrier = p.carrier or p.flick
 	local mine = carrier ~= nil and carrier.team == team
 	local goalX = -dirOf(team) * self.cfg.GOAL_X
 	plan.mode = if mine then "attack" elseif carrier then "defend" else "loose"
@@ -1062,8 +1099,12 @@ function Sim:carry(e, foe, foeD)
 			return
 		end
 	end
-	if pressed and foeD < 7.5 and held > 0.3 and r() < 1 / 60 * 0.7 then
-		self:dribble(e.id)
+	if pressed and foeD < 9 and held > 0.3 and r() < 1 / 60 * 0.9 then
+		local fx, fz = math.cos(e.a), math.sin(e.a)
+		local _, _, wall = Sim.boards(c, e.x + fx * 16, e.z + fz * 16, 2)
+		if not wall and self:open(e.team, e.x, e.z, e.x + fx * 14, e.z + fz * 14, 2.6) >= 1 then -- there is room
+			self:flick(e.id)
+		end
 	end
 end
 
@@ -1071,7 +1112,7 @@ function Sim:thinkBot(e, dt)
 	local c, p, r, t = self.cfg, self.puck, self.random, self.time
 	local dir = dirOf(e.team)
 	local plan = self:plan(e.team)
-	local carrier = p.carrier
+	local carrier = p.carrier or p.flick
 	local foe, foeD = nil, 1e9
 	for _, o in self.list do
 		if o.team ~= e.team and not o.goalie and o.stun <= t then
@@ -1081,7 +1122,10 @@ function Sim:thinkBot(e, dt)
 			end
 		end
 	end
-	if carrier == e then
+	if p.flick == e or (carrier == e and e.flick) then
+		e.mx, e.mz, e.face = math.cos(e.a), math.sin(e.a), nil -- straight on, after the puck
+		return
+	elseif carrier == e then
 		self:carry(e, foe, foeD)
 	elseif plan.chaser == e then
 		if carrier then

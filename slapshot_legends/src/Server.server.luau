@@ -60,7 +60,7 @@ sim = Sim.new(Config, {
 				star(d.by, "tackle")
 			elseif name == "Fooled" then
 				star(d.ent, "fooled")
-			elseif d.ent and (name == "Pass" or name == "Dribble" or name == "Power") then
+			elseif d.ent and (name == "Pass" or name == "Flick" or name == "Power") then
 				track(owners[d.ent.id], name:lower())
 				if name == "Power" then
 					learn(owners[d.ent.id], "power")
@@ -906,9 +906,9 @@ Remotes.Action.OnServerEvent:Connect(function(player, what, ax, az)
 			sim:shoot(id, ax, az, charge)
 		end
 	elseif what == "Check" then
-		-- one button: dribble with the puck, check without it
+		-- one button: flick with the puck, check without it
 		if sim.puck.carrier == e then
-			sim:dribble(id)
+			sim:flick(id)
 		else
 			sim:check(id)
 		end
@@ -1143,7 +1143,7 @@ local function podium(best, did)
 		e.a = math.atan2(12 - e.z, -e.x * 0.5)
 	end
 	local list = {}
-	for _, k in { { "goal", "goal" }, { "assist", "assist" }, { "tackle", "tackle" }, { "fooled", "dribble" } } do
+	for _, k in { { "goal", "goal" }, { "assist", "assist" }, { "tackle", "tackle" }, { "fooled", "fake" } } do
 		local n = did[k[1]]
 		if n > 0 then
 			table.insert(list, `{n} {k[2]}{if n > 1 then "s" else ""}`)
