@@ -80,10 +80,26 @@ end
 -- the crowd jumps when somebody scores
 local fans = {}
 task.spawn(function()
-	for _, fan in workspace:WaitForChild("Crowd"):GetChildren() do
-		table.insert(fans, { model = fan, at = fan:GetPivot(), speed = 7 + math.random() * 5 })
+	for _, place in { workspace:WaitForChild("Crowd"), workspace:WaitForChild("RedEnd"), workspace:WaitForChild("BlueEnd") } do
+		for _, fan in place:GetChildren() do
+			if fan.Name == "Fan" and math.random() < 0.55 then -- about half of them jump, that is kinder to phones
+				table.insert(fans, { model = fan, at = fan:GetPivot(), speed = 7 + math.random() * 5 })
+			end
+		end
 	end
 end)
+-- the stand behind you is hidden while the camera is inside it
+local stands = { [-1] = workspace:WaitForChild("RedEnd"), [1] = workspace:WaitForChild("BlueEnd") }
+local function hideStands(x)
+	for side, stand in stands do
+		local deep = x * side
+		if stand.Parent and deep > 97 then
+			stand.Parent = nil
+		elseif not stand.Parent and deep < 92 then
+			stand.Parent = workspace
+		end
+	end
+end
 local cheering = 0
 local function cheer()
 	cheering = os.clock() + 2.8
@@ -809,6 +825,7 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 		if camera.CameraType == Enum.CameraType.Scriptable then
 			camera.CameraType = Enum.CameraType.Custom
 			camera.FieldOfView = 70
+			hideStands(0)
 		end
 		return
 	end
@@ -837,6 +854,7 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = 62
 	camera.CFrame = cf
+	hideStands(cf.Position.X)
 
 	local c = if aiming then math.clamp((os.clock() - charging) / Config.CHARGE_TIME, 0, 1) else 0
 	ui.charge.Size = UDim2.fromScale(c, 1)

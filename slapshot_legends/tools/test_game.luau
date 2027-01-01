@@ -95,7 +95,7 @@ method("Debris", "AddItem", function(_, o) assert(o) end)
 method("TweenService", "Create", function(_, o, info, goals) for k in goals do local _ = o[k] end; return { Play = function() end } end)
 method("UserInputService", "GetMouseLocation", function() return R.Vector2.new(900, 300) end)
 method("Camera", "ViewportPointToRay", function(c) return { Origin = V3.new(aimAt[1], 30, aimAt[2]), Direction = V3.new(0, -1, 0) } end)
-method("Instance", "WaitForChild", function(o, n) return assert(o:FindFirstChild(n), "WaitForChild " .. n .. " in " .. o.Name) end)
+method("Instance", "WaitForChild", function(o, n) return (assert(o:FindFirstChild(n), "WaitForChild " .. n .. " in " .. o.Name)) end)
 method("Instance", "GetPropertyChangedSignal", function(o, n) local b = bag(o); b["p" .. n] = b["p" .. n] or signal(); return b["p" .. n] end)
 method("Instance", "GetAttributeChangedSignal", function(o, n) local b = bag(o); b["a" .. n] = b["a" .. n] or signal(); return b["a" .. n] end)
 local function fireAttr(o, n) o:GetAttributeChangedSignal(n):Fire(); o.AttributeChanged:Fire(n) end

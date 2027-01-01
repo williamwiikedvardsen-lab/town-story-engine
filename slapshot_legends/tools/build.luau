@@ -58,7 +58,9 @@ local F = Enum.NormalId
 local L, W, K = Config.RINK_X, Config.RINK_Z, Config.CORNER
 local arena = new("Model", workspace, { Name = "Arena" })
 local world = new("Model", workspace, { Name = "World" })
-local ICE = rgb(214, 234, 243)
+local ICE = rgb(238, 248, 253)
+local NAVY, STEEL, SEAT, BULB = rgb(30, 42, 66), rgb(74, 90, 116), rgb(52, 68, 98), rgb(255, 224, 150)
+local glow = { CanCollide = false, CastShadow = false, CanQuery = false }
 part(world, "Ground", V(1100, 4, 1100), C(0, -2.7, 100), SNOW, M.Snow)
 part(arena, "Apron", V(216, 1.2, 114), C(0, -1, 0), rgb(120, 132, 146), M.Concrete)
 part(arena, "Ice", V(2 * (L - K), 2, 2 * W), C(0, -1, 0), ICE, M.SmoothPlastic, { Reflectance = 0.08 })
@@ -77,17 +79,20 @@ local function circle(x, z, r, color, n, w)
 		part(arena, "Circle", V(w or 0.6, 0.04, 2 * math.pi * r / n + 0.15), C(x, 0.04, z) * CFrame.Angles(0, -a, 0) * C(r, 0, 0), color, M.SmoothPlastic, decor)
 	end
 end
+for i = -2, 2, 2 do -- freshly cleaned stripes
+	part(arena, "Stripe", V(23, 0.02, 2 * W), C(i * 23, 0, 0), rgb(224, 240, 251), M.SmoothPlastic, { CanCollide = false, CastShadow = false, Reflectance = 0.08 })
+end
 line(0, 0, 1.6, 2 * W, RED)
 for i = -11, 11 do line(0, i * 3.9, 0.7, 1.6, WHITE, 0.035) end
 math.randomseed(3)
-for _ = 1, 46 do -- skate marks
+for _ = 1, 60 do -- skate marks
 	local x, z = (math.random() * 2 - 1) * 82, (math.random() * 2 - 1) * 34
 	part(arena, "Scratch", V(5 + math.random() * 9, 0.03, 0.1), C(x, 0.012, z) * CFrame.Angles(0, math.random() * 3.1, 0), rgb(240, 249, 253), M.SmoothPlastic, decor)
 end
 for _, s in { -1, 1 } do
 	line(s * 28, 0, 1.8, 2 * W, BLUE)
 	line(s * Config.GOAL_X, 0, 0.5, 2 * W - 9, RED)
-	disc(arena, "Crease", 19, 0.05, V(s * (Config.GOAL_X - 0.5), 0.02, 0), rgb(120, 186, 232), nil, decor)
+	disc(arena, "Crease", 19, 0.05, V(s * (Config.GOAL_X - 0.5), 0.02, 0), s > 0 and rgb(122, 182, 240) or rgb(244, 150, 150), nil, decor)
 	for _, t in { -1, 1 } do
 		circle(s * 55, t * 22, 12, RED, 36)
 		disc(arena, "Spot", 2.8, 0.05, V(s * 55, 0.04, t * 22), RED, nil, decor)
@@ -130,7 +135,11 @@ for i, a in pts do
 		part(arena, "Glass", V(0.25, 6, len + 0.1), cf * C(side * 0.6, 7.5, 0), rgb(200, 232, 245), M.Glass, { Transparency = 0.86, CastShadow = false })
 		part(arena, "Barrier", V(1, 60, len + 0.3), cf * C(side * 0.6, 30, 0), WHITE, nil, { Transparency = 1, CastShadow = false, CanQuery = false })
 		for k = 0, math.max(1, math.floor(len / 11.5)) do
-			part(arena, "GlassPost", V(0.45, 6.2, 0.35), cf * C(side * 0.6, 7.5, -len / 2 + k * len / math.max(1, math.floor(len / 11.5))), rgb(70, 84, 100), M.Metal, decor)
+			part(arena, "GlassPost", V(0.3, 6.2, 0.25), cf * C(side * 0.6, 7.5, -len / 2 + k * len / math.max(1, math.floor(len / 11.5))), rgb(176, 192, 208), M.Metal, decor)
+		end
+		if len > 30 and len < 60 then
+			local p = part(arena, "Ad", V(0.1, 2.5, 34), cf * C(side * -0.06, 2.35, 0), team, nil, decor)
+			words(p, side > 0 and F.Left or F.Right, "LEGENDS PLAY HERE", CREAM)
 		end
 		if len > 100 then
 			local n = 6
@@ -175,17 +184,23 @@ for _, s in { -1, 1 } do
 end
 
 -- ------------------------------------------------ nature and building blocks
-local function tree(x, z, h)
+local function tree(x, z, h, y, lit)
 	local m = new("Model", world, { Name = "Pine" })
-	disc(m, "Trunk", h * 0.1, h * 0.3, V(x, h * 0.12 - 0.7, z), DARKWOOD, M.Wood)
+	y = (y or 0) - 0.7
+	local a, b = rgb(38, 104, 92), rgb(58, 132, 104)
+	disc(m, "Trunk", h * 0.1, h * 0.3, V(x, y + h * 0.12, z), DARKWOOD, M.Wood, glow)
 	for i = 0, 4 do
 		local d = h * (0.56 - i * 0.105)
-		local y = h * (0.26 + i * 0.16) - 0.7
-		disc(m, "Branch", d, h * 0.1, V(x, y, z), i % 2 == 0 and PINE or rgb(54, 122, 90), nil, { CanCollide = false })
-		disc(m, "Branch", d * 0.8, h * 0.08, V(x, y + h * 0.07, z), i % 2 == 0 and PINE or rgb(54, 122, 90), nil, { CanCollide = false })
-		disc(m, "TreeSnow", d * 0.72, h * 0.03, V(x, y + h * 0.115, z), SNOW, nil, { CanCollide = false })
+		disc(m, "Branch", d, h * 0.15, V(x, y + h * (0.28 + i * 0.16), z), i % 2 == 0 and a or b, nil, { CanCollide = false })
+		disc(m, "TreeSnow", d * 0.76, h * 0.04, V(x, y + h * (0.37 + i * 0.16), z), SNOW, nil, glow)
+		if lit then
+			for k = 0, 6 - i do
+				local w = k / (7 - i) * 2 * math.pi + i
+				ball(m, "TreeLight", h * 0.032, V(x + math.cos(w) * d * 0.5, y + h * (0.25 + i * 0.16), z + math.sin(w) * d * 0.5), ({ BULB, RED, rgb(90, 180, 255) })[(k + i) % 3 + 1], M.Neon).CastShadow = false
+			end
+		end
 	end
-	ball(m, "Top", h * 0.1, V(x, h * 1.06 - 0.7, z), SNOW)
+	ball(m, "Top", h * 0.1, V(x, y + h * 1.06, z), lit and GOLD or SNOW, lit and M.Neon or nil)
 end
 local function mound(x, z, a, b, h)
 	ball(world, "Mound", 0, V(x, -0.9, z), SNOW, M.Snow, V(a, h, b))
@@ -195,7 +210,6 @@ local function person(parent, x, y, z, yaw, shirt, skin, hat)
 	local cf = C(x, y, z) * CFrame.Angles(0, yaw, 0)
 	local function p(n, size, off, color) return part(f, n, size, cf * off, color, nil, decor) end
 	p("Body", V(1.7, 1.9, 0.95), C(0, 0.95, 0), shirt)
-	p("Legs", V(1.6, 0.7, 1.6), C(0, 0.1, -0.5), INK)
 	local cheer = math.random() < 0.3 and 2.7 or 0.5
 	for _, t in { -1, 1 } do p("Arm", V(0.6, 1.7, 0.6), C(t * 1.16, 1.6, 0) * CFrame.Angles(cheer, 0, 0) * C(0, -0.7, 0), shirt) end
 	p("Head", V(1.15, 1.15, 1.15), C(0, 2.5, 0), skin)
@@ -204,62 +218,185 @@ local function person(parent, x, y, z, yaw, shirt, skin, hat)
 	ball(f, "Pom", 0.55, (cf * C(0, 3.5, 0)).Position, CREAM)
 end
 
--- wooden stands on both long sides, with snowy roofs
+-- the stands go all the way around the rink. Red fans live behind the red goal, blue fans behind the blue goal.
 math.randomseed(7)
-local shirts = { RED, BLUE, GOLD, CREAM, rgb(60, 140, 100), rgb(196, 104, 52), rgb(70, 90, 120) }
+local reds = { RED, RED, rgb(178, 28, 40), CREAM, rgb(236, 92, 84) }
+local blues = { BLUE, BLUE, rgb(24, 70, 150), CREAM, rgb(92, 158, 232) }
 local skins = { rgb(255, 214, 180), rgb(222, 170, 125), rgb(150, 100, 70), rgb(95, 62, 44) }
 local crowd = new("Model", workspace, { Name = "Crowd" })
-for _, s in { -1, 1 } do
-	for row = 1, 4 do
-		local z, top = s * (W + 7 + row * 6), 1.5 + row * 3.2
-		part(arena, "Step", V(180, 0.8, 6), C(0, top - 0.4, z), row % 2 == 0 and WOOD or rgb(150, 98, 58), M.WoodPlanks)
-		part(arena, "Riser", V(180, 3.2, 0.5), C(0, top - 1.8, z - s * 2.9), DARKWOOD, M.WoodPlanks)
-		part(arena, "Bench", V(178, 0.5, 1.8), C(0, top + 1.2, z + s * 1), row % 2 == 0 and RED or BLUE, nil, decor)
-		for i = -18, 18 do
-			if math.random() < 0.68 then
-				person(crowd, i * 4.7 + math.random() - 0.5, top + 1.5, z + s * 0.9, s > 0 and 0 or math.pi, shirts[math.random(#shirts)], skins[math.random(#skins)], shirts[math.random(#shirts)])
+-- each end is its own model, so your device can hide it when the camera stands in it
+local ends = { [-1] = new("Model", workspace, { Name = "RedEnd" }), [1] = new("Model", workspace, { Name = "BlueEnd" }) }
+local TUNNEL = 9
+local function around(off) -- straight pieces that follow the boards, `off` studs outside them. -Z looks at the ice.
+	local list = {}
+	local function add(pos, n, len, team, isEnd)
+		table.insert(list, { cf = CFrame.lookAt(pos, pos - n), n = n, len = len, team = team, isEnd = isEnd })
+	end
+	for _, s in { -1, 1 } do
+		for _, t in { -1, 1 } do
+			add(V(s * (L - K) / 2, 0, t * (W + off)), V(0, 0, t), L - K, s, false)
+			for i = 0, 3 do
+				local a = (i + 0.5) / 4 * math.pi / 2
+				local n = V(s * math.cos(a), 0, t * math.sin(a))
+				add(V(s * (L - K), 0, t * (W - K)) + n * (K + off), n, 2 * (K + off + 3) * math.tan(math.pi / 16), s, true)
+			end
+			add(V(s * (L + off), 0, t * (W - K + TUNNEL) / 2), V(s, 0, 0), W - K - TUNNEL, s, true)
+		end
+	end
+	return list
+end
+for row = 1, 4 do
+	local top = 1.5 + row * 3.2
+	for _, g in around(7 + row * 6) do
+		if row < 4 or not g.isEnd then
+			local home = g.isEnd and ends[g.team] or arena
+			part(home, "Step", V(g.len, 0.8, 6), g.cf * C(0, top - 0.4, 0), row % 2 == 0 and STEEL or rgb(88, 106, 134), M.SmoothPlastic, { CastShadow = false })
+			part(home, "Riser", V(g.len, 3.2, 0.5), g.cf * C(0, top - 1.8, -2.9), NAVY, M.SmoothPlastic, { CastShadow = false })
+			part(home, "Bench", V(g.len - 1, 0.5, 1.8), g.cf * C(0, top + 1.2, 1), g.team < 0 and RED or BLUE, nil, decor)
+			local n = math.floor(g.len / 4.4)
+			for i = 1, n do
+				if math.random() < (g.isEnd and 0.8 or 0.76) then
+					local at = (g.cf * C((i - (n + 1) / 2) * 4.4 + math.random() - 0.5, top + 1.5, 0.9)).Position
+					local team = math.random() < 0.88 and g.team or -g.team
+					local wear = team < 0 and reds or blues
+					person(g.isEnd and ends[g.team] or crowd, at.X, at.Y, at.Z, math.atan2(g.n.X, g.n.Z), wear[math.random(#wear)], skins[math.random(#skins)], wear[math.random(#wear)])
+				end
+			end
+			if row == 2 and g.len > 9 and math.random() < 0.5 then -- fans with a sign
+				local board = part(home, "FanSign", V(8, 2.6, 0.2), g.cf * C(g.isEnd and 0 or g.len * 0.2, top + 6.4, 1.6), CREAM, nil, decor)
+				words(board, F.Front, ({ g.team < 0 and "GO RED!" or "GO BLUE!", "TOP CORNER!", "LIFT IT!", "SHOOOOT!" })[math.random(4)], g.team < 0 and RED or BLUE)
 			end
 		end
 	end
-	local back = s * (W + 35)
-	part(arena, "BackWall", V(184, 26, 1), C(0, 12, back), WOOD, M.WoodPlanks)
-	for i = -6, 6 do part(arena, "Beam", V(1.6, 30, 1.6), C(i * 15, 14, back), DARKWOOD, M.Wood, decor) end
-	for i = -3, 3 do
-		part(arena, "Post", V(1.4, 27, 1.4), C(i * 30, 13, s * (W + 9)), DARKWOOD, M.Wood, decor)
+end
+for _, g in around(28) do -- the wall behind the two ends
+	if g.isEnd then
+		part(ends[g.team], "EndWall", V(g.len, 15, 1), g.cf * C(0, 7, 0), NAVY, nil, { CastShadow = false })
+		part(ends[g.team], "EndRail", V(g.len, 1, 1.6), g.cf * C(0, 15, 0), g.team < 0 and RED or BLUE, nil, decor)
+		part(ends[g.team], "EndSnow", V(g.len, 0.5, 1.9), g.cf * C(0, 15.7, 0), SNOW, nil, decor)
+		for _, x in { -0.25, 0.25 } do ball(ends[g.team], "RailLight", 0.9, (g.cf * C(g.len * x, 16.4, 0)).Position, BULB, M.Neon).CastShadow = false end
 	end
-	local roof = C(0, 28.5, s * (W + 21)) * CFrame.Angles(s * math.rad(-7), 0, 0)
-	part(arena, "Roof", V(190, 1, 34), roof, RED, M.WoodPlanks)
-	part(arena, "RoofSnow", V(188, 1.3, 31), roof * C(0, 1, 0), SNOW, M.Snow, decor)
-	for i = -15, 15 do -- pennants
-		wedge(arena, "Pennant", V(0.2, 2.6, 2.6), C(i * 6, 24.6, s * (W + 4)) * CFrame.Angles(0, math.pi / 2, math.pi), ({ RED, CREAM, BLUE, GOLD })[i % 4 + 1]).CanCollide = false
+end
+for _, t in { -1, 1 } do -- the two long sides have a roof
+	local back, half = t * (W + 35), L - K
+	part(arena, "BackWall", V(2 * half, 27, 1), C(0, 12.5, back), NAVY, nil, { CastShadow = false })
+	local roof = C(0, 28.5, t * (W + 21)) * CFrame.Angles(t * math.rad(-7), 0, 0)
+	part(arena, "RoofSnow", V(2 * half + 2, 1.3, 32), roof * C(0, 1, 0), SNOW, M.Snow, decor)
+	for _, s in { -1, 1 } do
+		local color = s < 0 and RED or BLUE
+		part(arena, "Roof", V(half + 2, 1, 34), roof * C(s * (half + 2) / 2, 0, 0), color, nil, { CastShadow = false })
+		part(arena, "SideCap", V(1, 29, 24), C(s * half, 12.5, t * (W + 23.5)), NAVY, nil, { CastShadow = false })
+		part(arena, "SideStripe", V(1.3, 2, 24.2), C(s * half, 21, t * (W + 23.5)), color, nil, decor)
+		-- the big sign along the edge of the roof, with warm lamps under it
+		local front = t * (W + 3.8)
+		local ribbon = part(arena, "Ribbon", V(half + 1.6, 3, 0.8), C(s * (half + 1.6) / 2, 25.6, front), NAVY, nil, decor)
+		words(ribbon, t > 0 and F.Front or F.Back, s < 0 and "GO RED!    GO RED!    GO RED!" or "GO BLUE!    GO BLUE!    GO BLUE!", s < 0 and rgb(255, 120, 110) or rgb(130, 196, 255))
+		part(arena, "RibbonTrim", V(half + 1.6, 0.35, 1), C(s * (half + 1.6) / 2, 27.2, front), color, M.Neon, decor)
+		for i = 0, 10 do ball(arena, "RoofLight", 1, V(s * (3 + i * 6.4), 23.6, front), BULB, M.Neon).CastShadow = false end
+		for i = 0, 2 do -- banners on the wall behind the fans
+			part(arena, "WallBanner", V(8, 8, 0.3), C(s * (12 + i * 22), 20.5, back - t * 0.8), i % 2 == 0 and color or CREAM, M.Fabric, decor)
+			ball(arena, "WallPuck", 0, V(s * (12 + i * 22), 20.5, back - t * 1), i % 2 == 0 and CREAM or color, nil, V(4.4, 4.4, 0.4)).CastShadow = false
+		end
 	end
-	part(arena, "PennantRope", V(188, 0.15, 0.15), C(0, 26, s * (W + 4)), INK, nil, decor)
-	-- end scoreboards
-	local x = s * 128
-	for _, t in { -1, 1 } do part(arena, "BoardPost", V(2, 30, 2), C(x + s * 1, 14, t * 18), DARKWOOD, M.Wood) end
-	part(arena, "BoardFrame", V(2, 18, 52), C(x, 25, 0), DARKWOOD, M.WoodPlanks)
-	part(arena, "BoardSnow", V(3.6, 1.4, 54), C(x, 34.4, 0), SNOW, M.Snow, decor)
+end
+-- team benches beside the ice
+for _, s in { -1, 1 } do
+	local z, color = -(W + 6), s < 0 and RED or BLUE
+	local x = s * 24
+	part(arena, "BenchFloor", V(28, 2, 6.5), C(x, 0.3, z), STEEL, nil, { CastShadow = false })
+	part(arena, "BenchSeat", V(26, 0.5, 1.8), C(x, 2.9, z - 1.4), CREAM, nil, decor)
+	part(arena, "BenchBack", V(28, 5.4, 0.5), C(x, 3.9, z - 3.2), color, nil, decor)
+	for i = 0, 5 do
+		local g = person(arena, x - 10.5 + i * 4.2, 3.2, z - 1.3, math.pi, color, skins[i % 4 + 1], i == 5 and INK or color)
+	end
+end
+-- a tunnel behind each goal, with the ice machine waiting inside
+for _, s in { -1, 1 } do
+	local home, color = ends[s], s < 0 and RED or BLUE
+	local function at(off, y, z) return C(s * (L + off), y, z) end
+	for _, t in { -1, 1 } do
+		part(home, "TunnelWall", V(20, 12, 1), at(18, 5.5, t * TUNNEL), NAVY, nil, { CastShadow = false })
+		part(home, "TunnelEdge", V(0.6, 11, 1.4), at(7.8, 5.5, t * TUNNEL), color, M.Neon, decor)
+	end
+	part(home, "TunnelRoof", V(20, 1, 19), at(18, 11.5, 0), NAVY, nil, { CastShadow = false })
+	part(home, "TunnelBack", V(1, 12, 18), at(27.5, 5.5, 0), rgb(18, 26, 42), nil, { CastShadow = false })
+	part(home, "TunnelFloor", V(20, 1, 18), at(18, -0.2, 0), rgb(200, 214, 228), nil, decor)
+	local sgn = part(home, "TunnelSign", V(0.8, 4, 19.4), at(7.6, 13, 0), color, nil, decor)
+	words(sgn, s > 0 and F.Left or F.Right, s < 0 and "RED TOWN" or "BLUE TOWN", CREAM)
+	part(home, "TunnelSnow", V(1.6, 0.6, 20), at(7.8, 15.3, 0), SNOW, nil, decor)
+	-- the ice machine
+	part(home, "Machine", V(11, 3.6, 7), at(17, 3.4, 0), CREAM, nil, decor)
+	part(home, "MachineStripe", V(11.1, 0.9, 7.1), at(17, 3, 0), color, nil, decor)
+	part(home, "MachineTank", V(6, 3, 6.4), at(14.6, 6.4, 0), color, nil, decor)
+	part(home, "MachineSeat", V(1.4, 3, 3), at(19.6, 6.4, 0), INK, nil, decor)
+	for _, t in { -1, 1 } do
+		ball(home, "Headlight", 1, V(s * (L + 11.4), 4.2, t * 2.4), BULB, M.Neon).CastShadow = false
+		for _, q in { 13.6, 20.4 } do
+			part(home, "Wheel", V(0.9, 2.6, 2.6), at(q, 1.5, t * 3.3) * CFrame.Angles(0, math.pi / 2, 0), INK, nil, { Shape = Enum.PartType.Cylinder, CanCollide = false })
+		end
+	end
+	-- scoreboard over the end
+	local x = s * 130
+	for _, t in { -1, 1 } do part(arena, "BoardPost", V(2, 34, 2), C(x + s * 1, 14, t * 20), STEEL, M.Metal, { CastShadow = false }) end
+	part(arena, "BoardFrame", V(2, 19, 55), C(x, 28, 0), NAVY, nil, { CastShadow = false })
+	part(arena, "BoardSnow", V(3.6, 1.4, 56), C(x, 38.1, 0), SNOW, M.Snow, decor)
 	local face = s > 0 and F.Left or F.Right
 	local front = x - s * 1.1
-	local function pane(name, w, hh, y, z, color, str, tc, tag)
-		local p = part(arena, name, V(0.3, hh, w), C(front, y, z), color, nil, decor)
-		words(p, face, str, tc, nil, tag)
+	local function pane(name, w, hh, y, z, c, str, tc, tag)
+		words(part(arena, name, V(0.3, hh, w), C(front, y, z), c, nil, decor), face, str, tc, nil, tag)
 	end
-	pane("Title", 48, 5, 30.5, 0, INK, "SLAPSHOT LEGENDS", GOLD)
-	pane("ScoreRed", 14, 9, 22.5, s * -16, RED, "0", CREAM, "Red")
-	pane("ScoreTime", 17, 9, 22.5, 0, INK, "3:00", CREAM, "Time")
-	pane("ScoreBlue", 14, 9, 22.5, s * 16, BLUE, "0", CREAM, "Blue")
+	pane("Title", 50, 5, 34, 0, NAVY, "SLAPSHOT LEGENDS", GOLD)
+	pane("ScoreRed", 15, 9.6, 25.4, s * -17, RED, "0", CREAM, "Red")
+	pane("ScoreTime", 17, 9.6, 25.4, 0, INK, "3:00", CREAM, "Time")
+	pane("ScoreBlue", 15, 9.6, 25.4, s * 17, BLUE, "0", CREAM, "Blue")
+	for _, y in { 19, 37 } do part(arena, "BoardGlow", V(0.5, 0.4, 54), C(front, y, 0), GOLD, M.Neon, decor) end
 	for _, t in { -1, 1 } do -- floodlights
-		disc(arena, "LampPole", 1.4, 46, V(s * 104, 22, t * 58), rgb(70, 84, 100), M.Metal)
-		local head = part(arena, "LampHead", V(2, 7, 11), CFrame.lookAt(V(s * 103, 46, t * 57), V(0, 0, 0)) * CFrame.Angles(0, math.pi / 2, 0), rgb(70, 84, 100), M.Metal, decor)
+		disc(arena, "LampPole", 1.6, 58, V(s * 122, 28, t * 78), STEEL, M.Metal, glow)
+		local head = part(arena, "LampHead", V(2, 9, 14), CFrame.lookAt(V(s * 121, 58, t * 77), V(0, 0, 0)) * CFrame.Angles(0, math.pi / 2, 0), NAVY, M.Metal, decor)
 		for a = -1, 1 do for b = -1, 1, 2 do
-			local p = disc(arena, "Bulb", 2.6, 0.5, V(0, 0, 0), rgb(255, 244, 214), M.Neon, decor)
-			p.CFrame = head.CFrame * C(1.1, b * 1.6, a * 3.3)
+			local p = disc(arena, "Bulb", 3.4, 0.5, V(0, 0, 0), rgb(255, 246, 220), M.Neon, decor)
+			p.CFrame = head.CFrame * C(1.1, b * 2, a * 4.2)
 		end end
 	end
-	for _ = 1, 16 do mound(s * (112 + math.random() * 60), (math.random() * 2 - 1) * 90, 18 + math.random() * 24, 18 + math.random() * 20, 5 + math.random() * 5) end
-	for i = -6, 6 do tree(s * (142 + math.random() * 40), i * 15 + math.random() * 8, 20 + math.random() * 16) end
-	for i = -11, 11 do tree(i * 15 + math.random() * 8, -(118 + math.random() * 40), 20 + math.random() * 18) end
+	for _ = 1, 10 do mound(s * (138 + math.random() * 40), (math.random() * 2 - 1) * 90, 18 + math.random() * 24, 18 + math.random() * 20, 5 + math.random() * 5) end
+	-- a ski village on the hills
+	local hills = { { 228, -62, 150, 52, 110 }, { 236, 50, 170, 64, 120 } }
+	for _, h in hills do ball(world, "Hill", 0, V(s * h[1], -2, h[2]), SNOW, M.Snow, V(h[3], h[4], h[5])).CastShadow = false end
+	local function ground(hx, z)
+		local y = 0
+		for _, h in hills do
+			local q = 1 - ((hx - h[1]) / (h[3] / 2)) ^ 2 - ((z - h[2]) / (h[5] / 2)) ^ 2
+			if q > 0 then y = math.max(y, h[4] / 2 * math.sqrt(q) - 2) end
+		end
+		return y
+	end
+	for i, c in { { 184, -76 }, { 190, -48 }, { 180, 30 }, { 192, 62 }, { 204, 14 }, { 210, -84 }, { 212, 88 } } do
+		local hx, z = c[1], c[2]
+		local y = ground(hx, z)
+		local cf = CFrame.lookAt(V(s * hx, y, z), V(0, y, z * 0.4))
+		local wall = ({ rgb(178, 92, 66), rgb(206, 140, 78), rgb(126, 84, 62) })[i % 3 + 1]
+		part(world, "Hut", V(13, 9, 11), cf * C(0, 3, 0), wall, M.WoodPlanks, decor)
+		for _, q in { -1, 1 } do
+			part(world, "HutRoof", V(10.6, 1.2, 13.4), cf * C(q * 3.9, 10.2, 0) * CFrame.Angles(0, 0, q * -0.72), SNOW, M.Snow, decor)
+			part(world, "HutWindow", V(2.8, 3, 0.3), cf * C(q * 3.4, 4.2, -5.6), rgb(255, 206, 110), M.Neon, decor)
+		end
+		part(world, "HutGable", V(7.4, 7.4, 10.8), cf * C(0, 7.3, 0) * CFrame.Angles(0, 0, math.pi / 4), wall, M.WoodPlanks, decor)
+		part(world, "HutDoor", V(2.4, 5, 0.3), cf * C(0, 2.6, -5.6), DARKWOOD, M.Wood, decor)
+	end
+	for i = 1, 26 do
+		local hx, z = 160 + math.random() * 74, (math.random() * 2 - 1) * 108
+		tree(s * hx, z, 15 + math.random() * 13, ground(hx, z), i % 5 == 0)
+	end
+	-- ski lift
+	local a, b = V(s * 176, 40, -104), V(s * 214, 62, 104)
+	part(world, "LiftRope", V(0.35, 0.35, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), INK, M.Metal, decor)
+	for i = 0, 7 do
+		local p = a:Lerp(b, (i + 0.5) / 8)
+		part(world, "LiftArm", V(0.4, 4, 0.4), C(p.X, p.Y - 2, p.Z), INK, M.Metal, decor)
+		part(world, "LiftCar", V(4.6, 4.6, 6), C(p.X, p.Y - 6, p.Z), i % 2 == 0 and RED or GOLD, nil, decor)
+		part(world, "LiftWindow", V(4.8, 1.8, 5), C(p.X, p.Y - 5.4, p.Z), rgb(255, 232, 180), M.Neon, decor)
+	end
+	for i = -9, 9 do tree(i * 15 + math.random() * 8 + s * 4, -(112 + math.random() * 46), 20 + math.random() * 18) end
 end
 -- mountains all around
 math.randomseed(11)
@@ -271,7 +408,7 @@ for i = 1, 30 do
 	local turn = CFrame.Angles(0, math.random() * 6, 0)
 	local y = -size * (0.25 + math.random() * 0.2)
 	local x, z = math.cos(a) * r, 100 + math.sin(a) * r
-	part(world, "Mountain", V(size, size, size), C(x, y, z) * turn * PEAK, ({ rgb(104, 128, 154), rgb(120, 144, 168), rgb(136, 158, 180) })[i % 3 + 1], M.Slate, { CanCollide = false, CastShadow = false })
+	part(world, "Mountain", V(size, size, size), C(x, y, z) * turn * PEAK, ({ rgb(96, 108, 158), rgb(116, 128, 176), rgb(138, 146, 190) })[i % 3 + 1], M.Slate, { CanCollide = false, CastShadow = false })
 	local cap = size * 0.4
 	part(world, "Peak", V(cap, cap, cap), C(x, y + h - cap * 0.866 + 1.5, z) * turn * PEAK, SNOW, nil, decor)
 end
@@ -279,8 +416,13 @@ end
 -- ------------------------------------------------ lobby: a little winter town beside the stadium
 local lobby = new("Model", workspace, { Name = "Lobby" })
 local LZ = 190
-disc(lobby, "Plaza", 112, 1.2, V(0, -0.9, LZ), rgb(176, 186, 196), M.Slate)
-disc(lobby, "PlazaRing", 46, 1.2, V(0, -0.82, LZ), rgb(140, 152, 166), M.Slate)
+disc(lobby, "Plaza", 112, 1.2, V(0, -0.9, LZ), rgb(178, 184, 204), M.Slate)
+for i = 0, 47 do -- two rings of coloured stones
+	local a = i / 48 * 2 * math.pi
+	part(lobby, "Stone", V(3, 0.1, 6.6), C(math.cos(a) * 53, -0.28, LZ + math.sin(a) * 53) * CFrame.Angles(0, -a, 0), i % 2 == 0 and rgb(206, 92, 88) or rgb(92, 128, 196), M.Slate, decor)
+	if i % 2 == 0 then part(lobby, "Stone", V(2, 0.1, 5.4), C(math.cos(a) * 24, -0.2, LZ + math.sin(a) * 24) * CFrame.Angles(0, -a, 0), i % 4 == 0 and CREAM or GOLD, M.Slate, decor) end
+end
+disc(lobby, "PlazaRing", 46, 1.2, V(0, -0.82, LZ), rgb(132, 142, 172), M.Slate)
 part(lobby, "Path", V(30, 1.2, 60), C(0, -0.88, 118), rgb(160, 171, 183), M.Slate)
 local function sign(parent, size, cf, str, bg, color, tag)
 	local p = part(parent, "SignBoard", size, cf, bg, nil, decor)
@@ -302,14 +444,47 @@ for _, t in { -1, 1 } do
 end
 part(lobby, "GateBeam", V(48, 8, 4), C(0, 24, GATE), DARKWOOD, M.WoodPlanks)
 part(lobby, "GateSnow", V(50, 1.6, 6), C(0, 28.6, GATE), SNOW, M.Snow, decor)
-sign(lobby, V(40, 6.2, 0.3), C(0, 24, GATE + 2.2) * CFrame.Angles(0, math.pi, 0), "SLAPSHOT LEGENDS", RED, CREAM)
+sign(lobby, V(31.5, 6.2, 0.3), C(0, 24, GATE + 2.2) * CFrame.Angles(0, math.pi, 0), "SLAPSHOT LEGENDS", RED, CREAM)
 part(lobby, "GateDoor", V(32, 20, 1), C(0, 10, GATE - 2), rgb(70, 46, 30), M.WoodPlanks)
+-- the front of the stadium: banners, lit windows and lamps
+for _, t in { -1, 1 } do
+	local color = t < 0 and RED or BLUE
+	for i = 0, 2 do
+		local x, z = t * (31 + i * 15), W + 35.8
+		part(lobby, "FrontPillar", V(2, 27, 2), C(x - t * 5.5, 12.5, z), STEEL, nil, decor)
+		part(lobby, "FrontWindow", V(6.5, 9, 0.4), C(x + t * 2, 7, z), rgb(255, 210, 124), M.Neon, decor)
+		part(lobby, "FrontBar", V(0.5, 9, 0.7), C(x + t * 2, 7, z), NAVY, nil, decor)
+		part(lobby, "FrontBar", V(6.5, 0.5, 0.7), C(x + t * 2, 7, z), NAVY, nil, decor)
+		part(lobby, "FrontBanner", V(6.5, 8, 0.4), C(x + t * 2, 18, z), i % 2 == 0 and color or CREAM, M.Fabric, decor)
+		ball(lobby, "FrontPuck", 0, V(x + t * 2, 18, z + 0.3), i % 2 == 0 and CREAM or color, nil, V(4, 4, 0.5))
+	end
+	for i = 0, 7 do ball(lobby, "FrontLight", 1.1, V(t * (27 + i * 5.6), 24.4, W + 37), BULB, M.Neon) end
+	tree(t * 32, GATE + 8, 24, 0, true)
+	for i = 0, 4 do -- small lanterns along the path
+		disc(lobby, "Lantern", 1.1, 1.6, V(t * 12.6, 0.5, GATE + 24 + i * 7), INK, M.Metal, { CanCollide = false })
+		ball(lobby, "LanternLight", 1.2, V(t * 12.6, 1.8, GATE + 24 + i * 7), BULB, M.Neon)
+	end
+	-- market stall
+	local cf = CFrame.lookAt(V(t * 27, 0, LZ + 42), V(0, 0, LZ + 14))
+	part(lobby, "StallTable", V(11, 3.4, 3.6), cf * C(0, 1.4, 0), WOOD, M.WoodPlanks)
+	for _, x in { -5, 5 } do part(lobby, "StallPost", V(0.6, 9.6, 0.6), cf * C(x, 4.5, 2), DARKWOOD, M.Wood, decor); part(lobby, "StallPost", V(0.6, 8.4, 0.6), cf * C(x, 4, -1.4), DARKWOOD, M.Wood, decor) end
+	for i = 0, 5 do part(lobby, "StallCloth", V(2.05, 0.35, 6.6), cf * C(-5.1 + i * 2.05, 8.9, 0) * CFrame.Angles(0.24, 0, 0), i % 2 == 0 and color or CREAM, M.Fabric, decor) end
+	for i = 0, 4 do
+		if t < 0 then
+			disc(lobby, "Cup", 0.9, 1.1, (cf * C(-4 + i * 2, 3.7, -0.4)).Position, i % 2 == 0 and RED or CREAM, nil, glow)
+		else
+			disc(lobby, "ShopPuck", 1.6, 0.5, (cf * C(-4 + i * 2, 3.4 + i % 2 * 0.5, -0.4)).Position, INK, nil, glow)
+		end
+	end
+	local board = part(lobby, "StallSign", V(8, 2, 0.3), cf * C(0, 1.6, -2), INK, nil, decor)
+	words(board, F.Front, t < 0 and "HOT COCOA" or "LUCKY PUCKS", GOLD)
+end
 -- pads to join a match
 for i, d in { { "RED", RED, -14 }, { "PLAY", GOLD, 0 }, { "BLUE", BLUE, 14 } } do
 	disc(lobby, "PadRim", 12, 0.8, V(d[3], 0, GATE + 14), CREAM)
 	local p = disc(lobby, "Pad" .. i, 10.4, 1, V(d[3], 0.05, GATE + 14), d[2], nil, { CanCollide = false })
 	p:SetAttribute("Team", i == 1 and 1 or i == 3 and 2 or 0)
-	local flat = part(lobby, "PadText", V(8.4, 0.05, 4.4), C(d[3], 0.62, GATE + 14) * CFrame.Angles(0, math.pi, 0), d[2], nil, decor)
+	local flat = part(lobby, "PadText", V(8.4, 0.05, 4.4), C(d[3], 0.62, GATE + 14), d[2], nil, decor)
 	flat.Transparency = 1
 	words(flat, F.Top, d[1], d[1] == "PLAY" and INK or CREAM)
 end
@@ -380,6 +555,27 @@ cabin(50, LZ + 34, math.rad(130), 24, rgb(140, 84, 54), "COCOA HOUSE")
 cabin(-66, LZ - 2 - 40, math.rad(-75), 22, rgb(120, 138, 150), nil)
 cabin(66, LZ - 2 - 40, math.rad(75), 22, rgb(186, 84, 66), nil)
 cabin(0, LZ + 68, math.pi * 0, 30, rgb(160, 104, 64), "LEGENDS LODGE")
+-- strings of lights between the street lamps
+do
+	local posts = {}
+	for i = 1, 8 do
+		local a = (i - 0.5) / 8 * 2 * math.pi
+		posts[i] = V(math.cos(a) * 50, 13.6, LZ + math.sin(a) * 50)
+	end
+	for i, a in posts do
+		local b = posts[i % 8 + 1]
+		if math.abs(a.X) > 16 and math.abs(b.X) > 16 and a.X * b.X > 0 or i == 2 then
+			local last = a
+			for k = 1, 10 do
+				local u = k / 10
+				local p = a:Lerp(b, u) - V(0, math.sin(u * math.pi) * 2.6, 0)
+				part(lobby, "Wire", V(0.14, 0.14, (p - last).Magnitude), CFrame.lookAt((p + last) / 2, p), INK, nil, glow)
+				if k < 10 then ball(lobby, "PartyLight", 0.8, p - V(0, 0.4, 0), ({ BULB, RED, rgb(90, 180, 255) })[k % 3 + 1], M.Neon).CastShadow = false end
+				last = p
+			end
+		end
+	end
+end
 -- lamps, benches, snowmen, fire, pines
 for i = 1, 8 do
 	local a = (i - 0.5) / 8 * 2 * math.pi
@@ -413,7 +609,7 @@ math.randomseed(21)
 for i = 1, 46 do
 	local a = math.rad(-35 + i / 46 * 250)
 	local r = 92 + math.random() * 50
-	tree(math.cos(a) * r, LZ + 8 + math.sin(a) * r * 0.95, 20 + math.random() * 18)
+	tree(math.cos(a) * r, LZ + 8 + math.sin(a) * r * 0.95, 20 + math.random() * 18, 0, i % 6 == 0)
 end
 for _ = 1, 26 do
 	local a = math.rad(-30 + math.random() * 240)
@@ -535,10 +731,11 @@ new("SpawnLocation", workspace, { Name = "Spawn", Size = V(10, 1, 10), CFrame = 
 workspace.Gravity = 196.2
 workspace.StreamingEnabled = false
 local light = S("Lighting")
-for k, v in { Ambient = rgb(118, 130, 150), OutdoorAmbient = rgb(140, 152, 172), Brightness = 2.4, ClockTime = 15.2, GeographicLatitude = 35, GlobalShadows = true, EnvironmentDiffuseScale = 1, EnvironmentSpecularScale = 1, ExposureCompensation = -0.1 } do light[k] = v end
-new("Atmosphere", light, { Density = 0.24, Offset = 0.1, Color = rgb(206, 224, 240), Decay = rgb(160, 186, 214), Glare = 0, Haze = 1 })
-new("BloomEffect", light, { Intensity = 0.25, Size = 18, Threshold = 2 })
-new("ColorCorrectionEffect", light, { Saturation = 0.12, Contrast = 0.06 })
+-- late afternoon: low warm sun, soft purple shadows, and the lamps are on
+for k, v in { Ambient = rgb(136, 136, 160), OutdoorAmbient = rgb(160, 162, 188), ColorShift_Top = rgb(255, 196, 140), Brightness = 2.2, ClockTime = 16.5, GeographicLatitude = 35, GlobalShadows = true, EnvironmentDiffuseScale = 1, EnvironmentSpecularScale = 1, ExposureCompensation = 0 } do light[k] = v end
+new("Atmosphere", light, { Density = 0.26, Offset = 0.15, Color = rgb(244, 208, 204), Decay = rgb(150, 140, 196), Glare = 0.2, Haze = 1.3 })
+new("BloomEffect", light, { Intensity = 0.45, Size = 22, Threshold = 1.6 })
+new("ColorCorrectionEffect", light, { Saturation = 0.16, Contrast = 0.07 })
 local teams = S("Teams")
 new("Team", teams, { Name = "Red", TeamColor = R.BrickColor.new("Bright red"), AutoAssignable = false })
 new("Team", teams, { Name = "Blue", TeamColor = R.BrickColor.new("Bright blue"), AutoAssignable = false })
@@ -556,6 +753,10 @@ for _, n in { "Config", "Spins", "Sim", "Rig", "Net", "Commentator", "HUD" } do 
 new("Script", S("ServerScriptService"), { Name = "Server", Source = fs.readFile("src/Server.server.luau") })
 new("LocalScript", new("StarterPlayerScripts", sp, { Name = "StarterPlayerScripts" }), { Name = "Client", Source = fs.readFile("src/Client.client.luau") })
 
+-- big things beside the rink throw no shadow, so the ice stays clean and the puck is easy to see
+for _, p in workspace:GetDescendants() do
+	if p:IsA("BasePart") and (p:IsDescendantOf(world) or p.Name:match("^Gate") or p.Name:match("^Front") or p.Name == "Board" or p.Name == "GlassPost") then p.CastShadow = false end
+end
 fs.writeFile("SlapshotLegends.rbxl", R.serializePlace(game))
 
 -- parts list for the preview pictures
@@ -567,7 +768,7 @@ if process.args[1] then
 				local mesh, sg = p:FindFirstChildOfClass("SpecialMesh"), p:FindFirstChildOfClass("SurfaceGui")
 				local label = sg and sg:FindFirstChildOfClass("TextLabel")
 				if p.Transparency < 1 or label then
-					table.insert(out, { n = p.Name, g = p.Parent.Name, s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { p.CFrame:GetComponents() }, k = { p.Color.R, p.Color.G, p.Color.B }, m = p.Material.Name, t = p.Transparency,
+					table.insert(out, { n = p.Name, g = p.Parent.Name, s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { p.CFrame:GetComponents() }, k = { p.Color.R, p.Color.G, p.Color.B }, m = p.Material.Name, t = p.Transparency, sh = p.CastShadow,
 						shape = mesh and mesh.MeshType.Name or p.ClassName == "WedgePart" and "Wedge" or p.Shape.Name,
 						text = label and label.Text, face = sg and sg.Face.Name, tk = label and { label.TextColor3.R, label.TextColor3.G, label.TextColor3.B } })
 				end
