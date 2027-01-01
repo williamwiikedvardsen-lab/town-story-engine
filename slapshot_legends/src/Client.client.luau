@@ -10,11 +10,11 @@ local player = Players.LocalPlayer
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local HUD = require(Shared:WaitForChild("HUD"))
+local Sim = require(Shared:WaitForChild("Sim"))
+local Rig = require(Shared:WaitForChild("Rig"))
+local Net = require(Shared:WaitForChild("Net"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local State = ReplicatedStorage:WaitForChild("State")
-local PuckState = workspace:WaitForChild("PuckState")
-local Carrier = PuckState:WaitForChild("Carrier")
-local Bots = workspace:WaitForChild("Bots")
 local camera = workspace.CurrentCamera
 
 local gui = Instance.new("ScreenGui")
@@ -41,10 +41,6 @@ end
 local function playing()
 	return player:GetAttribute("InMatch") == true
 end
-local function myRoot()
-	return player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-end
-
 -- ---------------------------------------------------------------- sounds and effects
 local function sound(id, volume, pitch)
 	local s = Instance.new("Sound")
@@ -79,30 +75,6 @@ end
 local POWER_COLORS = {}
 for id, s in Config.STYLES do
 	POWER_COLORS[id] = HUD.rgb(Config.RARITIES[s.rarity].color)
-end
-
-local function push(v)
-	local root = myRoot()
-	for i = 1, 10 do
-		if not root or not root.Parent then
-			return
-		end
-		local k = 1 - i / 11
-		root.AssemblyLinearVelocity = Vector3.new(v.X * k, root.AssemblyLinearVelocity.Y, v.Z * k)
-		RunService.Heartbeat:Wait()
-	end
-end
-
-local function steady(character)
-	local humanoid = character:WaitForChild("Humanoid")
-	-- a hard hit should slide you, not make you fall over
-	for _, s in { Enum.HumanoidStateType.FallingDown, Enum.HumanoidStateType.Ragdoll } do
-		humanoid:SetStateEnabled(s, false)
-	end
-end
-player.CharacterAdded:Connect(steady)
-if player.Character then
-	task.spawn(steady, player.Character)
 end
 
 -- the crowd jumps when somebody scores
@@ -140,13 +112,15 @@ local function hush()
 		talking = nil
 	end
 end
-local function speak(words, big)
+local function speak(words, big, test)
 	lineNumber += 1
 	local mine = lineNumber
 	ui.caption.Text = words
+	ui.captionBack.Visible = true
 	task.delay(math.max(3.5, #words * 0.075), function()
 		if lineNumber == mine then
 			ui.caption.Text = ""
+			ui.captionBack.Visible = false
 		end
 	end)
 	if not voiceOn then
@@ -158,7 +132,7 @@ local function speak(words, big)
 	t.AutoLocalize = false
 	t.Pitch = Config.VOICE_PITCH + (if big then Config.VOICE_SHOUT else 0)
 	t.Speed = if big then 1.2 else 1.12
-	t.Volume = if big then 1.6 else 1.1
+	t.Volume = if big then 2.4 else 1.9
 	t.Parent = speaker.Parent
 	local wire = Instance.new("Wire")
 	wire.SourceInstance, wire.TargetInstance = t, speaker
@@ -167,10 +141,13 @@ local function speak(words, big)
 	local ok, status = pcall(t.LoadAsync, t) -- Roblox makes the voice now
 	if not ok or status ~= Enum.AssetFetchStatus.Success then
 		t:Destroy()
-		return -- the words are still on the screen
+		ui.voiceInfo.Text = "No voice? Publish the game to Roblox first (File > Publish)."
+		warn("The commentator's voice did not work:", status) -- the words are still on the screen
+		return
 	end
+	ui.voiceInfo.Text = ""
 	-- too late: something newer was said, or the play is over
-	if lineNumber ~= mine or not voiceOn or not playing() or os.clock() - asked > (if big then 6 else 3) then
+	if lineNumber ~= mine or not voiceOn or (not test and not playing()) or os.clock() - asked > (if big then 9 else 5) then
 		t:Destroy()
 		return
 	end
@@ -181,7 +158,9 @@ end
 ui.voice.Activated:Connect(function()
 	voiceOn = not voiceOn
 	ui.voice.Text = if voiceOn then "VOICE: ON" else "VOICE: OFF"
-	if not voiceOn then
+	if voiceOn then -- say something at once, so you know that it works
+		task.spawn(speak, "Commentator here! Can you hear me?", false, true)
+	else
 		hush()
 	end
 end)
@@ -189,6 +168,7 @@ player:GetAttributeChangedSignal("InMatch"):Connect(function()
 	if not playing() then
 		lineNumber += 1
 		ui.caption.Text = ""
+		ui.captionBack.Visible = false
 		hush()
 	end
 end)
@@ -196,132 +176,368 @@ end)
 local notice = 0
 local checkReady, dribbleReady = 0, 0
 local shake = 0
-Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, model)
-	if name == "Impulse" then
-		task.spawn(push, at)
-	elseif name == "Say" then
+local lamps = {}
+local onGoal -- filled in further down
+local animate
+local MOVES = { Shot = "Shot", OneTimer = "Shot", Pass = "Pass", Check = "Check" }
+local WHITE, ICE = Color3.new(1, 1, 1), Color3.fromRGB(215, 240, 255)
+Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, slot)
+	if name == "Say" then
 		task.spawn(speak, at, extra)
+		return
 	elseif name == "Notice" then
 		ui.playInfo.Text = at
 		notice = os.clock() + 3
-	elseif not playing() then
-		if name == "Goal" and os.clock() > cheering then
-			cheer()
-		end
-	elseif name == "Shot" or name == "OneTimer" then
-		if not own("shot", 0.7, if name == "OneTimer" then 1.15 else 1) then
+		return
+	end
+	if MOVES[name] and animate then
+		animate(slot, if extra == "Lift" then "Lift" else MOVES[name])
+	end
+	if name == "Goal" and onGoal then
+		task.spawn(onGoal, team, slot)
+	end
+	if not playing() then
+		return
+	end
+	local mine = slot ~= nil and slot > 0 and workspace.Roster:FindFirstChild(tostring(slot)) ~= nil
+		and workspace.Roster[tostring(slot)]:GetAttribute("UserId") == player.UserId
+	if name == "Shot" or name == "OneTimer" then
+		if extra == "Lift" then
+			sound("swordslash.wav", 0.4, 1.35)
+		elseif not own("shot", 0.7, if name == "OneTimer" then 1.15 else 1) then
 			sound("swordslash.wav", 0.6, if name == "OneTimer" then 1.3 else 0.9)
 		end
-		if extra then
-			ball(at + Vector3.yAxis * 2, Color3.fromRGB(255, 140, 30), 3, 16, 0.4)
+		if extra == true then
+			ball(at + Vector3.yAxis * 2, Color3.fromRGB(255, 140, 30), 2, 11, 0.4)
 		end
-		if model == player.Character then
-			shake = 0.5
+		if mine then
+			shake = if extra == "Lift" then 0.15 else 0.4
 		end
 	elseif name == "Pass" then
 		sound("swordslash.wav", 0.3, 1.5)
 	elseif name == "Check" then
 		sound("swordlunge.wav", 0.4, 1)
-		if model == player.Character then
+		if mine then
 			checkReady = os.clock() + Config.CHECK_WAIT
 		end
 	elseif name == "Dribble" then
 		sound("swordslash.wav", 0.35, 2)
-		ball(at + Vector3.yAxis, Color3.fromRGB(215, 240, 255), 2, 8, 0.3)
-		if model == player.Character then
+		if mine then
 			dribbleReady = os.clock() + Config.DRIBBLE_WAIT
 		end
 	elseif name == "Fooled" then
-		ball(at + Vector3.yAxis * 3, HUD.GOLD, 3, 13, 0.45)
+		ball(at + Vector3.yAxis * 4, HUD.GOLD, 1, 6, 0.4)
 	elseif name == "Hit" then
 		own("check", 0.7)
-		ball(at + Vector3.yAxis * 3, Color3.new(1, 1, 1), 2, 9, 0.35)
-		if model == player.Character then
+		for i = 1, 5 do -- a few ice chips, not a big cloud
+			ball(at + Vector3.new(math.random(-15, 15) / 10, 1 + math.random() * 3, math.random(-15, 15) / 10), if i == 1 then WHITE else ICE, 0.4, if i == 1 then 5 else 1.6, 0.3)
+		end
+		if mine then
 			shake = 1
 		end
 	elseif name == "Save" then
-		ball(at + Vector3.yAxis * 2, Color3.fromRGB(120, 255, 160), 2, 10, 0.4)
+		sound("swordlunge.wav", 0.5, 0.7)
+		ball(at + Vector3.yAxis * 3, Color3.fromRGB(120, 255, 160), 1, 6, 0.35)
+	elseif name == "Block" then
+		sound("electronicpingshort.wav", 0.12, 0.5)
 	elseif name == "Bounce" or name == "Post" then
-		sound("electronicpingshort.wav", 0.2, if name == "Post" then 1.6 else 0.6)
-	elseif name == "Goal" then
-		shake = 1.5
-		if os.clock() > cheering then
-			task.spawn(cheer)
+		sound("electronicpingshort.wav", if name == "Post" then 0.35 else 0.2, if name == "Post" then 1.6 else 0.6)
+		if name == "Post" then
+			ball(at, HUD.GOLD, 0.5, 4, 0.3)
 		end
+	elseif name == "Goal" then
+		shake = 1
 		local color = if team == 1 then HUD.RED else HUD.BLUE
 		local clapping = own("goal", 0.6)
-		for i = 1, 8 do
-			task.delay(i * 0.15, function()
-				ball(at + Vector3.new(math.random(-12, 12), math.random(6, 22), math.random(-18, 18)), color, 1, 14, 0.7)
-				if not clapping and i <= 3 then -- three quiet notes
-					sound("electronicpingshort.wav", 0.15, 0.6 + i * 0.15)
+		for i = 1, 30 do -- confetti around the net
+			task.delay(i * 0.05, function()
+				ball(at + Vector3.new(math.random(-60, 60) / 10, math.random(70, 160) / 10, math.random(-100, 100) / 10), if i % 3 == 0 then HUD.GOLD elseif i % 3 == 1 then color else HUD.CREAM, 0.7, 0.3, 0.9)
+				if not clapping and i <= 30 and i % 10 == 0 then -- three quiet notes
+					sound("electronicpingshort.wav", 0.15, 0.6 + i * 0.015)
 				end
 			end)
 		end
 	elseif name == "Power" then
 		sound("unsheath.wav", 0.5, 1)
 		if extra == "BlackHole" then
-			ball(at + Vector3.yAxis * 3, Color3.new(0, 0, 0), 14, 8, 3, Enum.Material.SmoothPlastic)
-			ball(at + Vector3.yAxis * 3, POWER_COLORS.BlackHole, 50, 6, 3)
+			ball(at + Vector3.yAxis * 2, Color3.new(0, 0, 0), 9, 5, 2.6, Enum.Material.SmoothPlastic)
+			ball(at + Vector3.yAxis * 2, POWER_COLORS.BlackHole, 26, 5, 2.6)
 		else
-			ball(at + Vector3.yAxis * 2, POWER_COLORS[extra], 3, if extra == "TimeKeeper" then 70 elseif extra == "Cyclone" then 30 else 14, 0.6)
+			ball(at + Vector3.yAxis * 2, POWER_COLORS[extra], 2, if extra == "TimeKeeper" then 40 elseif extra == "Cyclone" then 24 else 9, 0.5)
 		end
 	end
 end)
 
--- ---------------------------------------------------------------- the puck you see
+-- ---------------------------------------------------------------- the skaters you see
+-- Every skater on the ice is built and moved here, from the messages the server sends.
+local DELAY = 0.08 -- other skaters are shown this much later, so they move smoothly
+local skaters = {} -- slot number -> skater
+local snaps = {} -- the last messages from the server
+local viewTime, heardAt = nil, 0
+local mySlot = 0
+local folder = Instance.new("Folder")
+folder.Name = "SkaterModels"
+folder.Parent = workspace
+
+local SHAPES = { Sphere = Enum.MeshType.Sphere, Head = Enum.MeshType.Head }
+local function buildSkater(card)
+	local slot, team = tonumber(card.Name), card:GetAttribute("Team")
+	local goalie = card:GetAttribute("Goalie")
+	local model = Instance.new("Model")
+	model.Name = "Skater" .. slot
+	local limb = {}
+	for i, n in Rig.LIMBS do
+		limb[n] = i
+	end
+	local parts, offsets, limbs, clear = {}, {}, {}, {}
+	for i, d in Rig.parts(team, card:GetAttribute("Number"), goalie, card:GetAttribute("Skin")) do
+		local p = Instance.new("Part")
+		p.Name, p.Size, p.Color, p.Material = d.name, d.size, d.color, Enum.Material[d.material]
+		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery = true, false, false, false
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		p.CastShadow = d.size.X * d.size.Y * d.size.Z > 0.15
+		p.Transparency = d.transparency or 0
+		if SHAPES[d.shape] then
+			local m = Instance.new("SpecialMesh")
+			m.MeshType = SHAPES[d.shape]
+			if d.shape == "Head" then
+				m.Scale = Vector3.one * 1.25
+				local face = Instance.new("Decal")
+				face.Name, face.Face, face.Texture = "face", Enum.NormalId.Front, "rbxasset://textures/face.png"
+				face.Parent = p
+			end
+			m.Parent = p
+		end
+		if d.text then
+			local g = Instance.new("SurfaceGui")
+			g.Name, g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence = "Number", Enum.NormalId[d.face], Enum.SurfaceGuiSizingMode.PixelsPerStud, 60, 1
+			local t = Instance.new("TextLabel")
+			t.BackgroundTransparency, t.Size, t.Text, t.TextScaled, t.TextColor3 = 1, UDim2.fromScale(1, 1), d.text, true, d.ink
+			t.FontFace = HUD.FONT
+			t.Parent = g
+			g.Parent = p
+		end
+		p.Parent = model
+		parts[i], offsets[i], limbs[i], clear[i] = p, d.cf, limb[d.limb], p.Transparency
+		if d.name == "Head" then
+			local b = Instance.new("BillboardGui") -- the name over the helmet
+			b.Name, b.Size, b.StudsOffsetWorldSpace, b.AlwaysOnTop, b.MaxDistance = "NameTag", UDim2.fromOffset(160, 26), Vector3.new(0, 2.5, 0), false, 110
+			local t = Instance.new("TextLabel")
+			t.Size, t.BackgroundTransparency, t.TextSize, t.FontFace = UDim2.fromScale(1, 1), 1, 20, HUD.FONT
+			t.Text, t.TextColor3, t.TextStrokeTransparency = string.upper(card:GetAttribute("Name") or ""), HUD.CREAM, 0.2
+			t.TextStrokeColor3 = HUD.INK
+			t.Parent = b
+			b.Parent = p
+			card:GetAttributeChangedSignal("Name"):Connect(function()
+				t.Text = string.upper(card:GetAttribute("Name") or "")
+			end)
+		end
+		if d.name == "Steel" then
+			local spray = Instance.new("ParticleEmitter") -- ice from a hard stop
+			spray.Name, spray.Enabled, spray.Lifetime, spray.Speed = "Spray", false, NumberRange.new(0.25, 0.5), NumberRange.new(6, 14)
+			spray.SpreadAngle, spray.Acceleration, spray.Size = Vector2.new(50, 50), Vector3.new(0, -40, 0), NumberSequence.new(0.35)
+			spray.Color, spray.LightEmission = ColorSequence.new(Color3.fromRGB(240, 250, 255)), 0.3
+			spray.Parent = p
+		end
+	end
+	model.Parent = folder
+	skaters[slot] = {
+		card = card, team = team, goalie = goalie, model = model, parts = parts, offsets = offsets, limbs = limbs, clear = clear,
+		state = Rig.state(goalie), frames = table.create(#parts), ghost = false, played = 0,
+		at = { x = 0, z = 0, vx = 0, vz = 0, a = 0 }, flags = {},
+	}
+	if card:GetAttribute("UserId") == player.UserId then
+		mySlot = slot
+	end
+end
+local function removeSkater(card)
+	for slot, s in skaters do
+		if s.card == card then
+			s.model:Destroy()
+			skaters[slot] = nil
+			if mySlot == slot then
+				mySlot = 0
+			end
+			return
+		end
+	end
+end
+local Roster = workspace:WaitForChild("Roster")
+Roster.ChildAdded:Connect(buildSkater)
+Roster.ChildRemoved:Connect(removeSkater)
+for _, card in Roster:GetChildren() do
+	buildSkater(card)
+end
+
+-- starts a shot, lift, pass or tackle animation
+function animate(slot, move)
+	local s = skaters[slot]
+	if s and os.clock() - s.played > 0.3 then -- your own moves have already started
+		s.played = os.clock()
+		Rig.play(s.state, move)
+	end
+end
+
+-- ---------------------------------------------------------------- your own skater
+-- It moves at once when you press a key; the server's answer only corrects it softly.
+local me = { x = 0, z = 0, vx = 0, vz = 0, a = 0 }
+local history, seq = {}, 0
+local moveX, moveZ, faceTo = 0, 0, nil
+local charging = nil
+local newest = nil
+
+local function listen(message)
+	local s = Net.unpack(message)
+	if newest and s.time <= newest.time then
+		return -- an old message that took a detour
+	end
+	newest = s
+	heardAt = os.clock()
+	table.insert(snaps, s)
+	if #snaps > 20 then
+		table.remove(snaps, 1)
+	end
+	if not viewTime or math.abs(s.time - DELAY - viewTime) > 0.5 then
+		viewTime = s.time - DELAY
+	end
+	local real = s.skaters[mySlot]
+	if not real then
+		return
+	end
+	local then_ = history[real.seq]
+	if not then_ or (real.x - then_.x) ^ 2 + (real.z - then_.z) ^ 2 > 36 then
+		me.x, me.z, me.vx, me.vz, me.a = real.x, real.z, real.vx, real.vz, real.a
+		table.clear(history)
+		return
+	end
+	local hard = (real.vx - then_.vx) ^ 2 + (real.vz - then_.vz) ^ 2 > 100 -- a tackle or a dribble
+	local k, kv = 0.2, if hard then 1 else 0.2
+	local dx, dz = (real.x - then_.x) * k, (real.z - then_.z) * k
+	local dvx, dvz = (real.vx - then_.vx) * kv, (real.vz - then_.vz) * kv
+	me.x, me.z, me.vx, me.vz = me.x + dx, me.z + dz, me.vx + dvx, me.vz + dvz
+	if real.stunned then
+		me.a = real.a
+	end
+	for i, h in history do
+		if (real.seq - i) % 65536 < 32768 and i ~= real.seq then
+			history[i] = nil
+		else
+			h.x, h.z, h.vx, h.vz = h.x + dx, h.z + dz, h.vx + dvx, h.vz + dvz
+		end
+	end
+end
+Remotes.Snap.OnClientEvent:Connect(listen)
+
+local function iHaveIt()
+	return newest ~= nil and mySlot > 0 and newest.carrier == mySlot
+end
+
+local late, sendLate = 0, 0
+local function skateMe(dt)
+	local flags = newest and newest.skaters[mySlot]
+	if not flags then
+		return
+	end
+	local live = State:GetAttribute("Live")
+	local top = if live then Sim.topSpeed(Config, {
+		stunned = flags.stunned, charging = charging ~= nil and iHaveIt(), carrying = iHaveIt(), fast = flags.fast, phantom = flags.phantom, slow = flags.slow,
+	}) else 0
+	late = math.min(late + dt, 0.1)
+	while late >= 1 / 60 - 1e-4 do
+		late -= 1 / 60
+		if live then
+			Sim.skate(Config, me, moveX, moveZ, top, faceTo, 1 / 60)
+		else
+			me.vx, me.vz = 0, 0
+		end
+		if not flags.phantom then
+			for slot, o in skaters do
+				if slot ~= mySlot and not o.flags.phantom and o.at.x then
+					local other = { x = o.at.x, z = o.at.z, vx = o.at.vx, vz = o.at.vz }
+					Sim.bump(me, other, 2 * Config.BODY_R, if o.goalie then 1 else 0.5)
+				end
+			end
+		end
+		Sim.solid(Config, me)
+	end
+	sendLate += dt
+	if sendLate > 1 / 31 then
+		sendLate = 0
+		seq = (seq + 1) % 65536
+		history[seq] = { x = me.x, z = me.z, vx = me.vx, vz = me.vz }
+		Remotes.Input:FireServer(moveX, moveZ, faceTo, seq)
+	end
+end
+
+-- ---------------------------------------------------------------- the puck and the rings on the ice
 local puck = workspace:WaitForChild("Puck")
 local trail = puck:WaitForChild("Trail")
 local fire = puck:WaitForChild("Fire")
-local base, velocity, stamp = Vector3.new(0, 0.5, 0), Vector3.zero, os.clock()
-PuckState:GetAttributeChangedSignal("P"):Connect(function()
-	base, stamp = PuckState:GetAttribute("P"), os.clock()
-end)
-PuckState:GetAttributeChangedSignal("V"):Connect(function()
-	velocity = PuckState:GetAttribute("V")
-end)
+local puckAt = Vector3.new(0, 0.25, 0)
+local puckSpeed = 0
 
--- ring under your own player
-local ring = Instance.new("Part")
-ring.Shape = Enum.PartType.Cylinder
-ring.Size = Vector3.new(0.1, 6, 6)
-ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CastShadow = true, false, false, false
-ring.Material, ring.Color, ring.Transparency = Enum.Material.Neon, Color3.fromRGB(255, 220, 60), 0.5
-ring.Parent = workspace
+local function disc(name, size, color, clear)
+	local p = Instance.new("Part")
+	p.Name, p.Shape, p.Size = name, Enum.PartType.Cylinder, Vector3.new(0.06, size, size)
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+	p.Material, p.Color, p.Transparency = Enum.Material.Neon, color, clear
+	p.Parent = workspace
+	return p
+end
+local FLAT = CFrame.Angles(0, 0, math.pi / 2)
+local ring = disc("MyRing", 5, Color3.fromRGB(255, 205, 40), 0.45) -- under your own player
+local mark = disc("PuckMark", 2.1, Color3.fromRGB(255, 120, 40), 0.55) -- under the puck: easy to find, and shows where it lands
+local aimLine = Instance.new("Part")
+aimLine.Name = "AimLine"
+aimLine.Anchored, aimLine.CanCollide, aimLine.CanTouch, aimLine.CanQuery, aimLine.CastShadow = true, false, false, false, false
+aimLine.Material, aimLine.Color, aimLine.Transparency = Enum.Material.Neon, Color3.fromRGB(255, 205, 40), 1
+aimLine.Size = Vector3.one
+aimLine.Parent = workspace
 
 -- ---------------------------------------------------------------- controls
-local charging = nil
 local usingMouse = true
 UserInputService.LastInputTypeChanged:Connect(function(t)
 	usingMouse = t ~= Enum.UserInputType.Touch and not t.Name:find("Gamepad")
 end)
 
+-- which way a shot or a pass goes
 local function aim()
-	local root = myRoot()
-	if not root then
-		return 0, 0
-	end
+	local d = myDir()
 	if usingMouse then
 		local m = UserInputService:GetMouseLocation()
 		local ray = camera:ViewportPointToRay(m.X, m.Y)
-		if ray.Direction.Y < -0.01 then
-			local hit = ray.Origin + ray.Direction * (-ray.Origin.Y / ray.Direction.Y)
-			return hit.X - puck.Position.X, hit.Z - puck.Position.Z
+		local from, way = ray.Origin, ray.Direction
+		-- pointing at the goal itself?
+		if way.X * d > 0.01 then
+			local hit = from + way * ((d * Config.GOAL_X - from.X) / way.X)
+			if hit.Y > -0.5 and hit.Y < Config.GOAL_H + 2 and math.abs(hit.Z) < Config.GOAL_HALF + 3 then
+				return hit.X - puckAt.X, hit.Z - puckAt.Z
+			end
+		end
+		if way.Y < -0.01 then
+			local hit = from + way * (-from.Y / way.Y)
+			return hit.X - puckAt.X, hit.Z - puckAt.Z
 		end
 	end
-	-- touch and gamepad: shoot where you face, and help a little toward the goal
-	local look = root.CFrame.LookVector
-	local goal = Vector3.new(myDir() * Config.GOAL_X, 0, 0) - Vector3.new(root.Position.X, 0, root.Position.Z)
-	if goal.Magnitude > 1 and look:Dot(goal.Unit) > 0.8 then
-		local t = goal.X / (if math.abs(look.X) < 0.1 then 0.1 * myDir() else look.X)
-		local z = math.clamp(root.Position.Z + look.Z * t, -5.5, 5.5)
-		return myDir() * Config.GOAL_X - puck.Position.X, z - puck.Position.Z
+	-- touch and gamepad: shoot where you face, and help toward the goal
+	local fx, fz = math.cos(me.a), math.sin(me.a)
+	local goal = Vector3.new(d * Config.GOAL_X - me.x, 0, -me.z)
+	if goal.Magnitude > 1 and Vector3.new(fx, 0, fz):Dot(goal.Unit) > 0.7 then
+		local t = goal.X / (if math.abs(fx) < 0.1 then 0.1 * d else fx)
+		local z = math.clamp(me.z + fz * t, -5, 5)
+		if math.abs(z) < 2 then -- the corners are better than the goalie's tummy
+			z = if puckAt.Z > 0 then -4.5 else 4.5
+		end
+		return d * Config.GOAL_X - puckAt.X, z - puckAt.Z
 	end
-	return look.X, look.Z
+	return fx, fz
 end
 
+local function free()
+	return playing() and not ui.menu.Visible and not ui.nameMenu.Visible
+end
 local function chargeStart()
-	if playing() and not charging and not ui.menu.Visible and not ui.nameMenu.Visible then
+	if free() and not charging then
 		charging = os.clock()
 		Remotes.Action:FireServer("Charge")
 	end
@@ -330,20 +546,42 @@ local function chargeEnd()
 	if charging then
 		charging = nil
 		local x, z = aim()
+		if iHaveIt() then
+			animate(mySlot, "Shot")
+		end
 		Remotes.Action:FireServer("Shoot", x, z)
+	end
+end
+local function lift()
+	if free() then
+		charging = nil
+		local x, z = aim()
+		if iHaveIt() then
+			animate(mySlot, "Lift")
+		end
+		Remotes.Action:FireServer("Lift", x, z)
+	end
+end
+local function pass()
+	if free() then
+		local x, z = aim()
+		if iHaveIt() then
+			animate(mySlot, "Pass")
+		end
+		Remotes.Action:FireServer("Pass", x, z)
 	end
 end
 local function act(what)
 	return function()
-		if playing() and not ui.menu.Visible and not ui.nameMenu.Visible then
+		if free() then
 			Remotes.Action:FireServer(what)
 		end
 	end
 end
 
 local keys = {
-	[Enum.KeyCode.E] = act("Pass"), [Enum.KeyCode.F] = act("Check"), [Enum.KeyCode.Q] = act("Power"),
-	[Enum.KeyCode.ButtonX] = act("Pass"), [Enum.KeyCode.ButtonB] = act("Check"), [Enum.KeyCode.ButtonY] = act("Power"),
+	[Enum.KeyCode.E] = pass, [Enum.KeyCode.R] = lift, [Enum.KeyCode.F] = act("Check"), [Enum.KeyCode.Q] = act("Power"),
+	[Enum.KeyCode.ButtonX] = pass, [Enum.KeyCode.ButtonL2] = lift, [Enum.KeyCode.ButtonB] = act("Check"), [Enum.KeyCode.ButtonY] = act("Power"),
 }
 UserInputService.InputBegan:Connect(function(input, used)
 	if used then
@@ -351,6 +589,8 @@ UserInputService.InputBegan:Connect(function(input, used)
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.ButtonR2 then
 		chargeStart()
+	elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
+		lift()
 	elseif keys[input.KeyCode] then
 		keys[input.KeyCode]()
 	end
@@ -373,23 +613,23 @@ ui.shoot.InputEnded:Connect(function(input)
 		chargeEnd()
 	end
 end)
-ui.pass.Activated:Connect(act("Pass"))
+ui.pass.Activated:Connect(pass)
+ui.lift.Activated:Connect(lift)
 ui.check.Activated:Connect(act("Check"))
 ui.power.Activated:Connect(act("Power"))
 
--- gliding on ice: your direction changes softly
-local glide = Vector3.zero
+-- WASD, thumbstick or gamepad -> a direction on the ice
 task.spawn(function()
 	local ok, controls = pcall(function()
 		return require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls()
 	end)
 	if not ok then
-		warn("Gliding is off:", controls)
+		warn("Could not find the controls:", controls)
 		return
 	end
-	RunService:BindToRenderStep("Glide", Enum.RenderPriority.Input.Value + 1, function(dt)
-		if not playing() then
-			glide = Vector3.zero
+	RunService:BindToRenderStep("Skate", Enum.RenderPriority.Input.Value + 1, function()
+		if not playing() or ui.nameMenu.Visible then
+			moveX, moveZ = 0, 0
 			return
 		end
 		local m = controls:GetMoveVector()
@@ -398,122 +638,210 @@ task.spawn(function()
 		if want.Magnitude > 1 then
 			want = want.Unit
 		end
-		glide = glide:Lerp(want, 1 - math.exp(-5 * dt))
-		if glide.Magnitude < 0.03 then
-			glide = Vector3.zero
+		moveX, moveZ = want.X, want.Z
+		if charging and iHaveIt() then -- turn toward the place you aim at
+			local x, z = aim()
+			faceTo = math.atan2(z, x)
+		elseif newest and newest.skaters[mySlot] and newest.skaters[mySlot].cheer then
+			faceTo = math.atan2(-me.z, -me.x) -- we scored: show your face to the crowd
+		else
+			faceTo = nil
 		end
-		player:Move(glide, false)
 	end)
 end)
 
--- ---------------------------------------------------------------- camera, puck and bars
-local look = Vector3.zero
-RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value + 1, function(dt)
-	local root = myRoot()
-	local target
-	local carrier = Carrier.Value
-	local hand = carrier and carrier:FindFirstChild("HumanoidRootPart")
-	if hand then
-		target = (hand.CFrame * CFrame.new(2.2, 0, -3.2)).Position
-		-- same rule as the server: you cannot carry the puck over the goal line
-		if math.abs(target.Z) < Config.GOAL_HALF + 1.5 and math.abs(hand.Position.X) < Config.GOAL_X + 2 then
-			target = Vector3.new(math.clamp(target.X, 1 - Config.GOAL_X, Config.GOAL_X - 1), 0, target.Z)
-		end
-		target = Vector3.new(target.X, 0.5, target.Z)
-	else
-		target = base + velocity * math.min(os.clock() - stamp, 0.12)
+-- ---------------------------------------------------------------- goals
+for i, name in { "BlueGoal", "RedGoal" } do -- red scores in the blue goal
+	lamps[i] = workspace:WaitForChild("Arena"):WaitForChild(name):WaitForChild("Lamp")
+end
+local star = nil -- the one who scored: the camera goes there
+function onGoal(team, slot)
+	if slot and slot > 0 then
+		star = { slot = slot, at = os.clock() }
 	end
-	local far = (target - puck.Position).Magnitude > 40
-	puck.Position = if far then target else puck.Position:Lerp(target, 1 - math.exp(-28 * dt))
-	local speed = if hand then 0 else velocity.Magnitude
-	trail.Enabled = speed > 50 and not far
-	fire.Enabled = speed > Config.BURN_SPEED
+	if os.clock() > cheering then
+		task.spawn(cheer)
+	end
+	local lamp = lamps[team]
+	for _ = 1, 4 do -- the red light behind the goal blinks slowly
+		lamp.Material, lamp.Color = Enum.Material.Neon, Color3.fromRGB(255, 50, 40)
+		lamp.Glow.Enabled = true
+		task.wait(0.5)
+		lamp.Material, lamp.Color = Enum.Material.SmoothPlastic, Color3.fromRGB(120, 24, 24)
+		lamp.Glow.Enabled = false
+		task.wait(0.4)
+	end
+end
 
-	if root then
-		ring.CFrame = CFrame.new(root.Position.X, 0.08, root.Position.Z) * CFrame.Angles(0, 0, math.pi / 2)
-		look = if look == Vector3.zero or (look - root.Position).Magnitude > 60 then root.Position else look:Lerp(root.Position, 1 - math.exp(-9 * dt))
+-- ---------------------------------------------------------------- every frame
+local function turnTo(a, b, k)
+	return a + ((b - a + math.pi) % (2 * math.pi) - math.pi) * k
+end
+
+local look = Vector3.zero
+local camSoft = 0
+local allParts, allFrames = {}, {}
+
+local function drawSkaters(dt)
+	-- the two messages around the moment we show
+	local a, b
+	if newest then
+		viewTime += dt
+		viewTime += (newest.time + math.min(os.clock() - heardAt, 0.2) - DELAY - viewTime) * math.min(dt * 5, 1)
+		for i = #snaps, 1, -1 do
+			if snaps[i].time <= viewTime or i == 1 then
+				a, b = snaps[i], snaps[i + 1]
+				break
+			end
+		end
 	end
-	ring.Transparency = if playing() then 0.5 else 1
-	if not playing() then
+	if not a then
+		return
+	end
+	local k = if b then math.clamp((viewTime - a.time) / (b.time - a.time), 0, 1) else 0
+	local ahead = if b then 0 else math.clamp(viewTime - a.time, 0, 0.12)
+
+	-- the puck
+	local target
+	if iHaveIt() then
+		local x, z = Sim.blade(me, math.sin(newest.time * 7) * 0.3)
+		x, z = Sim.goalBox(Config, x, z, Config.PUCK_R)
+		x, z = Sim.boards(Config, x, z, Config.PUCK_R)
+		target = Vector3.new(x, 0.25, z)
+		puckSpeed = 0
+	else
+		target = if b and (b.puck - a.puck).Magnitude < 15 then a.puck:Lerp(b.puck, k) else (if b and k > 0.5 then b.puck else a.puck + a.speed * ahead)
+		puckSpeed = if (b or a).carrier > 0 then 0 else a.speed.Magnitude
+	end
+	local far = (target - puckAt).Magnitude > 20
+	puckAt = if far then target else puckAt:Lerp(target, 1 - math.exp(-45 * dt))
+	puckAt = Vector3.new(puckAt.X, math.max(puckAt.Y, 0.25), puckAt.Z)
+	local flying = puckAt.Y > 0.6
+	puck.CFrame = CFrame.new(puckAt) * (if flying then CFrame.Angles(0.35, os.clock() * 14, 0.2) else CFrame.identity) * FLAT
+	trail.Enabled = (puckSpeed > 45 or flying) and not far
+	fire.Enabled = puckSpeed > Config.BURN_SPEED
+	mark.CFrame = CFrame.new(puckAt.X, 0.09, puckAt.Z) * FLAT
+	mark.Transparency = if (b or a).carrier > 0 then 0.8 else 0.5
+
+	-- everybody
+	table.clear(allParts)
+	table.clear(allFrames)
+	local holder = (b or a).carrier
+	for slot, s in skaters do
+		local at, flags
+		if slot == mySlot and newest.skaters[slot] then
+			at, flags = me, newest.skaters[slot]
+		else
+			local p, q = a.skaters[slot], b and b.skaters[slot]
+			if not p then
+				p, q = q, nil
+			end
+			if not p then
+				continue
+			end
+			if q and (p.x - q.x) ^ 2 + (p.z - q.z) ^ 2 < 100 then
+				at = { x = p.x + (q.x - p.x) * k, z = p.z + (q.z - p.z) * k, vx = p.vx + (q.vx - p.vx) * k, vz = p.vz + (q.vz - p.vz) * k, a = turnTo(p.a, q.a, k) }
+			else
+				p = if q and k > 0.5 then q else p
+				at = { x = p.x + p.vx * ahead, z = p.z + p.vz * ahead, vx = p.vx, vz = p.vz, a = p.a }
+			end
+			flags = if k > 0.5 and q then q else p
+		end
+		s.at, s.flags = at, flags
+		local mine = slot == mySlot
+		local carrying = if mine then iHaveIt() else holder == slot
+		local pose = Rig.pose(s.state, {
+			x = at.x, z = at.z, a = at.a, vx = at.vx, vz = at.vz, puck = puckAt, carrying = carrying,
+			charging = if mine then charging ~= nil and carrying else flags.charging, stunned = flags.stunned, cheer = flags.cheer, down = flags.down, glove = flags.glove,
+		}, dt)
+		for i, p in s.parts do
+			table.insert(allParts, p)
+			table.insert(allFrames, pose[s.limbs[i]] * s.offsets[i])
+			if s.state.brake > 0.5 and p.Name == "Steel" then
+				p.Spray:Emit(2)
+			end
+		end
+		if flags.phantom ~= s.ghost then
+			s.ghost = flags.phantom
+			for i, p in s.parts do
+				p.Transparency = if s.ghost then math.max(s.clear[i], 0.65) else s.clear[i]
+			end
+		end
+	end
+	workspace:BulkMoveTo(allParts, allFrames, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
+RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	local on = playing() and mySlot > 0
+	if on then
+		skateMe(dt)
+	end
+	drawSkaters(dt)
+	ring.Transparency = if on then 0.45 else 1
+	ring.CFrame = CFrame.new(me.x, 0.07, me.z) * FLAT
+	local aiming = on and charging ~= nil and iHaveIt()
+	aimLine.Transparency = if aiming then 0.45 else 1
+	if aiming then
+		local x, z = aim()
+		local way = Vector3.new(x, 0, z)
+		local from, long = Vector3.new(puckAt.X, 0.12, puckAt.Z), math.min(way.Magnitude, 75)
+		if long > 2 then
+			aimLine.Size = Vector3.new(0.3, 0.05, long)
+			aimLine.CFrame = CFrame.lookAt(from + way.Unit * (long / 2 + 1), from + way.Unit * (long + 2))
+		end
+	end
+
+	if not on then
+		look = Vector3.zero
 		if camera.CameraType == Enum.CameraType.Scriptable then
 			camera.CameraType = Enum.CameraType.Custom
 			camera.FieldOfView = 70
 		end
 		return
 	end
+	-- the camera follows you, and looks a little toward the puck
 	local d = myDir()
-	local focus = Vector3.new(look.X, 0, look.Z)
+	local to = Vector3.new(math.clamp(puckAt.X - me.x, -35, 35), 0, math.clamp(puckAt.Z - me.z, -35, 35)) * 0.2
+	local want = Vector3.new(me.x, 0, me.z) + to
+	look = if look == Vector3.zero or (look - want).Magnitude > 60 then want else look:Lerp(want, 1 - math.exp(-7 * dt))
 	shake *= math.exp(-6 * dt)
 	local wobble = Vector3.new(0, math.random() - 0.5, math.random() - 0.5) * shake
+	local lean = Vector3.new(0, 0, -look.Z * 0.12)
+	local cf = CFrame.lookAt(look + Vector3.new(-d * 23, 17, 0) + lean + wobble, look + Vector3.new(d * 11, 0, 0) + lean)
+	-- after a goal: fly to the one who scored
+	local hero = star and skaters[star.slot]
+	local since = if star then os.clock() - star.at else 0
+	local close = hero ~= nil and since > 0.9 and since < 4.5 and State:GetAttribute("Live")
+	camSoft += ((if close then 1 else 0) - camSoft) * (1 - math.exp(-5 * dt))
+	if not State:GetAttribute("Live") then
+		star, camSoft = nil, 0
+	elseif hero and camSoft > 0.01 then
+		local h = hero.at
+		local out = math.max(math.sqrt(h.x * h.x + h.z * h.z), 1) -- from the middle of the rink, so the net is never in the way
+		local turn = math.atan2(-h.z / out, -h.x / out) + 0.35 - since * 0.1
+		cf = cf:Lerp(CFrame.lookAt(Vector3.new(h.x + math.cos(turn) * 15, 8, h.z + math.sin(turn) * 15), Vector3.new(h.x, 5.6, h.z)), camSoft)
+	end
 	camera.CameraType = Enum.CameraType.Scriptable
-	camera.FieldOfView = 65
-	camera.CFrame = CFrame.lookAt(focus + Vector3.new(-d * 25, 20, -focus.Z * 0.12) + wobble, focus + Vector3.new(d * 14, 0, -focus.Z * 0.12))
+	camera.FieldOfView = 62
+	camera.CFrame = cf
 
-	local c = if charging then math.clamp((os.clock() - charging) / Config.CHARGE_TIME, 0, 1) else 0
+	local c = if aiming then math.clamp((os.clock() - charging) / Config.CHARGE_TIME, 0, 1) else 0
 	ui.charge.Size = UDim2.fromScale(c, 1)
 	ui.chargeBar.Visible = c > 0
-	-- the F button changes when you get the puck, and fades while you wait
-	local mine = carrier ~= nil and carrier == player.Character
-	ui.check.Text = if mine then "DRIBBLE" else "CHECK"
-	ui.check.TextSize = if mine then 29 else 33
+	-- two buttons change when you get the puck, and fade while you wait
+	local mine = iHaveIt()
+	ui.check.Text = if mine then "DRIBBLE" else "TACKLE"
 	ui.checkRing.Color = if mine then HUD.GOLD else HUD.RED
 	local resting = os.clock() < (if mine then dribbleReady else checkReady)
 	ui.check.BackgroundTransparency = if resting then 0.5 else 0
 	ui.check.TextTransparency = if resting then 0.5 else 0
+	ui.pass.Text = if mine or newest == nil then "PASS" else "ASK"
+	ui.lift.BackgroundTransparency = if mine then 0 else 0.5
+	ui.lift.TextTransparency = if mine then 0 else 0.5
 	local wait = (player:GetAttribute("PowerReadyAt") or 0) - workspace:GetServerTimeNow()
 	ui.cool.Text = if wait > 0 then `{math.ceil(wait)}s` else "READY"
 	ui.cool.TextColor3 = if wait > 0 then HUD.RED else Color3.fromRGB(36, 140, 84)
 end)
-
--- bots swing their legs when they skate
-RunService.Stepped:Connect(function(now)
-	for _, bot in Bots:GetChildren() do
-		local root, torso = bot:FindFirstChild("HumanoidRootPart"), bot:FindFirstChild("Torso")
-		if root and torso then
-			local v = root.AssemblyLinearVelocity
-			local k = math.clamp(Vector3.new(v.X, 0, v.Z).Magnitude / 30, 0, 1)
-			local s = math.sin(now * 9) * 0.7 * k
-			local r, l = torso:FindFirstChild("Right Hip"), torso:FindFirstChild("Left Hip")
-			if r and l then
-				local wide = 0.13 * k -- push out to the sides like a real skater
-				r.Transform, l.Transform = CFrame.Angles(s, 0, wide), CFrame.Angles(-s, 0, -wide)
-				local hips = root:FindFirstChild("RootJoint")
-				if hips then
-					hips.Transform = CFrame.Angles(-0.12 - 0.2 * k, 0, 0.05 * k * math.sin(now * 9))
-				end
-			end
-		end
-	end
-end)
-
--- see-through Phantoms
-local function watchGhost(model)
-	if not model:IsA("Model") then
-		return
-	end
-	model:GetAttributeChangedSignal("Ghost"):Connect(function()
-		local t = if model:GetAttribute("Ghost") then 0.6 else 0
-		for _, p in model:GetDescendants() do
-			if p:IsA("BasePart") then
-				p.LocalTransparencyModifier = t
-			end
-		end
-	end)
-end
-for _, m in Bots:GetChildren() do
-	watchGhost(m)
-end
-Bots.ChildAdded:Connect(watchGhost)
-local function watchPlayer(p)
-	p.CharacterAdded:Connect(watchGhost)
-	if p.Character then
-		watchGhost(p.Character)
-	end
-end
-for _, p in Players:GetPlayers() do
-	watchPlayer(p)
-end
-Players.PlayerAdded:Connect(watchPlayer)
 
 -- ---------------------------------------------------------------- score and messages
 local function refresh()

@@ -12,30 +12,51 @@ Config.TEAM_NAMES = { "RED", "BLUE" }
 Config.RINK_X = 95
 Config.RINK_Z = 45
 Config.CORNER = 26
+
+-- The goal. The puck only counts when it crosses the line between the posts and under the bar.
 Config.GOAL_X = 80
 Config.GOAL_HALF = 6.5
+Config.GOAL_H = 7 -- the middle of the crossbar
 Config.GOAL_DEPTH = 6
+Config.POST_R = 0.38
 
 -- Skating
-Config.SPEED = 30
-Config.CARRY_SPEED = 27
-Config.CHARGE_SPEED = 20
-Config.DRIBBLE_WAIT = 2.5 -- seconds between dribbles
-Config.DRIBBLE_SAFE = 0.45 -- seconds a dribble protects you from checks
-Config.CHECK_WAIT = 1.6
+Config.SPEED = 27
+Config.CARRY_SPEED = 25
+Config.CHARGE_SPEED = 15
+Config.ACCEL = 72 -- how fast you get up to speed and turn. Lower = more slippery
+Config.GLIDE = 20 -- how fast you slow down when you let go
+Config.BODY_R = 1.9 -- how wide a player's hitbox is
+Config.BOT_SPEED = 0.94
+Config.BOT_TACKLE_WAIT = 11 -- seconds between tackles from a team of bots. Lower = rougher
+Config.CHECK_REACH = 4.6
+Config.CHECK_WAIT = 2
+Config.FALL_TIME = 1.05 -- seconds on the ice after a tackle
+Config.SAFE_TIME = 1.2 -- nobody can tackle you again right after you get up
+Config.DRIBBLE_WAIT = 2.2
+Config.DRIBBLE_SAFE = 0.5 -- seconds a dribble protects you from tackles
 
 -- Puck
-Config.SHOT_MIN = 90
-Config.SHOT_MAX = 165
-Config.PASS_SPEED = 85
-Config.CHARGE_TIME = 0.9
-Config.HEAT_STEP = 0.06 -- the puck gets this much faster for every shot...
-Config.HEAT_MAX = 1.5 -- ...up to this
-Config.BURN_SPEED = 160 -- faster than this = on fire
-Config.CATCH_SPEED = 130 -- skaters cannot catch a faster puck
-Config.SAVE_SPEED = 200 -- goalies cannot stop a faster puck
-Config.GOALIE_SPEED = 7 -- lower = more goals
-Config.GOALIE_REACH = 2.4
+Config.PUCK_R = 0.6
+Config.GRAVITY = 60
+Config.SHOT_MIN = 70
+Config.SHOT_MAX = 125
+Config.CHARGE_TIME = 0.8
+Config.LIFT_SPEED = 56 -- a lifted puck is slow, but it flies over sticks and over the goalie
+Config.LIFT_HEIGHT = 5.7 -- how high it is when it reaches the goal
+Config.LIFT_WAIT = 0.6
+Config.PASS_SPEED = 66
+Config.HEAT_STEP = 0.03 -- the puck gets this much faster for every shot...
+Config.HEAT_MAX = 1.25 -- ...up to this
+Config.BURN_SPEED = 128 -- faster than this = on fire
+Config.CATCH_SPEED = 88 -- skaters cannot catch a faster puck
+Config.AIM_HELP = 3 -- a shot this close to the goal is pulled inside the posts
+
+-- Goalies
+Config.GOALIE_SPEED = 9 -- lower = more goals
+Config.GOALIE_DIVE = 17 -- how fast it throws itself at a shot
+Config.GOALIE_SKILL = 0.6 -- how often the goalie reads a shot (0 = never, 1 = nearly always)
+Config.GOALIE_LATE = 0.26 -- seconds too late when it does not
 
 -- Your own sounds: upload the files in the sounds folder to Roblox and write the ID numbers here.
 -- 0 = use a simple built-in sound.

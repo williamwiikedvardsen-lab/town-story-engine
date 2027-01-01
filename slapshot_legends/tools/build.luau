@@ -29,7 +29,7 @@ local INK, CREAM, GOLD, WOOD, DARKWOOD = rgb(22, 32, 44), rgb(255, 246, 227), rg
 local SNOW, PINE, STONE = rgb(244, 249, 252), rgb(44, 104, 78), rgb(150, 160, 172)
 local BANGERS = R.Font.new("rbxasset://fonts/families/Bangers.json")
 local env = { Instance = Instance, Vector3 = Vector3, CFrame = CFrame, Color3 = Color3, Enum = Enum, UDim2 = R.UDim2, Font = R.Font, math = math, tostring = tostring, table = table }
-local Gear = luau.load(fs.readFile("src/Gear.luau"), { environment = env })()
+local Rig = luau.load(fs.readFile("src/Rig.luau"), { environment = env })()
 local decor = { CanCollide = false, CastShadow = false }
 
 
@@ -145,29 +145,33 @@ end
 -- goals: round posts and a real net
 for _, s in { -1, 1 } do
 	local g = new("Model", arena, { Name = s > 0 and "BlueGoal" or "RedGoal" })
-	local gx, h, d = Config.GOAL_X, Config.GOAL_HALF, Config.GOAL_DEPTH
+	local gx, h, d, H = Config.GOAL_X, Config.GOAL_HALF, Config.GOAL_DEPTH, Config.GOAL_H
 	local function pipe(a, b, r, color, mat)
 		local len = (b - a).Magnitude
 		return part(g, "Pipe", V(len, r, r), CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0), color, mat, { Shape = Enum.PartType.Cylinder, CanCollide = r > 0.5 })
 	end
 	for _, t in { -1, 1 } do
 		local z = t * (h + 0.3)
-		pipe(V(s * gx, 0, z), V(s * gx, 7.3, z), 0.75, RED)
-		ball(g, "Joint", 0.78, V(s * gx, 7.3, z), RED)
-		pipe(V(s * gx, 7.3, z), V(s * (gx + d * 0.55), 7, z), 0.4, CREAM)
-		pipe(V(s * (gx + d * 0.55), 7, z), V(s * (gx + d), 0.3, z), 0.4, CREAM)
+		pipe(V(s * gx, 0, z), V(s * gx, H, z), 0.75, RED)
+		ball(g, "Joint", 0.78, V(s * gx, H, z), RED)
+		pipe(V(s * gx, H, z), V(s * (gx + d * 0.85), (H - 0.2), z), 0.4, CREAM)
+		pipe(V(s * (gx + d * 0.85), (H - 0.2), z), V(s * (gx + d), 0.3, z), 0.4, CREAM)
 		pipe(V(s * gx, 0.25, z), V(s * (gx + d), 0.25, z), 0.5, RED)
-		part(g, "SideWall", V(d, 7, 0.4), C(s * (gx + d / 2), 3.5, z), WHITE, nil, { Transparency = 1, CastShadow = false })
-		for i = 1, 5 do pipe(V(s * (gx + i * d / 6), 0.2, z), V(s * (gx + i * d / 6), i < 4 and 7.1 or 7 - (i - 3) * 2.3, z), 0.1, WHITE) end
-		for i = 1, 5 do pipe(V(s * gx, i * 1.2, z), V(s * (gx + d * (1 - 0.45 * i / 6)), i * 1.2, z), 0.1, WHITE) end
+		part(g, "SideWall", V(d, (H - 0.2), 0.4), C(s * (gx + d / 2), 3.5, z), WHITE, nil, { Transparency = 1, CastShadow = false })
+		for i = 1, 5 do pipe(V(s * (gx + i * d / 6), 0.2, z), V(s * (gx + i * d / 6), H, z), 0.1, WHITE) end
+		for i = 1, 5 do pipe(V(s * gx, i * 1.2, z), V(s * (gx + d * (1 - 0.15 * i / 6)), i * 1.2, z), 0.1, WHITE) end
 	end
-	pipe(V(s * gx, 7.3, -h - 0.3), V(s * gx, 7.3, h + 0.3), 0.75, RED)
-	pipe(V(s * (gx + d * 0.55), 7, -h - 0.3), V(s * (gx + d * 0.55), 7, h + 0.3), 0.4, CREAM)
+	pipe(V(s * gx, H, -h - 0.3), V(s * gx, H, h + 0.3), 0.75, RED)
+	pipe(V(s * (gx + d * 0.85), (H - 0.2), -h - 0.3), V(s * (gx + d * 0.85), (H - 0.2), h + 0.3), 0.4, CREAM)
 	pipe(V(s * (gx + d), 0.25, -h - 0.3), V(s * (gx + d), 0.25, h + 0.3), 0.5, RED)
-	part(g, "BackWall", V(0.4, 7, 2 * h + 1), C(s * (gx + d - 0.6), 3.5, 0), WHITE, nil, { Transparency = 1, CastShadow = false })
-	for i = 0, 12 do local z = -h + i * h / 6; pipe(V(s * (gx + d), 0.2, z), V(s * (gx + d * 0.55), 7, z), 0.1, WHITE); pipe(V(s * (gx + d * 0.55), 7, z), V(s * gx, 7.3, z), 0.1, WHITE) end
-	for i = 1, 6 do local k = i / 7; pipe(V(s * (gx + d * (1 - 0.45 * k)), 7 * k, -h - 0.3), V(s * (gx + d * (1 - 0.45 * k)), 7 * k, h + 0.3), 0.1, WHITE) end
-	part(g, "GoalBlock", V(1, 12, 2 * h), C(s * (gx + 0.7), 6, 0), WHITE, nil, { Transparency = 1, CastShadow = false, CanQuery = false })
+	part(g, "BackWall", V(0.4, (H - 0.2), 2 * h + 1), C(s * (gx + d - 0.6), 3.5, 0), WHITE, nil, { Transparency = 1, CastShadow = false })
+	for i = 0, 12 do local z = -h + i * h / 6; pipe(V(s * (gx + d), 0.2, z), V(s * (gx + d * 0.85), (H - 0.2), z), 0.1, WHITE); pipe(V(s * (gx + d * 0.85), (H - 0.2), z), V(s * gx, H, z), 0.1, WHITE) end
+	for i = 1, 6 do local k = i / (H - 0.2); pipe(V(s * (gx + d * (1 - 0.15 * k)), (H - 0.2) * k, -h - 0.3), V(s * (gx + d * (1 - 0.15 * k)), (H - 0.2) * k, h + 0.3), 0.1, WHITE) end
+	-- the red light behind the goal
+	local lamp = part(g, "Lamp", V(1.1, 1.1, 1.1), C(s * (gx + d + 1.6), H + 1.6, 0), rgb(120, 24, 24), nil, { CanCollide = false })
+	new("SpecialMesh", lamp, { MeshType = Enum.MeshType.Sphere })
+	new("PointLight", lamp, { Name = "Glow", Color = rgb(255, 60, 40), Range = 14, Brightness = 2, Enabled = false })
+	pipe(V(s * (gx + d + 1.6), 0, 0), V(s * (gx + d + 1.6), H + 1.2, 0), 0.35, rgb(70, 84, 100), M.Metal)
 end
 
 -- ------------------------------------------------ nature and building blocks
@@ -430,85 +434,32 @@ for _, p in { { 0, 70, 0, 230, 140 }, { 0, 60, LZ, 170, 170 } } do
 end
 
 -- ------------------------------------------------ puck
-local puck = part(workspace, "Puck", V(0.9, 2.8, 2.8), C(0, 0.5, 0) * UP, rgb(18, 18, 22), nil, { Shape = Enum.PartType.Cylinder, CanCollide = false, CanQuery = false })
-local a0 = new("Attachment", puck, { Name = "A0", CFrame = C(0, 0, 1.2) })
-local a1 = new("Attachment", puck, { Name = "A1", CFrame = C(0, 0, -1.2) })
-new("Trail", puck, { Name = "Trail", Attachment0 = a0, Attachment1 = a1, Lifetime = 0.35, Enabled = false, LightEmission = 0.8, FaceCamera = true,
-	Color = R.ColorSequence.new(rgb(120, 220, 255)) })
-new("Fire", puck, { Name = "Fire", Size = 7, Heat = 6, Enabled = false })
-local ps = new("Configuration", workspace, { Name = "PuckState" })
-ps:SetAttribute("P", V(0, 0.5, 0)); ps:SetAttribute("V", V(0, 0, 0))
-new("ObjectValue", ps, { Name = "Carrier" })
-new("Folder", workspace, { Name = "Bots" })
-
--- ------------------------------------------------ bot and stick
-local storage = S("ServerStorage")
-local function makeStick(name, wide)
-	local stick = new("Model", storage, { Name = name }) -- placed relative to the HumanoidRootPart
-	local cf = CFrame.lookAt(V(1, 0.5, -0.4), V(2.2, -2.7, -3.4))
-	local loose = { CanCollide = false, Massless = true }
-	part(stick, "Shaft", V(0.26, 0.32, 4.7), cf * C(0, 0, -2.2), wide and CREAM or WOOD, M.Wood, loose)
-	part(stick, "Grip", V(0.32, 0.38, 1.1), cf * C(0, 0, -0.1), CREAM, M.Fabric, loose)
-	part(stick, "Knob", V(0.44, 0.5, 0.25), cf * C(0, 0, 0.5), INK, nil, loose)
-	if wide then part(stick, "Paddle", V(0.3, 0.8, 1.9), cf * C(0, 0, -3.4), CREAM, nil, loose) end
-	part(stick, "Blade", V(0.3, 0.75, 1.5), C(2.2, -2.5, -3.55), INK, nil, loose)
-	part(stick, "BladeTip", V(0.3, 0.72, 0.9), C(2.06, -2.48, -4.6) * CFrame.Angles(0, math.rad(18), 0), INK, nil, loose)
-	part(stick, "BladeTape", V(0.34, 0.78, 0.5), C(2.2, -2.5, -3.8), CREAM, M.Fabric, loose)
-end
-makeStick("Stick", false)
-makeStick("GoalieStick", true)
-
-local rig = new("Model", storage, { Name = "Skater" })
-local skin, pants = rgb(255, 214, 180), rgb(28, 32, 48)
-local function limb(name, size, pos, color, rot)
-	return part(rig, name, size, C(pos) * (rot or C()), color, nil, { Anchored = false, CanCollide = name == "HumanoidRootPart" or name == "Torso" })
-end
-local root = limb("HumanoidRootPart", V(2, 2, 1), V(0, 3, 0), skin)
-root.Transparency = 1
-local torso = limb("Torso", V(2, 2, 1), V(0, 3, 0), RED)
-local head = limb("Head", V(2, 1, 1), V(0, 4.5, 0), skin)
-new("SpecialMesh", head, { MeshType = Enum.MeshType.Head, Scale = V(1.25, 1.25, 1.25) })
-new("Decal", head, { Name = "face", Face = F.Front, Texture = "rbxasset://textures/face.png" })
-local hold = CFrame.Angles(math.rad(50), 0, 0)
-local function joint(name, p1, c0, c1)
-	p1.CFrame = (name == "RootJoint" and root or torso).CFrame * c0 * c1:Inverse()
-	new("Motor6D", name == "RootJoint" and root or torso, { Name = name, Part0 = name == "RootJoint" and root or torso, Part1 = p1, C0 = c0, C1 = c1 })
-end
-joint("RootJoint", torso, C(), C())
-joint("Neck", head, C(0, 1, 0), C(0, -0.5, 0))
-joint("Right Shoulder", limb("Right Arm", V(1, 2, 1), V(), RED), C(1.5, 0.5, 0) * hold, C(0, 0.5, 0))
-joint("Left Shoulder", limb("Left Arm", V(1, 2, 1), V(), RED), C(-1.5, 0.5, 0) * hold * CFrame.Angles(0, 0, math.rad(18)), C(0, 0.5, 0))
-joint("Right Hip", limb("Right Leg", V(1, 2, 1), V(), pants), C(0.5, -1, 0), C(0, 1, 0))
-joint("Left Hip", limb("Left Leg", V(1, 2, 1), V(), pants), C(-0.5, -1, 0), C(0, 1, 0))
-new("Humanoid", rig, { RigType = Enum.HumanoidRigType.R6, HipHeight = 0, WalkSpeed = 0, JumpPower = 0, UseJumpPower = true, MaxHealth = 100, Health = 100, BreakJointsOnDeath = false })
-rig.PrimaryPart = root
+local puck = part(workspace, "Puck", V(0.42, 2 * Config.PUCK_R, 2 * Config.PUCK_R), C(0, 0.25, 0) * UP, rgb(18, 18, 22), nil, { Shape = Enum.PartType.Cylinder, CanCollide = false, CanQuery = false, CanTouch = false })
+local a0 = new("Attachment", puck, { Name = "A0", CFrame = C(0, 0, 0.5) })
+local a1 = new("Attachment", puck, { Name = "A1", CFrame = C(0, 0, -0.5) })
+new("Trail", puck, { Name = "Trail", Attachment0 = a0, Attachment1 = a1, Lifetime = 0.25, Enabled = false, LightEmission = 0.6, FaceCamera = true,
+	Color = R.ColorSequence.new(rgb(120, 200, 255)) })
+new("Fire", puck, { Name = "Fire", Size = 4, Heat = 5, Enabled = false })
+new("Folder", workspace, { Name = "Roster" })
 
 -- golden statue on the plinth
-local statue = rig:Clone()
-statue.Name = "Statue"
-Gear.apply(statue, 1, 99, { helmet = true })
-for _, p in storage.Stick:GetChildren() do
-	local q = p:Clone(); q.CFrame = root.CFrame * p.CFrame; q.Parent = statue
-end
-local at = C(0, 8.6, LZ) * CFrame.Angles(0, math.pi, 0)
-for _, p in statue:GetDescendants() do
-	if p:IsA("BasePart") then
-		-- twice the size
-		local rel = root.CFrame:Inverse() * p.CFrame
-		p.Size = p.Size * 2
-		p.CFrame = at * C(0, 4.4, 0) * (C(rel.Position * 2) * rel.Rotation)
-		p.Anchored, p.CanCollide = true, false
-		p.Color = p.Color == INK and rgb(168, 112, 20) or GOLD
-		p.Material = M.Metal
+local statue = new("Model", lobby, { Name = "Statue" })
+do
+	local st = Rig.state(false)
+	local o = { x = 0, z = 0, a = math.pi / 2, vx = 0, vz = 0, puck = V(0, 0, 9), cheer = true }
+	local pose
+	for _ = 1, 90 do pose = Rig.pose(st, o, 1 / 60) end
+	local limb = {}
+	for i, n in Rig.LIMBS do limb[n] = i end
+	for _, d in Rig.parts(1, 99, false) do
+		if d.name ~= "BackNumber" and d.name ~= "Visor" then
+			local cf = pose[limb[d.limb]] * d.cf
+			local dark = d.color.R + d.color.G + d.color.B < 0.7
+			local p = part(statue, d.name, d.size * 2, C(0, 7, LZ) * (C(cf.Position * 2) * cf.Rotation), dark and rgb(168, 112, 20) or GOLD, M.Metal, { CanCollide = false })
+			if d.shape ~= "Block" then new("SpecialMesh", p, { MeshType = Enum.MeshType[d.shape], Scale = d.shape == "Head" and V(1.25, 1.25, 1.25) or V(1, 1, 1) }) end
+		end
 	end
 end
-for _, o in statue:GetDescendants() do
-	if o:IsA("WeldConstraint") or o:IsA("Motor6D") or o:IsA("SurfaceGui") or o:IsA("Decal") or o:IsA("Humanoid") then o:Destroy() end
-end
-for _, o in statue:GetDescendants() do
-	if o:IsA("SpecialMesh") and o.MeshType == Enum.MeshType.Head then o.Scale = V(1.25, 1.25, 1.25) end
-end
-statue.Parent = lobby
 
 -- ------------------------------------------------ 3D icons used on the cards
 local icons = new("Folder", S("ReplicatedStorage"), { Name = "Icons" })
@@ -596,11 +547,12 @@ sp.CameraMaxZoomDistance = 40
 local rs = S("ReplicatedStorage")
 local remotes = new("Folder", rs, { Name = "Remotes" })
 for _, n in { "Action", "Fx", "Profile" } do new("RemoteEvent", remotes, { Name = n }) end
+for _, n in { "Input", "Snap" } do new("UnreliableRemoteEvent", remotes, { Name = n }) end -- small and quick: a lost message does not matter
 new("RemoteFunction", remotes, { Name = "Menu" })
 local state = new("Configuration", rs, { Name = "State" })
-for k, v in { Red = 0, Blue = 0, Time = Config.MATCH_SECONDS, Message = "", Sub = "", Waiting = 0, Phase = "Idle" } do state:SetAttribute(k, v) end
+for k, v in { Red = 0, Blue = 0, Time = Config.MATCH_SECONDS, Message = "", Sub = "", Waiting = 0, Phase = "Idle", Live = false } do state:SetAttribute(k, v) end
 local shared = new("Folder", rs, { Name = "Shared" })
-for _, n in { "Config", "Spins", "Sim", "Gear", "Commentator", "HUD" } do new("ModuleScript", shared, { Name = n, Source = fs.readFile(`src/{n}.luau`) }) end
+for _, n in { "Config", "Spins", "Sim", "Rig", "Net", "Commentator", "HUD" } do new("ModuleScript", shared, { Name = n, Source = fs.readFile(`src/{n}.luau`) }) end
 new("Script", S("ServerScriptService"), { Name = "Server", Source = fs.readFile("src/Server.server.luau") })
 new("LocalScript", new("StarterPlayerScripts", sp, { Name = "StarterPlayerScripts" }), { Name = "Client", Source = fs.readFile("src/Client.client.luau") })
 
@@ -609,14 +561,7 @@ fs.writeFile("SlapshotLegends.rbxl", R.serializePlace(game))
 -- parts list for the preview pictures
 if process.args[1] then
 	local out = {}
-	for t = 1, 2 do for _, g in { false, true } do
-		local b = rig:Clone()
-		b.Name = (g and "Goalie" or "Player") .. t
-		Gear.apply(b, t, g and 1 or 17 - t * 4, { helmet = true, goalie = g })
-		for _, p in storage[g and "GoalieStick" or "Stick"]:GetChildren() do local q = p:Clone(); q.CFrame = root.CFrame * p.CFrame; q.Parent = b end
-		b.Parent = storage
-	end end
-	for _, src in { workspace, storage, icons } do
+	for _, src in { workspace, icons } do
 		for _, p in src:GetDescendants() do
 			if p:IsA("BasePart") then
 				local mesh, sg = p:FindFirstChildOfClass("SpecialMesh"), p:FindFirstChildOfClass("SurfaceGui")

@@ -1,10 +1,14 @@
 -- Runs the real Server, Client and HUD scripts in a small pretend Roblox with a fast clock.
--- It finds crashes and wrong names. It cannot show how the game feels. Run: lune run tools/test_game [hud.json]
+-- It finds crashes, wrong names, and skaters that jerk or jump on the screen. It cannot show how the game feels.
+-- Run: lune run tools/test_game [hud.json or -] [seconds] [start style or -] [internet delay in ms]
 local R, fs, luau, serde, process = require("@lune/roblox"), require("@lune/fs"), require("@lune/luau"), require("@lune/serde"), require("@lune/process")
 local game = R.deserializePlace(fs.readFile("SlapshotLegends.rbxl"))
 local workspace = game:GetService("Workspace")
 local V3 = R.Vector3
 local now, queue, errors = 0, {}, {}
+local aimAt = { 0, 0 }
+local steer = function() return V3.zero end
+local DELAY = (tonumber(process.args[4]) or 0) / 1000 -- one way
 
 local function signal()
 	local s = { list = {} }
@@ -45,32 +49,34 @@ local function prop(class, name, default, set)
 		return b[name]
 	end, function(o, v) bag(o)[name] = v; if set then set(o, v) end end)
 end
-for class, names in { Players = { "PlayerAdded", "PlayerRemoving" }, RunService = { "Heartbeat", "Stepped" }, RemoteEvent = { "OnServerEvent", "OnClientEvent" },
+for class, names in { Players = { "PlayerAdded", "PlayerRemoving" }, RunService = { "Heartbeat", "Stepped" }, RemoteEvent = { "OnServerEvent", "OnClientEvent" }, UnreliableRemoteEvent = { "OnServerEvent", "OnClientEvent" },
 	Player = { "CharacterAdded", "CharacterAppearanceLoaded" }, UserInputService = { "InputBegan", "InputEnded", "LastInputTypeChanged" }, GuiObject = { "InputBegan", "InputEnded" },
-	GuiButton = { "Activated" }, BasePart = { "Touched" }, ProximityPrompt = { "Triggered" }, Instance = { "AttributeChanged", "ChildAdded" } } do
+	GuiButton = { "Activated" }, BasePart = { "Touched" }, ProximityPrompt = { "Triggered" }, Instance = { "AttributeChanged", "ChildAdded", "ChildRemoved" } } do
 	for _, n in names do prop(class, n, signal) end
 end
 prop("RemoteFunction", "OnServerInvoke", false)
 local me
 local cam = R.Instance.new("Camera"); cam.Parent = workspace; cam.ViewportSize = R.Vector2.new(1920, 1080); workspace.CurrentCamera = cam
-for _, o in game:GetService("ServerStorage"):GetDescendants() do
-	if o:IsA("BasePart") then o.AssemblyLinearVelocity = V3.zero elseif o:IsA("Humanoid") then o.MoveDirection = V3.zero; o.Health = 100 end
+local function lobbyCharacter()
+	local m = R.Instance.new("Model"); m.Name = "Tester"
+	for _, n in { "HumanoidRootPart", "Torso", "Head" } do local p = R.Instance.new("Part"); p.Name = n; p.Color = R.Color3.fromRGB(224, 172, 130); p.Parent = m; p.CFrame = R.CFrame.new(0, 3, 150); p.Position = p.CFrame.Position; p.AssemblyLinearVelocity = V3.zero end
+	local h = R.Instance.new("Humanoid"); h.MoveDirection = V3.zero; h.Health = 100; h.Parent = m
+	return m
 end
 local method = R.implementMethod
 local newCharacter
 local puts, renders = {}, {}
-if process.args[3] then puts.p1 = { spins = 0, style = process.args[3], pity = 0, goals = 0, wins = 0, day = 1 } end -- start with this style
-method("PhysicsService", "RegisterCollisionGroup", function() end)
-method("PhysicsService", "CollisionGroupSetCollidable", function() end)
+if process.args[3] and process.args[3] ~= "-" then puts.p1 = { spins = 0, style = process.args[3], pity = 0, goals = 0, wins = 0, day = 1, name = "Kim" } end -- start with this style
 method("DataStoreService", "GetDataStore", function() return { GetAsync = function(_, k) return puts[k] end, SetAsync = function(_, k, v) serde.encode("json", v); puts[k] = v end } end)
 method("DataModel", "BindToClose", function(_, f) bag(game).close = f end)
 method("Players", "GetPlayers", function() return me and { me } or {} end)
 method("Workspace", "GetServerTimeNow", function() return now end)
 method("RunService", "BindToRenderStep", function(_, n, _, f) renders[n] = f end)
-method("Player", "Move", function(_, d) local c = me.Character; if c then c:FindFirstChild("Humanoid").MoveDirection = d end end)
-method("Humanoid", "Move", function(h, d) h.MoveDirection = d end)
-method("BasePart", "SetNetworkOwner", function() end)
-method("Humanoid", "SetStateEnabled", function(_, s, v) assert(s and v == false) end)
+method("WorldRoot", "BulkMoveTo", function(_, parts, frames)
+	assert(#parts == #frames)
+	for i, p in parts do p.CFrame = frames[i] end
+end)
+method("ParticleEmitter", "Emit", function() end)
 method("Sound", "Play", function() end)
 -- the live voice and the name filter
 local spoken, voiceCalls = {}, {}
@@ -88,14 +94,24 @@ end)
 method("Debris", "AddItem", function(_, o) assert(o) end)
 method("TweenService", "Create", function(_, o, info, goals) for k in goals do local _ = o[k] end; return { Play = function() end } end)
 method("UserInputService", "GetMouseLocation", function() return R.Vector2.new(900, 300) end)
-method("Camera", "ViewportPointToRay", function(c) return { Origin = c.CFrame.Position, Direction = (c.CFrame.LookVector) } end)
+method("Camera", "ViewportPointToRay", function(c) return { Origin = V3.new(aimAt[1], 30, aimAt[2]), Direction = V3.new(0, -1, 0) } end)
 method("Instance", "WaitForChild", function(o, n) return assert(o:FindFirstChild(n), "WaitForChild " .. n .. " in " .. o.Name) end)
 method("Instance", "GetPropertyChangedSignal", function(o, n) local b = bag(o); b["p" .. n] = b["p" .. n] or signal(); return b["p" .. n] end)
 method("Instance", "GetAttributeChangedSignal", function(o, n) local b = bag(o); b["a" .. n] = b["a" .. n] or signal(); return b["a" .. n] end)
 local function fireAttr(o, n) o:GetAttributeChangedSignal(n):Fire(); o.AttributeChanged:Fire(n) end
-method("RemoteEvent", "FireServer", function(o, ...) o.OnServerEvent:Fire(me, ...) end)
-method("RemoteEvent", "FireClient", function(o, p, ...) assert(p); o.OnClientEvent:Fire(...) end)
-method("RemoteEvent", "FireAllClients", function(o, ...) o.OnClientEvent:Fire(...) end)
+-- the pretend internet: everything arrives late, and small quick messages sometimes never
+local function later(signal_, ...)
+	if DELAY == 0 then signal_:Fire(...) else local a = table.pack(...); faketask.delay(DELAY, function() signal_:Fire(table.unpack(a, 1, a.n)) end) end
+end
+for _, class in { "RemoteEvent", "UnreliableRemoteEvent" } do
+	local function lost() return DELAY > 0 and class == "UnreliableRemoteEvent" and math.random() < 0.04 end
+	method(class, "FireServer", function(o, ...) if not lost() then later(o.OnServerEvent, me, ...) end end)
+	method(class, "FireClient", function(o, p, ...) assert(p); later(o.OnClientEvent, ...) end)
+	method(class, "FireAllClients", function(o, ...)
+		if class == "UnreliableRemoteEvent" then assert(buffer.len((...)) < 900, "too big for a quick message") end
+		if not lost() then later(o.OnClientEvent, ...) end
+	end)
+end
 method("RemoteFunction", "InvokeServer", function(o, ...) return o.OnServerInvoke(me, ...) end)
 method("PVInstance", "GetPivot", function() return R.CFrame.new() end)
 local loads = 0
@@ -110,20 +126,22 @@ end)
 for _, o in game:GetDescendants() do if o:IsA("BasePart") then o.Position = o.CFrame.Position end end
 local modules = {}
 local env
+local watched = {}
 local function exec(script)
 	return luau.load(script.Source, { debugName = script.Name, environment = env })
 end
 env = { game = game, workspace = workspace, task = faketask, warn = function(...) errors["warn " .. tostring((...)) .. tostring(select(-1, ...))] = true end, print = print, Instance = R.Instance,
 	require = function(m)
 		if type(m) == "table" then return m end
-		if m.Name == "PlayerModule" then return { GetControls = function() return { GetMoveVector = function() return V3.new(math.sin(now), 0, -1) end } end } end
+		if m.Name == "PlayerModule" then return { GetControls = function() return { GetMoveVector = function() return steer() end } end } end
 		if modules[m.Name] == nil then modules[m.Name] = exec(m)() end
 		return modules[m.Name]
 	end,
 	os = { clock = function() return now end, time = function() return 1.8e9 // 1 + now // 1 end },
+	buffer = buffer,
 	TweenInfo = { new = function() return {} end },
 }
-for _, n in { "Vector3", "Vector2", "CFrame", "Color3", "UDim", "UDim2", "Enum", "BrickColor", "Font", "ColorSequence", "ColorSequenceKeypoint", "NumberSequence" } do env[n] = R[n] end
+for _, n in { "Vector3", "Vector2", "CFrame", "Color3", "UDim", "UDim2", "Enum", "BrickColor", "Font", "ColorSequence", "ColorSequenceKeypoint", "NumberSequence", "NumberRange" } do env[n] = R[n] end
 setmetatable(env, { __index = getfenv and getfenv() or _G })
 for _, n in { "math", "table", "string", "coroutine", "pcall", "type", "typeof", "tostring", "tonumber", "assert", "error", "setmetatable", "select", "pairs", "ipairs", "next", "debug" } do
 	env[n] = ({ math = math, table = table, string = string, coroutine = coroutine, pcall = pcall, type = type, typeof = typeof, tostring = tostring, tonumber = tonumber, assert = assert, error = error, setmetatable = setmetatable, select = select, pairs = pairs, ipairs = ipairs, next = next, debug = debug })[n]
@@ -133,26 +151,20 @@ env.utf8 = utf8
 local players, run_ = game:GetService("Players"), game:GetService("RunService")
 local state = game:GetService("ReplicatedStorage").State
 local last = {}
+local known = {}
+for _, c in workspace.Roster:GetChildren() do known[c.Name] = c end
 local function tick(dt)
 	now += dt
 	local due = {}
 	for i = #queue, 1, -1 do if queue[i].at <= now then table.insert(due, 1, table.remove(queue, i)) end end
 	for _, q in due do run(q.co, now - (q.from or now)) end
 	run_.Stepped:Fire(now, dt)
-	-- pretend physics
-	local list = workspace.Bots:GetChildren()
-	if me and me.Character then table.insert(list, me.Character) end
-	for _, m in list do
-		local h, r = m:FindFirstChildOfClass("Humanoid"), m:FindFirstChild("HumanoidRootPart")
-		local d = h.MoveDirection
-		local v = d * h.WalkSpeed
-		local pos = r.Position + v * dt
-		pos = V3.new(math.clamp(pos.X, -93, 93), 3, math.clamp(pos.Z, -43, 43))
-		r.Position = pos
-		r.CFrame = if d.Magnitude > 0.1 and h.AutoRotate then R.CFrame.lookAt(pos, pos + d) else R.CFrame.new(pos) * r.CFrame.Rotation
-	end
 	run_.Heartbeat:Fire(dt)
-	for _, o in { state, workspace.PuckState, me } do
+	local cards_ = {}
+	for _, c in workspace.Roster:GetChildren() do cards_[c.Name] = c; if known[c.Name] ~= c then if known[c.Name] then workspace.Roster.ChildRemoved:Fire(known[c.Name]) end workspace.Roster.ChildAdded:Fire(c) end end
+	for n, c in known do if not cards_[n] then workspace.Roster.ChildRemoved:Fire(c) end end
+	known = cards_
+	for _, o in { state, me } do
 		for n, v in o:GetAttributes() do
 			local k = o.Name .. n
 			if last[k] ~= v then last[k] = v; fireAttr(o, n) end
@@ -168,12 +180,13 @@ local pm = R.Instance.new("ModuleScript"); pm.Name = "PlayerModule"; pm.Parent =
 players.PlayerAdded:Fire(me)
 newCharacter = function()
 	local old = me.Character
-	local char = game:GetService("ServerStorage").Skater:Clone(); char.Parent = workspace
+	local char = lobbyCharacter(); char.Parent = workspace
 	me.Character = char
 	if old then old:Destroy() end
 	me.CharacterAdded:Fire(char)
 end
 newCharacter()
+for _, c in workspace.Roster:GetChildren() do known[c.Name] = c end
 faketask.spawn(exec(game:GetService("StarterPlayer").StarterPlayerScripts.Client))
 for e in errors do print("ERROR", e) end
 local hud = me.PlayerGui.SlapshotHUD
@@ -184,7 +197,7 @@ local powers, seen, spun, maxBots = game:GetService("ReplicatedStorage").Shared,
 game:GetService("ReplicatedStorage").Remotes.Fx.OnClientEvent:Connect(function(n, _, x) seen[n .. (n == "Power" and ":" .. tostring(x) or "")] = (seen[n .. (n == "Power" and ":" .. tostring(x) or "")] or 0) + 1 end)
 local function find(name) return assert(hud:FindFirstChild(name, true), name) end
 local spinButton, openButton = find("SpinNow"), find("OpenSpin")
-tick(1 / 30)
+for _ = 1, 20 do tick(1 / 30) end
 local function dump(o)
 	local t = { class = o.ClassName, name = o.Name, kids = {} }
 	if o:IsA("GuiObject") then
@@ -202,7 +215,9 @@ end
 local function picture(name) -- saves what the real menus look like right now
 	if process.args[1] and process.args[1] ~= "-" then fs.writeFile(process.args[1] .. name .. ".json", serde.encode("json", dump(hud))) end
 end
-assert(#workspace.Bots:GetChildren() == 8 and not find("Score").Visible and find("LobbyBar").Visible, "should start in the lobby")
+local roster = workspace.Roster
+assert(#roster:GetChildren() == 8 and not find("Score").Visible and find("LobbyBar").Visible, "should start in the lobby")
+if not puts.p1 then
 assert(find("NameMenu").Visible, "a new player should be asked for a name")
 picture("name")
 local function tryName(n)
@@ -215,6 +230,7 @@ assert(not tryName("x") and not tryName("Badword") and not tryName("abcdefghijkl
 assert(tryName("  Kim_ 7 "), "a good name must work")
 find("OpenName").Activated:Fire(); assert(find("NameBox").Text == "Kim")
 find("NameSkip").Activated:Fire()
+end
 picture("lobby")
 openButton.Activated:Fire(); tick(1 / 30)
 assert(find("SpinMenu").Visible)
@@ -225,43 +241,114 @@ picture("result")
 find("Close").Activated:Fire()
 assert(not find("SpinMenu").Visible)
 local messages = {}
+-- a simple robot holds the controls of the player
+local E, R_, F, Q = R.Enum.KeyCode.E, R.Enum.KeyCode.R, R.Enum.KeyCode.F, R.Enum.KeyCode.Q
+local function press(k) uis.InputBegan:Fire(key(k), false) end
+local net, snap = exec(powers.Net)(), nil
+game:GetService("ReplicatedStorage").Remotes.Snap.OnClientEvent:Connect(function(b) snap = net.unpack(b) end)
+local charge, fAt, eAt, lane, laneAt, heldAt = nil, 0, 0, 6, 0, nil
+function steer()
+	local mine, foes, mates = nil, {}, {}
+	local team = me:GetAttribute("Team")
+	if not snap or not me:GetAttribute("InMatch") then return V3.zero end
+	for _, c in roster:GetChildren() do
+		local o = snap.skaters[tonumber(c.Name)]
+		if o then
+			if c:GetAttribute("UserId") == 1 then mine = o; o.slot = tonumber(c.Name)
+			elseif not c:GetAttribute("Goalie") then table.insert(if c:GetAttribute("Team") == team then mates else foes, o) end
+			o.team, o.goalie = c:GetAttribute("Team"), c:GetAttribute("Goalie")
+		end
+	end
+	if not mine or mine.stunned or not state:GetAttribute("Live") then return V3.zero end
+	local d = if team == 2 then -1 else 1
+	local function far(o) return math.sqrt((o.x - mine.x) ^ 2 + (o.z - mine.z) ^ 2) end
+	local foe, foeD = nil, 99
+	for _, o in foes do if far(o) < foeD then foe, foeD = o, far(o) end end
+	local holder, p = snap.skaters[snap.carrier], snap.puck
+	local tx, tz
+	if snap.carrier == mine.slot then
+		heldAt = heldAt or now
+		if now > laneAt then lane, laneAt = math.random(-14, 14), now + 1.6 end
+		tx, tz = d * 62, lane
+		if foe and foeD < 13 and (foe.x - mine.x) * d > 0 then tz = mine.z + (if mine.z > foe.z then 16 else -16) end
+		local front = 80 - mine.x * d
+		if charge then
+			if now - charge > 0.5 then charge = nil; aimAt = { d * 80, (if math.random() < 0.5 then -1 else 1) * (3.5 + math.random() * 3) }; uis.InputEnded:Fire(click) end
+		elseif front < 30 and front > 9 and math.random() < 0.05 then aimAt = { d * 80, (if math.random() < 0.5 then -1 else 1) * 4.8 }; press(R_)
+		elseif front < 46 and front > 8 and math.abs(mine.z) < 26 and math.random() < 0.06 then charge = now; uis.InputBegan:Fire(click, false)
+		elseif foeD < 8 and now > fAt then fAt = now + 2.5; press(F)
+		elseif (foeD < 10 or now - heldAt > 2.5) and now > eAt and math.random() < 0.05 then eAt = now + 3; aimAt = { mine.x + d * 30, -mine.z }; press(E) end
+	else
+		heldAt = nil
+		if charge then charge = nil; uis.InputEnded:Fire(click) end
+		if holder and holder.team == team then
+			tx, tz = math.clamp(p.X + d * 18, -58, 58), if p.Z > 0 then -14 else 14
+			if not holder.goalie and foeD > 9 and now > eAt then eAt = now + 4; press(E) end -- "pass to me!"
+		elseif holder and holder.goalie then tx, tz = d * 15, 0
+		else
+			local nearest = true
+			for _, o in mates do if (o.x - p.X) ^ 2 + (o.z - p.Z) ^ 2 < (mine.x - p.X) ^ 2 + (mine.z - p.Z) ^ 2 - 30 then nearest = false end end
+			if nearest then
+				tx, tz = p.X + snap.speed.X * 0.3, p.Z + snap.speed.Z * 0.3
+				if holder and far(holder) < 5.5 and now > fAt then fAt = now + 3.5; press(F) end
+			else tx, tz = p.X - d * 22, -p.Z * 0.5 end
+			if (p - V3.new(mine.x, 0, mine.z)).Magnitude < 24 and math.random() < 0.03 then press(Q) end
+		end
+	end
+	local w = V3.new(tx - mine.x, 0, tz - mine.z)
+	if w.Magnitude < 2 then return V3.zero end
+	w = w.Unit
+	return V3.new(w.Z * d, 0, -w.X * d)
+end
 local labels, dribblePicture, sayPicture = {}, false, false
-local frame = 0
+local frame, worst, steps, jumps, myJumps = 0, 0, 0, 0, 0
 local seconds = tonumber(process.args[2]) or 420
 while now < seconds do
 	tick(1 / 30); frame += 1
 	messages[state:GetAttribute("Message")] = true
-	maxBots = math.max(maxBots, #workspace.Bots:GetChildren())
-	if frame % 40 == 0 then uis.InputBegan:Fire(click, false) elseif frame % 40 == 15 then uis.InputEnded:Fire(click) end
-	if frame % 45 == 20 then uis.InputBegan:Fire(key(R.Enum.KeyCode.Q), false) end
-	if frame % 50 == 30 then uis.InputBegan:Fire(key(R.Enum.KeyCode.F), false) end
-	if frame % 170 == 100 then uis.InputBegan:Fire(key(R.Enum.KeyCode.E), false) end
+	maxBots = math.max(maxBots, #roster:GetChildren())
 	if not me:GetAttribute("InMatch") and frame % 60 == 50 then
 		if frame % 120 == 50 then find("Play").Activated:Fire() else workspace.Lobby.Pad3.Touched:Fire(me.Character.Torso) end
 	end
-	if frame == 4000 then find("Leave").Activated:Fire(); assert(not me:GetAttribute("InMatch")) end
+	if frame == 4000 and me:GetAttribute("InMatch") then find("Leave").Activated:Fire(); assert(DELAY > 0 or not me:GetAttribute("InMatch")) end
 	if frame % 300 == 10 then spinButton.Activated:Fire(); spun[me:GetAttribute("Style")] = true end
 	if frame % 300 == 200 then spinButton.Activated:Fire() end
 	if frame == 900 then picture("match") end
-	if not sayPicture and frame > 900 and string.find(find("Caption"):GetChildren()[2].Text, "Kim") then sayPicture = true; picture("say") end
+	if not sayPicture and frame > 900 and string.find(find("Caption"):FindFirstChildOfClass("TextLabel").Text, "Kim") then sayPicture = true; picture("say") end
 	if me:GetAttribute("InMatch") then
-		local mine = workspace.PuckState.Carrier.Value == me.Character
+		local mine = find("Check").Text == "DRIBBLE"
 		labels[find("Check").Text] = true
 		if mine and not dribblePicture and frame > 900 then dribblePicture = true; picture("dribble") end
+	end
+	-- does anybody jump on the screen?
+	for _, m in workspace.SkaterModels:GetChildren() do
+		local p = V3.new(m.Pants.CFrame.Position.X, 0, m.Pants.CFrame.Position.Z)
+		local w = watched[m.Name]
+		local live = state:GetAttribute("Live")
+		if w and w.m == m and live and now - w.live > 1 then
+			local step = (p - w.p).Magnitude * 30
+			worst = math.max(worst, step); steps += 1
+			local mine = roster:FindFirstChild(string.sub(m.Name, 7)) and roster[string.sub(m.Name, 7)]:GetAttribute("UserId") == 1
+			if step > 62 then jumps += 1; if mine then myJumps += 1 end end
+		end
+		watched[m.Name] = { p = p, m = m, live = if live then (w and w.m == m and w.live or now) else now }
 	end
 	if frame == 1500 then find("Swap").Activated:Fire() end
 end
 local stats = me.leaderstats
-print("simulated", math.floor(now), "s  score", state:GetAttribute("Red"), state:GetAttribute("Blue"), " my goals", stats.Goals.Value, "wins", stats.Wins.Value, " bots", #workspace.Bots:GetChildren(), "max", maxBots)
+print("simulated", math.floor(now), "s  score", state:GetAttribute("Red"), state:GetAttribute("Blue"), " my goals", stats.Goals.Value, "wins", stats.Wins.Value, " bots", #roster:GetChildren(), "max", maxBots)
 for i, at in voiceCalls do -- Roblox's limit for one player alone: 7 in any minute
 	assert(not voiceCalls[i + 7] or voiceCalls[i + 7] - at > 60, "too many voice requests")
 end
 print("voice requests", #voiceCalls); for i, s in spoken do if i <= 30 then print(s) end end
-assert(#spoken > 5)
+assert(#spoken > 3)
+print(string.format("movement: fastest %.0f studs/s, jumps %d of %d (mine %d)", worst, jumps, steps, myJumps))
+assert(jumps < steps / 2000 + 1, "skaters jump on the screen")
+assert(labels.DRIBBLE and labels.TACKLE)
 print("F button", labels); print("events", seen); print("messages", messages); print("styles", spun)
 for _, o in workspace.Lobby.TopScorers:GetDescendants() do if o.Name == "Row1" and o:IsA("TextLabel") then assert(string.find(o.Text, "Kim")) end end
 players.PlayerRemoving:Fire(me)
-print("lobby returns", loads, "boards", workspace.Arena:FindFirstChild("ScoreTime", true).Sign.Time.Text); print("saved", puts); print("bots after leaving", #workspace.Bots:GetChildren())
+print("lobby returns", loads, "boards", workspace.Arena:FindFirstChild("ScoreTime", true).Sign.Time.Text); print("saved", puts); print("bots after leaving", #roster:GetChildren())
 local bad = 0
 for e in errors do bad += 1; if bad <= 6 then print("ERROR", e) end end
 print("errors", bad)

@@ -1,9 +1,9 @@
 -- Runs the match: teams, bots, score, powers, spins and saving.
+-- The server decides everything on the ice. It sends the match to all devices 30 times a second,
+-- and every device draws the skaters itself (see Client and Rig).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerStorage = game:GetService("ServerStorage")
 local RunService = game:GetService("RunService")
-local PhysicsService = game:GetService("PhysicsService")
 local DataStoreService = game:GetService("DataStoreService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -12,19 +12,17 @@ local Spins = require(Shared.Spins)
 local Sim = require(Shared.Sim)
 local Remotes = ReplicatedStorage.Remotes
 local State = ReplicatedStorage.State
-local PuckState = workspace.PuckState
-local Gear = require(Shared.Gear)
+local Roster = workspace.Roster -- who is on the ice; every device builds its skaters from this
+local Net = require(Shared.Net)
 local Commentator = require(Shared.Commentator)
 local TextService = game:GetService("TextService")
 local Teams = game:GetService("Teams")
 
-PhysicsService:RegisterCollisionGroup("Skaters")
-PhysicsService:CollisionGroupSetCollidable("Skaters", "Skaters", false)
-
-local models = {} -- id -> character model
+local cards = {} -- id -> Configuration in the roster
+local slots = {} -- 1..30 -> id
 local owners = {} -- id -> Player
 local profiles = {} -- Player -> saved data
-local botCount = 0
+local jerseys = 0
 local names = {} -- Player -> the name they picked, checked by Roblox
 
 local function nameOf(player)
@@ -36,43 +34,19 @@ local voice = Commentator.new(Config, math.random, function(text, big)
 	end
 end)
 
-local function push(model, v)
-	local root = model and model:FindFirstChild("HumanoidRootPart")
-	if not root then
-		return
-	end
-	task.spawn(function()
-		for i = 1, 10 do
-			if not root.Parent then
-				return
-			end
-			local k = 1 - i / 11
-			root.AssemblyLinearVelocity = Vector3.new(v.X * k, root.AssemblyLinearVelocity.Y, v.Z * k)
-			RunService.Heartbeat:Wait()
-		end
-	end)
-end
-
 local sim
 sim = Sim.new(Config, {
-	impulse = function(e, vx, vz)
-		local v = Vector3.new(vx, 0, vz)
-		if owners[e.id] then
-			Remotes.Fx:FireClient(owners[e.id], "Impulse", v)
-		else
-			push(models[e.id], v)
-		end
-	end,
 	event = function(name, d)
 		voice:event(name, d)
 		local e = d.ent
-		local at = if e then Vector3.new(e.x, 0, e.z) else Vector3.new(sim.puck.x, 0, sim.puck.z)
+		local at = if e and name ~= "Post" then Vector3.new(e.x, 0, e.z) else Vector3.new(sim.puck.x, sim.puck.y, sim.puck.z)
 		if name == "Power" then
 			local player = owners[e.id]
 			if player then
 				player:SetAttribute("PowerReadyAt", workspace:GetServerTimeNow() + Config.STYLES[d.style].cooldown)
 			end
 			if d.style == "Wall" then
+				local fx, fz = math.cos(e.a), math.sin(e.a)
 				local wall = Instance.new("Part")
 				wall.Name = "IceWall"
 				wall.Anchored = true
@@ -80,7 +54,7 @@ sim = Sim.new(Config, {
 				wall.Color = Color3.fromRGB(150, 225, 255)
 				wall.Transparency = 0.25
 				wall.Size = Vector3.new(16, 8, 1)
-				wall.CFrame = CFrame.lookAt(at + Vector3.new(e.fx * 8, 4, e.fz * 8), at + Vector3.new(e.fx * 20, 4, e.fz * 20))
+				wall.CFrame = CFrame.lookAt(at + Vector3.new(fx * 8, 4, fz * 8), at + Vector3.new(fx * 20, 4, fz * 20))
 				wall.Parent = workspace
 				task.delay(3, wall.Destroy, wall)
 			elseif d.style == "BlackHole" then
@@ -88,7 +62,9 @@ sim = Sim.new(Config, {
 				at = Vector3.new(h.x, 0, h.z)
 			end
 		end
-		Remotes.Fx:FireAllClients(name, at, d.style or d.cannon, e and e.team, models[e and e.id])
+		if name ~= "Take" and name ~= "Miss" then
+			Remotes.Fx:FireAllClients(name, at, d.style or d.cannon or d.lift and "Lift", e and e.team, e and e.slot or 0)
+		end
 	end,
 }, math.random)
 
@@ -180,6 +156,7 @@ local function useName(player, name)
 	local e = sim.ents["p" .. player.UserId]
 	if e then
 		e.name = nameOf(player)
+		cards[e.id]:SetAttribute("Name", e.name)
 	end
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
@@ -228,47 +205,33 @@ end
 local function spot(e)
 	local d = if e.team == 1 then -1 else 1
 	if e.goalie then
-		return d * 77, 0
+		return d * (Config.GOAL_X - 2.6), 0
 	end
-	return d * (if e.lane == 0 then 9 else 20), e.lane * 22
+	return d * (if e.lane == 0 then 5 else 18), e.lane * 20
 end
 
 local function place(e)
-	local model = models[e.id]
-	local root = model and model:FindFirstChild("HumanoidRootPart")
-	if root then
-		local x, z = spot(e)
-		local at = Vector3.new(x, 3.2, z)
-		model:PivotTo(CFrame.lookAt(at, at + Vector3.new(if e.team == 1 then 1 else -1, 0, 0)))
-		root.AssemblyLinearVelocity = Vector3.zero
-		e.x, e.z = x, z
-	end
+	e.x, e.z = spot(e)
+	e.vx, e.vz, e.a = 0, 0, if e.team == 1 then 0 else math.pi
 end
 
-local function dress(model, e, number)
-	for _, o in model:GetDescendants() do
-		if o:IsA("BasePart") then
-			o.CollisionGroup = "Skaters"
-		end
+-- a card in the roster tells every device how this skater looks
+local function addCard(e, number, player, skin)
+	local slot = 1
+	while slots[slot] do
+		slot += 1
 	end
-	Gear.apply(model, e.team, number, { helmet = e.bot, goalie = e.goalie })
+	slots[slot], e.slot, e.seq = e.id, slot, 0
+	local card = Instance.new("Configuration")
+	card.Name = tostring(slot)
+	for k, v in { Name = e.name, Team = e.team, Number = number, Goalie = e.goalie, UserId = if player then player.UserId else 0, Skin = skin } do
+		card:SetAttribute(k, v)
+	end
+	cards[e.id] = card
+	card.Parent = Roster
 end
 
-local function giveStick(model, kind)
-	local root = model:WaitForChild("HumanoidRootPart", 5)
-	if root and not model:FindFirstChild("Stick") then
-		local stick = ServerStorage[kind or "Stick"]:Clone()
-		stick.Name = "Stick"
-		for _, p in stick:GetChildren() do
-			p.CFrame = root.CFrame * p.CFrame
-			p.Anchored = false
-			local w = Instance.new("WeldConstraint")
-			w.Part0, w.Part1 = root, p
-			w.Parent = p
-		end
-		stick.Parent = model
-	end
-end
+local SKINS = { Color3.fromRGB(255, 214, 180), Color3.fromRGB(224, 172, 130), Color3.fromRGB(176, 120, 84), Color3.fromRGB(120, 78, 56), Color3.fromRGB(245, 205, 48) }
 
 local function freeLane(team)
 	local used = {}
@@ -286,10 +249,8 @@ local function freeLane(team)
 end
 
 local function addBot(team, goalie)
-	botCount += 1
-	local id = "bot" .. botCount
-	local model = ServerStorage.Skater:Clone()
-	model.Name = if goalie then "Goalie" else "Bot " .. botCount
+	jerseys += 1
+	local id = "bot" .. jerseys
 	local style = Spins.roll(Config, { pity = 0 }, math.random)
 	local name = if goalie then Config.GOALIE_NAMES[team] else nil
 	if not name then -- a bot name nobody has right now
@@ -303,37 +264,20 @@ local function addBot(team, goalie)
 		name = free[math.random(#free)]
 	end
 	local e = sim:add(id, team, { bot = true, goalie = goalie, lane = if goalie then 0 else freeLane(team), style = style, name = name })
-	dress(model, e, if goalie then 1 else 10 + botCount * 7 % 89)
-	models[id] = model
+	addCard(e, if goalie then 1 else 10 + jerseys * 7 % 89, nil, SKINS[math.random(#SKINS)])
 	place(e)
-	model.Parent = workspace.Bots
-	giveStick(model, if goalie then "GoalieStick" else "Stick")
-	local root = model.HumanoidRootPart
-	root:SetNetworkOwner(nil)
-	-- a hard hit should slide you, not make you fall over
-	for _, s in { Enum.HumanoidStateType.FallingDown, Enum.HumanoidStateType.Ragdoll } do
-		model.Humanoid:SetStateEnabled(s, false)
-	end
-	if goalie then
-		model.Humanoid.AutoRotate = false
-		local a = Instance.new("Attachment")
-		a.Parent = root
-		local align = Instance.new("AlignOrientation")
-		align.Mode = Enum.OrientationAlignmentMode.OneAttachment
-		align.Attachment0 = a
-		align.RigidityEnabled = true
-		align.CFrame = root.CFrame.Rotation
-		align.Parent = root
-	end
 	return e
 end
 
 local function removeEnt(id)
-	sim:remove(id)
-	if models[id] and not owners[id] then
-		models[id]:Destroy()
+	local e = sim.ents[id]
+	if e then
+		sim:remove(id)
+		slots[e.slot] = nil
+		cards[id]:Destroy()
+		cards[id] = nil
 	end
-	models[id], owners[id] = nil, nil
+	owners[id] = nil
 end
 
 local function count(team, bots)
@@ -395,21 +339,24 @@ function topScorers()
 	end
 end
 
-local function suitUp(player, e)
+-- While you play, your lobby character waits under the floor. Your skater on the ice is a separate body.
+local function park(player)
 	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not humanoid or not character:FindFirstChild("HumanoidRootPart") then
-		return false
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root then
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.Sit = false
+			humanoid.UseJumpPower = false
+			humanoid.JumpHeight = 0 -- hides the jump button on phones
+		end
+		root.Anchored = true
+		character:PivotTo(CFrame.new(player.UserId % 40 * 6 - 120, -60, 0))
 	end
-	models[e.id] = character
-	humanoid.UseJumpPower = false
-	humanoid.JumpHeight = 0
-	humanoid.Sit = false
-	humanoid.DisplayName = nameOf(player)
-	dress(character, e, player.UserId % 98 + 2)
-	giveStick(character)
-	place(e)
-	return true
+end
+local function skinOf(player)
+	local head = player.Character and player.Character:FindFirstChild("Head")
+	return if head and head:IsA("BasePart") then head.Color else SKINS[1]
 end
 
 -- From the lobby onto the ice. wanted = 1, 2 or 0 (any team)
@@ -436,12 +383,14 @@ local function enter(player, wanted)
 		end
 	end
 	owners[id] = player
-	local e = sim:add(id, team, { name = nameOf(player), style = data.style, lane = freeLane(team), absent = true })
+	local e = sim:add(id, team, { name = nameOf(player), style = data.style, lane = freeLane(team) })
+	addCard(e, player.UserId % 98 + 2, player, skinOf(player))
+	place(e)
 	player:SetAttribute("Team", team)
 	player:SetAttribute("PowerReadyAt", 0)
 	player:SetAttribute("InMatch", true)
 	player.Team = Teams:FindFirstChild(if team == 1 then "Red" else "Blue")
-	suitUp(player, e)
+	park(player)
 	fillBots()
 end
 
@@ -481,15 +430,8 @@ local function join(player)
 		character:WaitForChild("HumanoidRootPart", 10)
 		character:WaitForChild("Humanoid", 10)
 		task.wait(0.3)
-		local e = sim.ents["p" .. player.UserId]
-		if e and player.Character == character then
-			suitUp(player, e)
-		end
-	end)
-	player.CharacterAppearanceLoaded:Connect(function(character)
-		local e = sim.ents["p" .. player.UserId]
-		if e and models[e.id] == character then
-			dress(character, e, player.UserId % 98 + 2)
+		if player:GetAttribute("InMatch") and player.Character == character then
+			park(player)
 		end
 	end)
 	sendProfile(player)
@@ -540,14 +482,20 @@ Remotes.Action.OnServerEvent:Connect(function(player, what, ax, az)
 		if sim:canAct(e) then
 			e.charging = sim.time
 		end
-	elseif what == "Shoot" then
-		if type(ax) == "number" and type(az) == "number" and math.abs(ax) < 1e4 and math.abs(az) < 1e4 then
+	elseif what == "Shoot" or what == "Lift" or what == "Pass" then
+		ax, az = tonumber(ax) or 0, tonumber(az) or 0
+		if not (math.abs(ax) < 1e4 and math.abs(az) < 1e4) then
+			return
+		end
+		if what == "Pass" then
+			sim:pass(id, ax, az)
+		elseif what == "Lift" then
+			sim:shoot(id, ax, az, 0, true)
+		else
 			local charge = if e.charging then (sim.time - e.charging) / Config.CHARGE_TIME else 0
 			e.charging = nil
 			sim:shoot(id, ax, az, charge)
 		end
-	elseif what == "Pass" then
-		sim:pass(id)
 	elseif what == "Check" then
 		-- one button: dribble with the puck, check without it
 		if sim.puck.carrier == e then
@@ -560,64 +508,45 @@ Remotes.Action.OnServerEvent:Connect(function(player, what, ax, az)
 	end
 end)
 
+-- where every player wants to skate: 30 small messages a second
+Remotes.Input.OnServerEvent:Connect(function(player, mx, mz, face, seq)
+	local e = sim.ents["p" .. player.UserId]
+	if e and type(mx) == "number" and type(mz) == "number" and type(seq) == "number" and math.abs(mx) <= 1.01 and math.abs(mz) <= 1.01 and seq == seq then
+		e.mx, e.mz, e.seq = mx, mz, seq
+		e.face = if type(face) == "number" and math.abs(face) < 10 then face else nil
+	end
+end)
+
 -- ---------------------------------------------------------------- every frame
 local scored = nil
-local sent = 0
+local sent, waiting = 0, 0
+local STEP = 1 / 60
 RunService.Heartbeat:Connect(function(dt)
-	for id, e in sim.ents do
-		local model = models[id]
-		local root = model and model:FindFirstChild("HumanoidRootPart")
-		local humanoid = model and model:FindFirstChildOfClass("Humanoid")
-		local alive = root ~= nil and humanoid ~= nil and humanoid.Health > 0
-		if not alive and sim.puck.carrier == e then
-			sim:drop(e, 0, 0)
-		end
-		e.absent = not alive
-		if alive then
-			e.x, e.z = root.Position.X, root.Position.Z
-			if not e.bot then
-				local look = root.CFrame.LookVector
-				local flat = Vector3.new(look.X, 0, look.Z)
-				if flat.Magnitude > 0.01 then
-					e.fx, e.fz = flat.Unit.X, flat.Unit.Z
-				end
-				local v = humanoid.MoveDirection
-				e.mx, e.mz = v.X, v.Z
-			elseif not e.goalie and math.abs(e.mx) + math.abs(e.mz) > 0.1 then
-				local flat = Vector3.new(e.mx, 0, e.mz).Unit
-				e.fx, e.fz = flat.X, flat.Z
-			end
+	waiting = math.min(waiting + dt, 0.1)
+	while waiting >= STEP - 1e-4 do
+		waiting -= STEP
+		local goal = sim:step(STEP)
+		voice:step(sim)
+		if goal then
+			scored = goal
 		end
 	end
-	local goal = sim:step(math.min(dt, 0.1))
-	voice:step(sim)
-	if goal then
-		sim.frozen = true
-		scored = goal
-	end
-	for id, e in sim.ents do
-		local humanoid = models[id] and models[id]:FindFirstChildOfClass("Humanoid")
-		if humanoid then
-			local speed = sim:speedOf(e)
-			if humanoid.WalkSpeed ~= speed then
-				humanoid.WalkSpeed = speed
-			end
-			if e.bot then
-				humanoid:Move(Vector3.new(e.mx, 0, e.mz))
-			end
-			local ghost = e.phantom > sim.time
-			if models[id]:GetAttribute("Ghost") ~= ghost then
-				models[id]:SetAttribute("Ghost", ghost)
-			end
-		end
+	if State:GetAttribute("Live") ~= not sim.frozen then
+		State:SetAttribute("Live", not sim.frozen)
 	end
 	sent += dt
-	if sent > 1 / 30 then
+	if sent > 1 / 31 then
 		sent = 0
-		local p = sim.puck
-		PuckState:SetAttribute("P", Vector3.new(p.x, 0.5, p.z))
-		PuckState:SetAttribute("V", if sim.frozen then Vector3.zero else Vector3.new(p.vx, 0, p.vz))
-		PuckState.Carrier.Value = p.carrier and models[p.carrier.id] or nil
+		local t, list = sim.time, {}
+		for _, e in sim.list do
+			table.insert(list, {
+				slot = e.slot, x = e.x, z = e.z, vx = e.vx, vz = e.vz, a = e.a, seq = e.seq,
+				stunned = e.stun > t, charging = e.charging ~= nil or e.windup ~= nil, phantom = e.phantom > t, fast = e.fast > t, slow = e.slow > t,
+				down = e.goalie and e.down > t, glove = e.goalie and e.glove > t,
+				cheer = sim.dead and not e.goalie and sim.winner == e.team and sim.scorer ~= nil and sim.scorer.team == e.team,
+			})
+		end
+		Remotes.Snap:FireAllClients(Net.pack(t, sim.puck, if sim.puck.carrier then sim.puck.carrier.slot else 0, list))
 	end
 end)
 
@@ -681,9 +610,9 @@ local function goalScored()
 			topScorers()
 		end
 	end
-	Remotes.Fx:FireAllClients("Goal", Vector3.new(if team == 1 then Config.GOAL_X else -Config.GOAL_X, 0, 0), nil, team)
+	Remotes.Fx:FireAllClients("Goal", Vector3.new(if team == 1 then Config.GOAL_X else -Config.GOAL_X, 0, 0), nil, team, if e and e.team == team then e.slot else 0)
 	say(Config.TEAM_NAMES[team] .. " SCORES!", name)
-	task.wait(3)
+	task.wait(3.6)
 end
 
 local function period(seconds, golden)

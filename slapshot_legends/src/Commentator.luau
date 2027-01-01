@@ -16,6 +16,8 @@ local LINES = {
 	Miss = { "{b} SHOOTS! Ahhh, {b} misses!", "{b} SHOOTS! Ohhh, just wide!", "{b} goes for it... Ahhh! Past the net!" },
 	MissPass = { "A nice pass from {a}... and {b} SHOOTS! Ahhh, {b} misses!", "{a} finds {b}... {b} SHOOTS! Ohhh, so close!" },
 	PostShot = { "{b} SHOOTS! Ahhh, off the post!", "{b} SHOOTS! Ohhh no! It hits the post!" },
+	MissOver = { "{b} lifts it... Ohhh, over the bar!", "{b} SHOOTS! Ahhh, way too high!" },
+	BarShot = { "{b} SHOOTS! Off the crossbar! Ohhh!", "{b}... hits the bar! So close!" },
 	Post = { "Off the post! So close!", "Ohhh! It hits the post!" },
 	Power = { "{a} uses {c}! Here we go!", "Watch this! {a} has {c}!" },
 	-- goals are put together from three pieces
@@ -23,6 +25,8 @@ local LINES = {
 	GoalPass = { "{a} passes to {b}, and {b} SCOOOORES!", "{a} finds {b}... {b} shoots... SCOOOORES!" },
 	GoalSolo = { "{b} shoots... and {b} SCOOOORES!", "{b} goes alone... {b} SCOOOORES!" },
 	GoalOneTimer = { "{a} passes to {b}, first touch, SCOOOORES!", "{a} to {b}... BOOM! {b} SCOOOORES!" },
+	GoalLift = { "{b} lifts it... over the goalie... SCOOOORES!", "{b} chips the puck, up and in! {b} SCOOOORES!" },
+	GoalPassLift = { "{a} finds {b}... {b} lifts it... SCOOOORES!", "{a} passes to {b}, {b} chips the goalie! SCOOOORES!" },
 	GoalCannon = { "{b} fires the cannon... SCOOOORES!" },
 	OwnGoal = { "Oh no! {b} puts it in the wrong net! It's an own goal!" },
 	Left = { " Right in the left corner!", " Into the left side of the net!" },
@@ -34,7 +38,7 @@ local LINES = {
 }
 -- how often a small thing is worth talking about
 local CHANCE = { Carry = 0.25, Steal = 0.3, Pass = 0.35, Hit = 0.5, Fooled = 1, Power = 0.35,
-	Save = 1, SaveFrom = 1, SavePass = 1, Miss = 1, MissPass = 1, Post = 1, PostShot = 1 }
+	Save = 1, SaveFrom = 1, SavePass = 1, Miss = 1, MissPass = 1, Post = 1, PostShot = 1, BarShot = 1, MissOver = 1 }
 
 -- say(text, big) is called with every finished line; big = shout it
 function Commentator.new(config, random, say)
@@ -115,7 +119,7 @@ function Commentator:event(name, d)
 	elseif name == "Pass" then
 		self.pass = if e.goalie then nil else { by = e, time = self.time }
 	elseif name == "Shot" or name == "OneTimer" then
-		self.shot = { by = e, oneTimer = name == "OneTimer", cannon = d.cannon }
+		self.shot = { by = e, oneTimer = name == "OneTimer", cannon = d.cannon, lift = d.lift }
 	elseif name == "Save" then
 		-- a save is announced after the goalie took the puck, so remember who shot
 		if self.lastShooter and self.lastShooter.team ~= e.team then
@@ -132,14 +136,14 @@ function Commentator:event(name, d)
 	elseif name == "Fooled" then
 		self:small("Fooled", e, d.foe)
 	elseif name == "Post" then
-		if self.lastShooter then
-			self:small("PostShot", nil, self.lastShooter)
+		if d.ent then
+			self:small(if d.bar then "BarShot" else "PostShot", nil, d.ent)
 		else
 			self:small("Post")
 		end
 	elseif name == "Miss" then
 		local helper = self:helper(e)
-		self:small(if helper then "MissPass" else "Miss", helper, e)
+		self:small(if d.over then "MissOver" elseif helper then "MissPass" else "Miss", helper, e)
 	elseif name == "Power" then
 		self:small("Power", e, nil, self.cfg.STYLES[d.style].name)
 	end
@@ -168,9 +172,9 @@ function Commentator:goal(team, e, z, red, blue)
 		local shot, helper = self.shot, self:helper(e)
 		if helper then
 			text = self:pick("BuildUp", helper.name)
-				.. self:pick(if shot and shot.oneTimer then "GoalOneTimer" else "GoalPass", helper.name, e.name)
+				.. self:pick(if shot and shot.oneTimer then "GoalOneTimer" elseif shot and shot.lift then "GoalPassLift" else "GoalPass", helper.name, e.name)
 		else
-			text = self:pick(if shot and shot.cannon then "GoalCannon" else "GoalSolo", nil, e.name)
+			text = self:pick(if shot and shot.cannon then "GoalCannon" elseif shot and shot.lift then "GoalLift" else "GoalSolo", nil, e.name)
 		end
 		local side = z * (if team == 1 then 1 else -1) -- as the shooter sees it
 		text ..= self:pick(if side > 2 then "Right" elseif side < -2 then "Left" else "Middle")

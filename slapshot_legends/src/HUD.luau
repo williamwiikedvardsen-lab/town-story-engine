@@ -7,6 +7,7 @@ HUD.INK, HUD.CREAM, HUD.GOLD, HUD.RED, HUD.BLUE = INK, CREAM, GOLD, RED, BLUE
 HUD.PITCH = 268 -- distance between two cards
 local DISPLAY = Font.new("rbxasset://fonts/families/Bangers.json")
 local BODY = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+HUD.FONT = DISPLAY
 
 function HUD.rgb(c)
 	return rgb(c[1], c[2], c[3])
@@ -134,7 +135,7 @@ function HUD.build(gui, config, icons)
 	ui.info = text(card, "", 112, 56, 340, 34, 21, rgb(74, 88, 104), BODY, "Left")
 	ui.cool = text(card, "READY", 340, 10, 112, 46, 36, rgb(36, 140, 84), nil, "Right")
 
-	local act = group("Actions", 1, 1, -28, -28, 400, 350)
+	local act = group("Actions", 1, 1, -28, -28, 510, 350)
 	local function puck(name, label, key, x, y, d, ring)
 		local b = round(text(act, label, x, y, d, d, d * 0.27, CREAM, nil, nil, "TextButton"), d)
 		b.Name, b.BackgroundColor3, b.BackgroundTransparency, b.AutoButtonColor = name, INK, 0, true
@@ -143,23 +144,28 @@ function HUD.build(gui, config, icons)
 		text(pill, key, 0, 0, #key * 12 + 24, 27, 19, INK, BODY)
 		return b
 	end
-	ui.shoot = puck("Shoot", "SHOOT", "HOLD CLICK", 218, 168, 172, GOLD)
-	ui.pass = puck("Pass", "PASS", "E", 70, 216, 124, rgb(60, 160, 104))
-	ui.check = puck("Check", "CHECK", "F", 112, 76, 124, RED)
+	ui.shoot = puck("Shoot", "SHOOT", "HOLD CLICK", 328, 168, 172, GOLD)
+	ui.lift = puck("Lift", "LIFT", "R", 178, 216, 124, rgb(238, 120, 44))
+	ui.pass = puck("Pass", "PASS", "E", 32, 216, 124, rgb(60, 160, 104))
+	ui.check = puck("Check", "TACKLE", "F", 218, 72, 124, RED)
 	ui.checkRing = ui.check:FindFirstChildOfClass("UIStroke")
-	ui.power = puck("Power", "POWER", "Q", 256, 20, 130, BLUE)
+	ui.power = puck("Power", "POWER", "Q", 366, 14, 130, BLUE)
 	local out = group("LeaveGroup", 0, 1, 30, -34, 170, 62)
 	ui.leave = push(chunky(out, "Leave", "LEAVE", 0, 8, 160, 54, CREAM, INK, 32))
 
-	local cap = group("Caption", 0.5, 0, 0, 172, 1100, 84) -- what the commentator says
-	ui.caption = inkText(text(cap, "", 0, 0, 1100, 84, 30, CREAM, BODY), 4)
+	local cap = group("Caption", 0.5, 0, 0, 168, 1180, 96) -- what the commentator says
+	ui.captionBack = outline(round(box(cap, 0, 0, 1180, 96, INK), 16), GOLD, 4)
+	ui.captionBack.BackgroundTransparency, ui.captionBack.Visible = 0.12, false
+	text(ui.captionBack, "LIVE", 18, 28, 90, 40, 34, GOLD)
+	ui.caption = text(cap, "", 116, 4, 1046, 88, 38, CREAM, BODY, "Left")
 	ui.caption.TextWrapped = true
 	local vox = group("VoiceGroup", 0, 1, 30, -124, 250, 62)
 	ui.voice = push(chunky(vox, "Voice", "VOICE: ON", 0, 8, 210, 54, CREAM, INK, 30))
+	ui.voiceInfo = inkText(text(vox, "", 0, -46, 700, 40, 26, GOLD, BODY, "Left"), 4)
 
-	ui.match = { top, pow, act, out, cap, vox }
+	ui.match = { top, pow, act, out, cap }
 
-	local msg = group("Message", 0.5, 0.26, 0, 0, 1200, 190)
+	local msg = group("Message", 0.5, 0.29, 0, 0, 1200, 190)
 	ui.message = inkText(text(msg, "", 0, 0, 1200, 130, 124, CREAM), 9)
 	ui.sub = inkText(text(msg, "", 0, 128, 1200, 50, 38, GOLD), 5)
 
