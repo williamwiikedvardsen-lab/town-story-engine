@@ -4,6 +4,7 @@ local Config = {}
 
 Config.MATCH_SECONDS = 180
 Config.OVERTIME_SECONDS = 60
+Config.WAIT_SECONDS = 8 -- time for friends to join before the match
 Config.TEAM_SIZE = 3 -- bots fill empty places
 Config.TEAM_NAMES = { "RED", "BLUE" }
 
@@ -38,11 +39,11 @@ Config.START_SPINS = 10
 Config.PITY = 50 -- a Legendary or better is guaranteed by this spin
 
 Config.RARITIES = {
-	{ name = "Common", chance = 55, color = { 205, 214, 224 } },
-	{ name = "Rare", chance = 30, color = { 64, 156, 255 } },
-	{ name = "Epic", chance = 12, color = { 180, 84, 255 } },
-	{ name = "Legendary", chance = 2.5, color = { 255, 196, 46 } },
-	{ name = "Mythic", chance = 0.5, color = { 255, 62, 86 } },
+	{ name = "Common", chance = 55, color = { 128, 150, 166 } },
+	{ name = "Rare", chance = 30, color = { 47, 134, 224 } },
+	{ name = "Epic", chance = 12, color = { 150, 62, 200 } },
+	{ name = "Legendary", chance = 2.5, color = { 246, 165, 28 } },
+	{ name = "Mythic", chance = 0.5, color = { 216, 38, 47 } },
 }
 
 Config.STYLES = {

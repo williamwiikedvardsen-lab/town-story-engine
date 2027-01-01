@@ -47,7 +47,7 @@ local function prop(class, name, default, set)
 end
 for class, names in { Players = { "PlayerAdded", "PlayerRemoving" }, RunService = { "Heartbeat", "Stepped" }, RemoteEvent = { "OnServerEvent", "OnClientEvent" },
 	Player = { "CharacterAdded", "CharacterAppearanceLoaded" }, UserInputService = { "InputBegan", "InputEnded", "LastInputTypeChanged" }, GuiObject = { "InputBegan", "InputEnded" },
-	GuiButton = { "Activated" }, Instance = { "AttributeChanged", "ChildAdded" } } do
+	GuiButton = { "Activated" }, BasePart = { "Touched" }, ProximityPrompt = { "Triggered" }, Instance = { "AttributeChanged", "ChildAdded" } } do
 	for _, n in names do prop(class, n, signal) end
 end
 prop("RemoteFunction", "OnServerInvoke", false)
@@ -57,6 +57,7 @@ for _, o in game:GetService("ServerStorage"):GetDescendants() do
 	if o:IsA("BasePart") then o.AssemblyLinearVelocity = V3.zero elseif o:IsA("Humanoid") then o.MoveDirection = V3.zero; o.Health = 100 end
 end
 local method = R.implementMethod
+local newCharacter
 local puts, renders = {}, {}
 if process.args[3] then puts.p1 = { spins = 0, style = process.args[3], pity = 0, goals = 0, wins = 0, day = 1 } end -- start with this style
 method("PhysicsService", "RegisterCollisionGroup", function() end)
@@ -83,7 +84,12 @@ method("RemoteEvent", "FireServer", function(o, ...) o.OnServerEvent:Fire(me, ..
 method("RemoteEvent", "FireClient", function(o, p, ...) assert(p); o.OnClientEvent:Fire(...) end)
 method("RemoteEvent", "FireAllClients", function(o, ...) o.OnClientEvent:Fire(...) end)
 method("RemoteFunction", "InvokeServer", function(o, ...) return o.OnServerInvoke(me, ...) end)
+method("PVInstance", "GetPivot", function() return R.CFrame.new() end)
+local loads = 0
+method("Player", "LoadCharacter", function(p) loads += 1; newCharacter() end)
+method("Players", "GetPlayerFromCharacter", function(_, c) return if me.Character == c then me else nil end)
 method("PVInstance", "PivotTo", function(m, cf)
+	if not m:FindFirstChild("HumanoidRootPart") then return end
 	local old = m:FindFirstChild("HumanoidRootPart").CFrame
 	for _, p in m:GetDescendants() do if p:IsA("BasePart") then p.CFrame = cf * (old:Inverse() * p.CFrame); p.Position = p.CFrame.Position end end
 end)
@@ -104,7 +110,7 @@ env = { game = game, workspace = workspace, task = faketask, warn = function(...
 	os = { clock = function() return now end, time = function() return 1.8e9 // 1 + now // 1 end },
 	TweenInfo = { new = function() return {} end },
 }
-for _, n in { "Vector3", "Vector2", "CFrame", "Color3", "UDim", "UDim2", "Enum", "BrickColor" } do env[n] = R[n] end
+for _, n in { "Vector3", "Vector2", "CFrame", "Color3", "UDim", "UDim2", "Enum", "BrickColor", "Font", "ColorSequence", "ColorSequenceKeypoint", "NumberSequence" } do env[n] = R[n] end
 setmetatable(env, { __index = getfenv and getfenv() or _G })
 for _, n in { "math", "table", "string", "coroutine", "pcall", "type", "typeof", "tostring", "tonumber", "assert", "error", "setmetatable", "select", "pairs", "ipairs", "next", "debug" } do
 	env[n] = ({ math = math, table = table, string = string, coroutine = coroutine, pcall = pcall, type = type, typeof = typeof, tostring = tostring, tonumber = tonumber, assert = assert, error = error, setmetatable = setmetatable, select = select, pairs = pairs, ipairs = ipairs, next = next, debug = debug })[n]
@@ -146,9 +152,14 @@ me = R.Instance.new("Player"); me.Name = "Tester"; me.Parent = players; me.UserI
 for _, n in { "PlayerGui", "PlayerScripts" } do local f = R.Instance.new("Folder"); f.Name = n; f.Parent = me end
 local pm = R.Instance.new("ModuleScript"); pm.Name = "PlayerModule"; pm.Parent = me.PlayerScripts
 players.PlayerAdded:Fire(me)
-local char = game:GetService("ServerStorage").Skater:Clone(); char.Parent = workspace
-me.Character = char
-me.CharacterAdded:Fire(char)
+newCharacter = function()
+	local old = me.Character
+	local char = game:GetService("ServerStorage").Skater:Clone(); char.Parent = workspace
+	me.Character = char
+	if old then old:Destroy() end
+	me.CharacterAdded:Fire(char)
+end
+newCharacter()
 faketask.spawn(exec(game:GetService("StarterPlayer").StarterPlayerScripts.Client))
 for e in errors do print("ERROR", e) end
 local hud = me.PlayerGui.SlapshotHUD
@@ -157,8 +168,36 @@ local function key(k, kind) return { KeyCode = k or R.Enum.KeyCode.A, UserInputT
 local click = key(nil, R.Enum.UserInputType.MouseButton1)
 local powers, seen, spun, maxBots = game:GetService("ReplicatedStorage").Shared, {}, {}, 0
 game:GetService("ReplicatedStorage").Remotes.Fx.OnClientEvent:Connect(function(n, _, x) seen[n .. (n == "Power" and ":" .. tostring(x) or "")] = (seen[n .. (n == "Power" and ":" .. tostring(x) or "")] or 0) + 1 end)
-local function find(name) for _, o in hud:GetDescendants() do if o:IsA("TextButton") and string.find(o.Text, name) then return o end end end
-local spinButton, openButton = find("SPIN %("), find("^SPIN$")
+local function find(name) return assert(hud:FindFirstChild(name, true), name) end
+local spinButton, openButton = find("SpinNow"), find("OpenSpin")
+tick(1 / 30)
+local function dump(o)
+	local t = { class = o.ClassName, name = o.Name, kids = {} }
+	if o:IsA("GuiObject") then
+		t.pos, t.size, t.anchor = { o.Position.X.Scale, o.Position.X.Offset, o.Position.Y.Scale, o.Position.Y.Offset }, { o.Size.X.Scale, o.Size.X.Offset, o.Size.Y.Scale, o.Size.Y.Offset }, { o.AnchorPoint.X, o.AnchorPoint.Y }
+		t.bg, t.alpha, t.visible = o.BackgroundColor3:ToHex(), o.BackgroundTransparency, o.Visible
+		t.turn, t.z = o.Rotation, o.ZIndex
+		if o:IsA("TextLabel") or o:IsA("TextButton") then t.text, t.ts, t.tc, t.ax, t.wrap = o.Text, o.TextSize, o.TextColor3:ToHex(), o.TextXAlignment.Name, o.TextWrapped; t.font = if string.find(o.FontFace.Family, "Oswald") then "Oswald" else "Bangers" end
+	elseif o:IsA("UIGradient") then t.rot, t.grad = o.Rotation, {}; for _, k in o.Color.Keypoints do table.insert(t.grad, { k.Time, k.Value:ToHex() }) end
+	elseif o:IsA("UIScale") then t.scale = o.Scale
+	elseif o:IsA("UICorner") then t.r = o.CornerRadius.Offset
+	elseif o:IsA("UIStroke") then t.c, t.w = o.Color:ToHex(), o.Thickness; pcall(function() t.mode = o.ApplyStrokeMode.Name end) end
+	for _, k in o:GetChildren() do if o.ClassName ~= "ViewportFrame" then table.insert(t.kids, dump(k)) end end
+	return t
+end
+local function picture(name) -- saves what the real menus look like right now
+	if process.args[1] and process.args[1] ~= "-" then fs.writeFile(process.args[1] .. name .. ".json", serde.encode("json", dump(hud))) end
+end
+assert(#workspace.Bots:GetChildren() == 8 and not find("Score").Visible and find("LobbyBar").Visible, "should start in the lobby")
+picture("lobby")
+openButton.Activated:Fire(); tick(1 / 30)
+assert(find("SpinMenu").Visible)
+picture("draft")
+spinButton.Activated:Fire()
+for _ = 1, 170 do tick(1 / 30) end
+picture("result")
+find("Close").Activated:Fire()
+assert(not find("SpinMenu").Visible)
 local messages = {}
 local frame = 0
 local seconds = tonumber(process.args[2]) or 420
@@ -170,30 +209,21 @@ while now < seconds do
 	if frame % 45 == 20 then uis.InputBegan:Fire(key(R.Enum.KeyCode.Q), false) end
 	if frame % 50 == 30 then uis.InputBegan:Fire(key(R.Enum.KeyCode.F), false) end
 	if frame % 170 == 100 then uis.InputBegan:Fire(key(R.Enum.KeyCode.E), false) end
+	if not me:GetAttribute("InMatch") and frame % 60 == 50 then
+		if frame % 120 == 50 then find("Play").Activated:Fire() else workspace.Lobby.Pad3.Touched:Fire(me.Character.Torso) end
+	end
+	if frame == 4000 then find("Leave").Activated:Fire(); assert(not me:GetAttribute("InMatch")) end
 	if frame % 300 == 10 then spinButton.Activated:Fire(); spun[me:GetAttribute("Style")] = true end
 	if frame % 300 == 200 then spinButton.Activated:Fire() end
-	if frame == 1500 then find("SWAP").Activated:Fire() end
+	if frame == 900 then picture("match") end
+	if frame == 1500 then find("Swap").Activated:Fire() end
 end
 local stats = me.leaderstats
 print("simulated", math.floor(now), "s  score", state:GetAttribute("Red"), state:GetAttribute("Blue"), " my goals", stats.Goals.Value, "wins", stats.Wins.Value, " bots", #workspace.Bots:GetChildren(), "max", maxBots)
 print("events", seen); print("messages", messages); print("styles", spun)
+for _, o in workspace.Lobby.TopScorers:GetDescendants() do if o.Name == "Row1" and o:IsA("TextLabel") then assert(string.find(o.Text, "Tester")) end end
 players.PlayerRemoving:Fire(me)
-print("saved", puts); print("bots after leaving", #workspace.Bots:GetChildren())
-if process.args[1] then -- picture of the real menus
-	openButton.Activated:Fire()
-	local function dump(o)
-		local t = { class = o.ClassName, name = o.Name, kids = {} }
-		if o:IsA("GuiObject") then
-			t.pos, t.size, t.anchor = { o.Position.X.Scale, o.Position.X.Offset, o.Position.Y.Scale, o.Position.Y.Offset }, { o.Size.X.Scale, o.Size.X.Offset, o.Size.Y.Scale, o.Size.Y.Offset }, { o.AnchorPoint.X, o.AnchorPoint.Y }
-			t.bg, t.alpha, t.visible = o.BackgroundColor3:ToHex(), o.BackgroundTransparency, o.Visible
-			if o:IsA("TextLabel") or o:IsA("TextButton") then t.text, t.ts, t.tc, t.ax, t.wrap = o.Text, o.TextSize, o.TextColor3:ToHex(), o.TextXAlignment.Name, o.TextWrapped end
-		elseif o:IsA("UICorner") then t.r = o.CornerRadius.Offset
-		elseif o:IsA("UIStroke") then t.c, t.w = o.Color:ToHex(), o.Thickness end
-		for _, k in o:GetChildren() do table.insert(t.kids, dump(k)) end
-		return t
-	end
-	fs.writeFile(process.args[1], serde.encode("json", dump(hud)))
-end
+print("lobby returns", loads, "boards", workspace.Arena:FindFirstChild("ScoreTime", true).Sign.Time.Text); print("saved", puts); print("bots after leaving", #workspace.Bots:GetChildren())
 local bad = 0
 for e in errors do bad += 1; if bad <= 6 then print("ERROR", e) end end
 print("errors", bad)

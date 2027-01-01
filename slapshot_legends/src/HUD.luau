@@ -1,8 +1,16 @@
 -- Builds everything you see on the screen. Returns the pieces the Client script updates.
+-- Look: a painted ice rink, black rubber pucks and paper hockey cards.
 local HUD = {}
-local DARK, WHITE = Color3.fromRGB(16, 20, 34), Color3.new(1, 1, 1)
-HUD.RED, HUD.BLUE = Color3.fromRGB(235, 52, 62), Color3.fromRGB(40, 120, 255)
+local rgb = Color3.fromRGB
+local INK, CREAM, GOLD, RED, BLUE = rgb(22, 32, 44), rgb(255, 246, 227), rgb(246, 184, 28), rgb(216, 38, 47), rgb(31, 95, 191)
+HUD.INK, HUD.CREAM, HUD.GOLD, HUD.RED, HUD.BLUE = INK, CREAM, GOLD, RED, BLUE
+HUD.PITCH = 268 -- distance between two cards
+local DISPLAY = Font.new("rbxasset://fonts/families/Bangers.json")
+local BODY = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 
+function HUD.rgb(c)
+	return rgb(c[1], c[2], c[3])
+end
 local function make(class, parent, props)
 	local o = Instance.new(class)
 	for k, v in props do
@@ -19,12 +27,16 @@ local function outline(o, color, t)
 	make("UIStroke", o, { Color = color, Thickness = t, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
 	return o
 end
-local function text(parent, str, x, y, w, h, size, color, class)
-	local o = make(class or "TextLabel", parent, {
-		Text = str, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), TextSize = size,
-		TextColor3 = color or WHITE, Font = Enum.Font.GothamBlack, BackgroundTransparency = 1, BorderSizePixel = 0,
-	})
+local function inkText(o, t, color) -- outline around letters
+	make("UIStroke", o, { Color = color or INK, Thickness = t })
 	return o
+end
+local function text(parent, str, x, y, w, h, size, color, font, align, class)
+	return make(class or "TextLabel", parent, {
+		Text = str, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), TextSize = size,
+		TextColor3 = color or INK, FontFace = font or DISPLAY, BackgroundTransparency = 1, BorderSizePixel = 0,
+		TextXAlignment = Enum.TextXAlignment[align or "Center"],
+	})
 end
 local function box(parent, x, y, w, h, color, alpha)
 	return make("Frame", parent, {
@@ -33,112 +45,190 @@ local function box(parent, x, y, w, h, color, alpha)
 	})
 end
 
-function HUD.rgb(c)
-	return Color3.fromRGB(c[1], c[2], c[3])
+-- a button that looks like a thick piece you can push down
+local function chunky(parent, name, str, x, y, w, h, color, textColor, size)
+	local base = outline(round(box(parent, x, y, w, h, color:Lerp(INK, 0.45)), 16), INK, 6)
+	base.Name = name .. "Base"
+	local face = round(text(base, str, 0, -12, w, h, size, textColor, nil, nil, "TextButton"), 16)
+	face.Name, face.BackgroundColor3, face.BackgroundTransparency, face.AutoButtonColor = name, color, 0, true
+	outline(face, INK, 6)
+	return face
 end
 
-function HUD.build(gui, config)
-	local ui = { scales = {} }
-	local function group(name, ax, ay, ox, oy, w, h)
-		local g = make("Frame", gui, {
+-- a real 3D model inside the menu
+function HUD.icon(parent, icons, id, x, y, size)
+	local v = make("ViewportFrame", parent, {
+		Name = "Icon" .. id, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1,
+		Ambient = rgb(170, 176, 190), LightColor = rgb(255, 250, 238), LightDirection = Vector3.new(-0.6, -1, 1.1),
+	})
+	local model = icons:FindFirstChild(id)
+	if model then
+		model:Clone().Parent = v
+	end
+	local cam = make("Camera", v, { FieldOfView = 34, CFrame = CFrame.lookAt(Vector3.new(2.6, 1.9, -8.8), Vector3.zero) })
+	v.CurrentCamera = cam
+	return v
+end
+
+function HUD.card(parent, config, icons, id, x, y)
+	local style = config.STYLES[id]
+	local rarity = config.RARITIES[style.rarity]
+	local color = HUD.rgb(rarity.color)
+	local W, H = 236, 336
+	local c = outline(round(make("Frame", parent, {
+		Name = "Card", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(W, H),
+		BackgroundColor3 = CREAM, BorderSizePixel = 0,
+	}), 16), INK, 6)
+	make("UIScale", c, { Scale = 1 })
+	local art = outline(round(box(c, 13, 13, W - 26, 200, Color3.new(1, 1, 1)), 10), INK, 4)
+	local light, keys = color:Lerp(Color3.new(1, 1, 1), 0.28), {}
+	for i = 0, 5 do -- diagonal jersey stripes
+		local shade = if i % 2 == 0 then color else light
+		table.insert(keys, ColorSequenceKeypoint.new(i / 6 + (if i == 0 then 0 else 0.002), shade))
+		table.insert(keys, ColorSequenceKeypoint.new((i + 1) / 6, shade))
+	end
+	make("UIGradient", art, { Color = ColorSequence.new(keys), Rotation = 32 })
+	HUD.icon(c, icons, id, 18, 6, 200)
+	local bar = outline(round(box(c, -10, 200, W + 20, 54, INK), 8), CREAM, 3)
+	bar.Rotation = -3
+	text(bar, string.upper(style.name), 0, 1, W + 20, 52, 40, CREAM)
+	text(c, string.upper(rarity.name), 0, 258, W, 26, 24, color:Lerp(INK, 0.15))
+	local info = text(c, style.info, 16, 282, W - 32, 46, 17, INK, BODY)
+	info.TextWrapped = true
+	return c
+end
+
+function HUD.build(gui, config, icons)
+	local ui = { scales = {}, match = {}, buttons = {} }
+	local function group(name, ax, ay, ox, oy, w, h, parent)
+		local g = make("Frame", parent or gui, {
 			Name = name, AnchorPoint = Vector2.new(ax, ay), Position = UDim2.new(ax, ox, ay, oy),
 			Size = UDim2.fromOffset(w, h), BackgroundTransparency = 1, BorderSizePixel = 0,
 		})
 		table.insert(ui.scales, make("UIScale", g, { Scale = 1 }))
 		return g
 	end
-	-- score
-	local top = group("Score", 0.5, 0, 0, 14, 560, 92)
-	local red = round(box(top, 0, 0, 200, 84, HUD.RED), 18)
-	local blue = round(box(top, 360, 0, 200, 84, HUD.BLUE), 18)
-	text(red, "RED", 14, 0, 90, 84, 30)
-	text(blue, "BLUE", 92, 0, 100, 84, 30)
-	ui.red, ui.blue = text(red, "0", 110, 0, 80, 84, 58), text(blue, "0", 10, 0, 80, 84, 58)
-	local mid = outline(round(box(top, 190, 0, 180, 92, DARK), 18), WHITE, 3)
-	ui.time = text(mid, "3:00", 0, 0, 180, 92, 48)
-
-	-- big message
-	local msg = group("Message", 0.5, 0.3, 0, 0, 1000, 150)
-	ui.message = text(msg, "", 0, 0, 1000, 100, 88)
-	make("UIStroke", ui.message, { Color = DARK, Thickness = 6 })
-	ui.sub = text(msg, "", 0, 100, 1000, 44, 32)
-	make("UIStroke", ui.sub, { Color = DARK, Thickness = 3 })
-
-	-- power card + charge bar
-	local pow = group("Power", 0.5, 1, 0, -20, 460, 132)
-	local bar = outline(round(box(pow, 30, 0, 400, 20, DARK, 0.2), 10), WHITE, 2)
-	ui.charge = round(box(bar, 0, 0, 400, 20, Color3.fromRGB(255, 200, 50)), 10)
-	ui.charge.Size = UDim2.fromScale(0, 1)
-	ui.chargeBar = bar
-	ui.card = outline(round(box(pow, 0, 34, 460, 92, DARK, 0.1), 18), WHITE, 3)
-	ui.cardStroke = ui.card:FindFirstChildOfClass("UIStroke")
-	ui.style = text(ui.card, "FLASH", 20, 8, 420, 42, 34)
-	ui.style.TextXAlignment = Enum.TextXAlignment.Left
-	ui.info = text(ui.card, "", 20, 50, 420, 30, 19, Color3.fromRGB(190, 200, 220))
-	ui.info.TextXAlignment = Enum.TextXAlignment.Left
-	ui.cool = text(ui.card, "READY", 300, 8, 142, 42, 26, Color3.fromRGB(110, 255, 140))
-	ui.cool.TextXAlignment = Enum.TextXAlignment.Right
-
-	-- action buttons (mouse, touch and keyboard)
-	local act = group("Actions", 1, 1, -24, -24, 360, 320)
-	local function round_button(name, key, x, y, d, color)
-		local b = outline(round(text(act, name, x, y, d, d, d * 0.17, WHITE, "TextButton"), d), WHITE, 3)
-		b.BackgroundColor3, b.BackgroundTransparency, b.AutoButtonColor = color, 0.15, true
-		text(b, key, 0, d * 0.62, d, 22, 16, Color3.fromRGB(225, 230, 245))
+	local function push(b)
+		table.insert(ui.buttons, b)
 		return b
 	end
-	ui.shoot = round_button("SHOOT", "HOLD CLICK", 200, 160, 156, Color3.fromRGB(240, 130, 20))
-	ui.pass = round_button("PASS", "E", 70, 200, 112, Color3.fromRGB(30, 160, 90))
-	ui.check = round_button("CHECK", "F", 110, 76, 112, Color3.fromRGB(200, 50, 60))
-	ui.power = round_button("POWER", "Q", 236, 26, 120, Color3.fromRGB(125, 60, 230))
 
-	-- spin button
-	local left = group("SpinButton", 0, 0.42, 20, 0, 190, 84)
-	ui.open = outline(round(text(left, "SPIN", 0, 0, 190, 84, 34, WHITE, "TextButton"), 20), WHITE, 3)
-	ui.open.BackgroundColor3, ui.open.BackgroundTransparency = Color3.fromRGB(150, 60, 240), 0
-	ui.badge = outline(round(text(left, "10", 150, -16, 54, 44, 24), 22), WHITE, 3)
-	ui.badge.BackgroundColor3, ui.badge.BackgroundTransparency = HUD.RED, 0
+	-- ------------------------------------------------ during a match
+	local top = group("Score", 0.5, 0, 0, 16, 640, 140)
+	local red = outline(round(box(top, 0, 20, 290, 92, RED), 14), INK, 6)
+	local blue = outline(round(box(top, 350, 20, 290, 92, BLUE), 14), INK, 6)
+	text(red, "RED", 22, 0, 110, 92, 46, CREAM, nil, "Left")
+	text(blue, "BLUE", 158, 0, 110, 92, 46, CREAM, nil, "Right")
+	ui.red, ui.blue = text(red, "0", 120, 0, 100, 92, 82, CREAM), text(blue, "0", 70, 0, 100, 92, 82, CREAM)
+	local clock = outline(round(box(top, 250, -4, 140, 140, INK), 70), CREAM, 5)
+	outline(round(box(clock, 14, 14, 112, 112, rgb(36, 48, 62)), 56), rgb(66, 80, 98), 3)
+	ui.time = text(clock, "3:00", 0, 2, 140, 136, 54, CREAM)
 
-	-- spin menu
-	local menu = group("SpinMenu", 0.5, 0.5, 0, 0, 940, 640)
+	local pow = group("PowerCard", 0.5, 1, 0, -26, 470, 150)
+	ui.chargeBar = outline(round(box(pow, 35, 0, 400, 24, INK), 12), INK, 5)
+	ui.charge = round(box(ui.chargeBar, 0, 0, 400, 24, GOLD), 12)
+	local card = outline(round(box(pow, 0, 44, 470, 104, CREAM), 16), INK, 6)
+	ui.powerArt = outline(round(box(card, 10, 10, 84, 84, GOLD), 10), INK, 4)
+	ui.powerIcon = box(ui.powerArt, 0, 0, 84, 84, GOLD, 1)
+	ui.style = text(card, "FLASH", 112, 10, 250, 46, 44, INK, nil, "Left")
+	ui.info = text(card, "", 112, 56, 340, 34, 21, rgb(74, 88, 104), BODY, "Left")
+	ui.cool = text(card, "READY", 340, 10, 112, 46, 36, rgb(36, 140, 84), nil, "Right")
+
+	local act = group("Actions", 1, 1, -28, -28, 400, 350)
+	local function puck(name, label, key, x, y, d, ring)
+		local b = round(text(act, label, x, y, d, d, d * 0.27, CREAM, nil, nil, "TextButton"), d)
+		b.Name, b.BackgroundColor3, b.BackgroundTransparency, b.AutoButtonColor = name, INK, 0, true
+		outline(b, ring, 8)
+		local pill = round(box(b, d / 2 - (#key * 6 + 12), d * 0.68, #key * 12 + 24, 28, CREAM), 8)
+		text(pill, key, 0, 0, #key * 12 + 24, 27, 19, INK, BODY)
+		return b
+	end
+	ui.shoot = puck("Shoot", "SHOOT", "HOLD CLICK", 218, 168, 172, GOLD)
+	ui.pass = puck("Pass", "PASS", "E", 70, 216, 124, rgb(60, 160, 104))
+	ui.check = puck("Check", "CHECK", "F", 112, 76, 124, RED)
+	ui.power = puck("Power", "POWER", "Q", 256, 20, 130, BLUE)
+	local out = group("LeaveGroup", 0, 1, 30, -34, 170, 62)
+	ui.leave = push(chunky(out, "Leave", "LEAVE", 0, 8, 160, 54, CREAM, INK, 32))
+	ui.match = { top, pow, act, out }
+
+	local msg = group("Message", 0.5, 0.26, 0, 0, 1200, 190)
+	ui.message = inkText(text(msg, "", 0, 0, 1200, 130, 124, CREAM), 9)
+	ui.sub = inkText(text(msg, "", 0, 128, 1200, 50, 38, GOLD), 5)
+
+	-- ------------------------------------------------ in the lobby
+	local lob = group("LobbyBar", 0.5, 1, 0, -44, 560, 190)
+	ui.lobby = lob
+	ui.play = push(chunky(lob, "Play", "PLAY", 80, 20, 400, 112, RED, CREAM, 88))
+	ui.playInfo = inkText(text(lob, "3 VS 3", 0, 144, 560, 40, 30, CREAM), 4)
+
+	local left = group("SpinButton", 0, 0.45, 30, 0, 190, 200)
+	ui.open = push(chunky(left, "OpenSpin", "", 0, 20, 170, 158, GOLD, INK, 50))
+	box(ui.open, 52, 24, 62, 84, INK).Rotation = -14 -- a little hand of cards
+	local mini = outline(round(box(ui.open, 58, 18, 62, 84, CREAM), 8), INK, 4)
+	mini.Rotation = 8
+	box(mini, 8, 8, 46, 42, RED)
+	box(mini, 8, 58, 46, 8, INK)
+	text(ui.open, "SPIN", 0, 102, 170, 54, 48)
+	ui.badge = outline(round(text(left, "10", 138, -6, 58, 58, 34, CREAM), 29), CREAM, 4)
+	ui.badge.BackgroundColor3, ui.badge.BackgroundTransparency = RED, 0
+
+	-- ------------------------------------------------ style draft (spin menu)
+	local menu = make("Frame", gui, { Name = "SpinMenu", Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(222, 237, 245), BorderSizePixel = 0, Visible = false, ZIndex = 10, Active = true })
 	ui.menu = menu
-	menu.Visible = false
-	menu.ZIndex = 5
-	local m = outline(round(box(menu, 0, 0, 940, 640, DARK, 0.03), 26), Color3.fromRGB(150, 60, 240), 5)
-	text(m, "SPIN FOR A STYLE", 0, 18, 940, 54, 44)
-	ui.close = round(text(m, "X", 866, 18, 54, 54, 30, WHITE, "TextButton"), 14)
-	ui.close.BackgroundColor3, ui.close.BackgroundTransparency = HUD.RED, 0
-	local reel = outline(round(box(m, 40, 92, 500, 250, Color3.fromRGB(30, 36, 60)), 20), WHITE, 4)
-	ui.reelStroke = reel:FindFirstChildOfClass("UIStroke")
-	ui.reel = text(reel, "FLASH", 0, 56, 500, 80, 62)
-	ui.reelRarity = text(reel, "COMMON", 0, 20, 500, 36, 24)
-	ui.reelInfo = text(reel, "", 20, 146, 460, 70, 22, Color3.fromRGB(200, 210, 230))
-	ui.reelInfo.TextWrapped = true
-	ui.spin = outline(round(text(m, "SPIN (10)", 40, 366, 500, 92, 42, WHITE, "TextButton"), 20), WHITE, 3)
-	ui.spin.BackgroundColor3, ui.spin.BackgroundTransparency = Color3.fromRGB(40, 180, 90), 0
-	ui.pity = text(m, "", 40, 466, 500, 30, 19, Color3.fromRGB(255, 196, 46))
-	local store = round(box(m, 40, 508, 500, 100, Color3.fromRGB(30, 36, 60)), 16)
-	text(store, "STORED STYLE", 20, 14, 260, 26, 17, Color3.fromRGB(170, 180, 205)).TextXAlignment = Enum.TextXAlignment.Left
-	ui.stored = text(store, "EMPTY", 20, 44, 270, 40, 30)
-	ui.stored.TextXAlignment = Enum.TextXAlignment.Left
-	ui.swap = round(text(store, "SWAP", 320, 18, 160, 64, 28, WHITE, "TextButton"), 14)
-	ui.swap.BackgroundColor3, ui.swap.BackgroundTransparency = HUD.BLUE, 0
-	-- the chances
-	local y = 92
+	local stage = group("Stage", 0.5, 0.5, 0, 0, 1920, 1080, menu)
+	-- rink paint
+	local pale, paleBlue = rgb(236, 158, 162), rgb(146, 180, 224)
+	box(stage, 300, -1000, 40, 3000, paleBlue)
+	box(stage, 1580, -1000, 40, 3000, paleBlue)
+	outline(round(box(stage, 560, 50, 800, 800, CREAM, 1), 400), pale, 16)
+	box(stage, 952, -1000, 16, 3000, pale)
+	for _, p in { { 120, 220, 9 }, { 1650, 660, -14 }, { 420, 690, 24 }, { 1380, 180, 18 }, { 1180, 900, -8 } } do
+		box(stage, p[1], p[2], 220, 4, Color3.new(1, 1, 1)).Rotation = p[3] -- skate marks
+	end
+	-- title
+	box(stage, 64, 128, 430, 18, RED).Rotation = -2
+	text(stage, "STYLE DRAFT", 70, 34, 700, 110, 112, INK, nil, "Left")
+	text(stage, "A new card replaces the style you use now.", 72, 156, 700, 36, 27, rgb(74, 88, 104), BODY, "Left")
+	local left_ = outline(round(box(stage, 1530, 34, 136, 136, INK), 68), rgb(66, 80, 98), 6)
+	ui.spins = text(left_, "10", 0, 4, 136, 92, 76, CREAM)
+	text(left_, "SPINS", 0, 84, 136, 32, 27, GOLD)
+	ui.close = push(chunky(stage, "Close", "X", 1740, 62, 96, 88, RED, CREAM, 60))
+
+	-- the cards slide along this strip
+	ui.strip = box(stage, 0, 460, 0, 0, CREAM, 1)
+	ui.strip.Name = "Strip"
+	for _, y in { 232, 656 } do -- pointers
+		local d = outline(round(box(stage, 939, y, 42, 42, GOLD), 6), INK, 6)
+		d.Rotation = 45
+	end
+	ui.headline = inkText(text(stage, "", 360, 84, 1200, 120, 112, GOLD), 9)
+
+	-- locker
+	local lock = outline(round(box(stage, 70, 770, 470, 240, CREAM), 18), INK, 6)
+	local tag = outline(round(box(lock, 24, -26, 170, 52, BLUE), 10), INK, 5)
+	text(tag, "LOCKER", 0, 0, 170, 52, 36, CREAM)
+	ui.lockerArt = outline(round(box(lock, 24, 48, 166, 166, rgb(222, 212, 190)), 12), INK, 4)
+	ui.lockerIcon = box(ui.lockerArt, 0, 0, 166, 166, CREAM, 1)
+	ui.stored = text(lock, "EMPTY", 210, 40, 246, 50, 42, INK, nil, "Left")
+	local hint = text(lock, "Keep one style safe here", 210, 86, 246, 32, 20, rgb(74, 88, 104), BODY, "Left")
+	hint.Name = "Hint"
+	ui.swap = push(chunky(lock, "Swap", "SWAP", 210, 146, 232, 68, BLUE, CREAM, 44))
+
+	-- spin button and guarantee
+	ui.spin = push(chunky(stage, "SpinNow", "SPIN", 660, 782, 600, 136, GOLD, INK, 104))
+	local bar = outline(round(box(stage, 660, 944, 600, 26, INK), 13), INK, 5)
+	ui.pityBar = round(box(bar, 0, 0, 600, 26, GOLD), 13)
+	ui.pity = text(stage, "", 610, 976, 700, 40, 25, INK, BODY)
+
+	-- chances
+	local odds = outline(round(box(stage, 1380, 770, 470, 240, CREAM), 18), INK, 6)
+	local tag2 = outline(round(box(odds, 24, -26, 190, 52, RED), 10), INK, 5)
+	text(tag2, "CHANCES", 0, 0, 190, 52, 36, CREAM)
 	for i, r in config.RARITIES do
-		local names = {}
-		for _, id in config.STYLE_ORDER do
-			if config.STYLES[id].rarity == i then
-				table.insert(names, config.STYLES[id].name)
-			end
-		end
-		local row = round(box(m, 570, y, 330, 94, Color3.fromRGB(30, 36, 60)), 14)
-		round(box(row, 0, 0, 10, 94, HUD.rgb(r.color)), 5)
-		text(row, string.upper(r.name), 26, 10, 200, 34, 24, HUD.rgb(r.color)).TextXAlignment = Enum.TextXAlignment.Left
-		text(row, `{r.chance}%`, 210, 10, 104, 34, 24).TextXAlignment = Enum.TextXAlignment.Right
-		local n = text(row, table.concat(names, ", "), 26, 46, 290, 36, 17, Color3.fromRGB(190, 200, 220))
-		n.TextXAlignment = Enum.TextXAlignment.Left
-		y += 104
+		local y = 38 + (i - 1) * 39
+		outline(round(box(odds, 26, y + 5, 24, 24, HUD.rgb(r.color)), 5), INK, 3)
+		text(odds, string.upper(r.name), 68, y, 250, 36, 32, INK, nil, "Left")
+		text(odds, `{r.chance}%`, 300, y, 144, 36, 32, INK, nil, "Right")
 	end
 	return ui
 end

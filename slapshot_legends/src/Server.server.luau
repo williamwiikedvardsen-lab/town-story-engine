@@ -13,7 +13,8 @@ local Sim = require(Shared.Sim)
 local Remotes = ReplicatedStorage.Remotes
 local State = ReplicatedStorage.State
 local PuckState = workspace.PuckState
-local COLORS = { Color3.fromRGB(220, 40, 50), Color3.fromRGB(35, 105, 235) }
+local Gear = require(Shared.Gear)
+local Teams = game:GetService("Teams")
 
 PhysicsService:RegisterCollisionGroup("Skaters")
 PhysicsService:CollisionGroupSetCollidable("Skaters", "Skaters", false)
@@ -177,25 +178,20 @@ local function place(e)
 	end
 end
 
-local function dress(model, team)
+local function dress(model, e, number)
 	for _, o in model:GetDescendants() do
 		if o:IsA("BasePart") then
 			o.CollisionGroup = "Skaters"
-			if o.Name:find("Torso") or o.Name:find("Arm") then
-				o.Color = COLORS[team]
-			end
-		elseif o:IsA("Shirt") or o:IsA("ShirtGraphic") then
-			o:Destroy()
-		elseif o:IsA("BodyColors") then
-			o.TorsoColor3, o.LeftArmColor3, o.RightArmColor3 = COLORS[team], COLORS[team], COLORS[team]
 		end
 	end
+	Gear.apply(model, e.team, number, { helmet = e.bot, goalie = e.goalie })
 end
 
-local function giveStick(model)
+local function giveStick(model, kind)
 	local root = model:WaitForChild("HumanoidRootPart", 5)
 	if root and not model:FindFirstChild("Stick") then
-		local stick = ServerStorage.Stick:Clone()
+		local stick = ServerStorage[kind or "Stick"]:Clone()
+		stick.Name = "Stick"
 		for _, p in stick:GetChildren() do
 			p.CFrame = root.CFrame * p.CFrame
 			p.Anchored = false
@@ -229,11 +225,11 @@ local function addBot(team, goalie)
 	model.Name = if goalie then "Goalie" else "Bot " .. botCount
 	local style = Spins.roll(Config, { pity = 0 }, math.random)
 	local e = sim:add(id, team, { bot = true, goalie = goalie, lane = if goalie then 0 else freeLane(team), style = style })
-	dress(model, team)
+	dress(model, e, if goalie then 1 else 10 + botCount * 7 % 89)
 	models[id] = model
 	place(e)
 	model.Parent = workspace.Bots
-	giveStick(model)
+	giveStick(model, if goalie then "GoalieStick" else "Stick")
 	local root = model.HumanoidRootPart
 	root:SetNetworkOwner(nil)
 	-- a hard hit should slide you, not make you fall over
@@ -289,24 +285,96 @@ local function fillBots()
 	end
 end
 
-local function onCharacter(player, character)
-	local id = "p" .. player.UserId
-	local e = sim.ents[id]
-	local humanoid = character:WaitForChild("Humanoid", 10)
-	if not e or not humanoid then
-		return
+local function humans()
+	return count(1, false) + count(2, false)
+end
+
+-- The boards in the stadium and in the lobby
+local boards = { Red = {}, Blue = {}, Time = {} }
+for _, o in workspace.Arena:GetDescendants() do
+	if o:IsA("TextLabel") and boards[o.Name] then
+		table.insert(boards[o.Name], o)
 	end
-	models[id] = character
+end
+local function board(name, value)
+	for _, l in boards[name] do
+		l.Text = value
+	end
+end
+local function topScorers()
+	local list = {}
+	for player, d in profiles do
+		table.insert(list, { name = player.DisplayName, goals = d.goals })
+	end
+	table.sort(list, function(a, b)
+		return a.goals > b.goals
+	end)
+	for _, o in workspace.Lobby.TopScorers:GetDescendants() do
+		local i = o:IsA("TextLabel") and tonumber(o.Name:match("^Row(%d)$"))
+		if i then
+			o.Text = if list[i] then `{i}.  {list[i].name}   {list[i].goals}` else `{i}.  ---`
+		end
+	end
+end
+
+local function suitUp(player, e)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or not character:FindFirstChild("HumanoidRootPart") then
+		return false
+	end
+	models[e.id] = character
 	humanoid.UseJumpPower = false
 	humanoid.JumpHeight = 0
-	character:SetAttribute("Team", e.team)
+	humanoid.Sit = false
+	dress(character, e, player.UserId % 98 + 2)
 	giveStick(character)
-	dress(character, e.team)
-	task.wait(0.2)
-	if sim.ents[id] == e and character.Parent then
-		place(e)
-		dress(character, e.team)
+	place(e)
+	return true
+end
+
+-- From the lobby onto the ice. wanted = 1, 2 or 0 (any team)
+local function enter(player, wanted)
+	local data = profiles[player]
+	if not data or player:GetAttribute("InMatch") or not player.Character or not player.Character:FindFirstChild("HumanoidRootPart") then
+		return
 	end
+	local a, b = count(1, false), count(2, false)
+	local team = if a <= b then 1 else 2
+	if (wanted == 1 or wanted == 2) and count(wanted, false) < Config.TEAM_SIZE and count(wanted, false) <= count(3 - wanted, false) then
+		team = wanted
+	end
+	if count(team, false) >= Config.TEAM_SIZE then
+		Remotes.Fx:FireClient(player, "Notice", "The match is full. Try again soon!")
+		return
+	end
+	local id = "p" .. player.UserId
+	-- a bot leaves first so there is a free starting place
+	for botId, e in sim.ents do
+		if e.team == team and e.bot and not e.goalie then
+			removeEnt(botId)
+			break
+		end
+	end
+	owners[id] = player
+	local e = sim:add(id, team, { style = data.style, lane = freeLane(team), absent = true })
+	player:SetAttribute("Team", team)
+	player:SetAttribute("PowerReadyAt", 0)
+	player:SetAttribute("InMatch", true)
+	player.Team = Teams:FindFirstChild(if team == 1 then "Red" else "Blue")
+	suitUp(player, e)
+	fillBots()
+end
+
+local function leave(player)
+	if not player:GetAttribute("InMatch") then
+		return
+	end
+	player:SetAttribute("InMatch", false)
+	player.Team = nil
+	removeEnt("p" .. player.UserId)
+	fillBots()
+	player:LoadCharacter() -- back to the lobby in your own clothes
 end
 
 local function join(player)
@@ -326,50 +394,64 @@ local function join(player)
 		v.Parent = stats
 	end
 	stats.Parent = player
-	local team = if count(1, false) <= count(2, false) then 1 else 2
-	local id = "p" .. player.UserId
-	owners[id] = player
-	-- make room first so the new player gets a free starting place
-	for botId, e in sim.ents do
-		if e.team == team and e.bot and not e.goalie then
-			removeEnt(botId)
-			break
-		end
-	end
-	sim:add(id, team, { style = data.style, lane = freeLane(team), absent = true })
-	player:SetAttribute("Team", team)
+	player:SetAttribute("InMatch", false)
 	player:SetAttribute("Style", data.style)
 	player:SetAttribute("PowerReadyAt", 0)
-	player.Team = game:GetService("Teams"):FindFirstChild(if team == 1 then "Red" else "Blue")
-	fillBots()
-	player.CharacterAdded:Connect(function(c)
-		onCharacter(player, c)
+	player.CharacterAdded:Connect(function(character)
+		-- somebody who resets during a match comes straight back onto the ice
+		character:WaitForChild("HumanoidRootPart", 10)
+		character:WaitForChild("Humanoid", 10)
+		task.wait(0.3)
+		local e = sim.ents["p" .. player.UserId]
+		if e and player.Character == character then
+			suitUp(player, e)
+		end
 	end)
-	player.CharacterAppearanceLoaded:Connect(function(c)
-		dress(c, team)
+	player.CharacterAppearanceLoaded:Connect(function(character)
+		local e = sim.ents["p" .. player.UserId]
+		if e and models[e.id] == character then
+			dress(character, e, player.UserId % 98 + 2)
+		end
 	end)
-	if player.Character then
-		task.spawn(onCharacter, player, player.Character)
-	end
 	sendProfile(player)
+	topScorers()
+end
+
+-- stand on a pad by the stadium gate to play
+local padTime = {}
+for i = 1, 3 do
+	local pad = workspace.Lobby["Pad" .. i]
+	pad.Touched:Connect(function(hit)
+		local player = hit.Parent and Players:GetPlayerFromCharacter(hit.Parent)
+		if player and os.clock() - (padTime[player] or 0) > 2 then
+			padTime[player] = os.clock()
+			enter(player, pad:GetAttribute("Team"))
+		end
+	end)
 end
 
 Players.PlayerRemoving:Connect(function(player)
 	save(player)
-	profiles[player], busy[player] = nil, nil
+	profiles[player], busy[player], padTime[player] = nil, nil, nil
 	removeEnt("p" .. player.UserId)
 	fillBots()
+	topScorers()
 end)
 
 Remotes.Action.OnServerEvent:Connect(function(player, what, ax, az)
+	if what == "Ready" then
+		sendProfile(player)
+	elseif what == "Play" then
+		enter(player, 0)
+	elseif what == "Leave" then
+		leave(player)
+	end
 	local id = "p" .. player.UserId
 	local e = sim.ents[id]
 	if not e then
 		return
 	end
-	if what == "Ready" then
-		sendProfile(player)
-	elseif what == "Charge" then
+	if what == "Charge" then
 		if sim:canAct(e) then
 			e.charging = sim.time
 		end
@@ -454,6 +536,14 @@ local function say(message, sub)
 	State:SetAttribute("Sub", sub or "")
 end
 
+local function showTime(t)
+	t = math.max(0, math.ceil(t))
+	if State:GetAttribute("Time") ~= t then
+		State:SetAttribute("Time", t)
+		board("Time", string.format("%d:%02d", t // 60, t % 60))
+	end
+end
+
 local function faceoff()
 	sim:reset()
 	sim.frozen = true
@@ -478,6 +568,8 @@ local score = { 0, 0 }
 local function showScore()
 	State:SetAttribute("Red", score[1])
 	State:SetAttribute("Blue", score[2])
+	board("Red", tostring(score[1]))
+	board("Blue", tostring(score[2]))
 end
 
 local function goalScored()
@@ -493,6 +585,7 @@ local function goalScored()
 		if player and profiles[player] then
 			profiles[player].goals += 1
 			player.leaderstats.Goals.Value += 1
+			topScorers()
 		end
 	end
 	Remotes.Fx:FireAllClients("Goal", Vector3.new(if team == 1 then Config.GOAL_X else -Config.GOAL_X, 0, 0), nil, team)
@@ -505,7 +598,10 @@ local function period(seconds, golden)
 	faceoff()
 	while left > 0 do
 		left -= task.wait()
-		State:SetAttribute("Time", math.max(0, math.ceil(left)))
+		showTime(left)
+		if humans() == 0 then
+			break
+		end
 		if scored then
 			goalScored()
 			if golden then
@@ -551,19 +647,42 @@ game:BindToClose(function()
 end)
 
 while true do
-	while #Players:GetPlayers() == 0 do
-		task.wait(1)
-	end
+	-- wait for somebody to walk onto the ice
+	sim.frozen = true
 	score = { 0, 0 }
 	showScore()
+	showTime(Config.MATCH_SECONDS)
+	say("")
+	State:SetAttribute("Phase", "Waiting")
+	while humans() == 0 do
+		task.wait(0.25)
+	end
+	for i = Config.WAIT_SECONDS, 1, -1 do
+		say("WARM UP", `Match starts in {i}`)
+		State:SetAttribute("Waiting", i)
+		task.wait(1)
+		if humans() == 0 then
+			break
+		end
+	end
+	State:SetAttribute("Waiting", 0)
+	if humans() == 0 then
+		continue
+	end
+	State:SetAttribute("Phase", "Playing")
 	period(Config.MATCH_SECONDS, false)
-	if score[1] == score[2] then
+	if score[1] == score[2] and humans() > 0 then
 		say("OVERTIME!", "Next goal wins")
 		task.wait(2.5)
 		period(Config.OVERTIME_SECONDS, true)
 	end
+	sim.frozen = true
+	if humans() == 0 then
+		continue
+	end
+	State:SetAttribute("Phase", "Over")
 	if score[1] == score[2] then
-		say("IT'S A TIE!", "New match soon")
+		say("IT'S A TIE!", "Back to the lobby...")
 	else
 		local winner = if score[1] > score[2] then 1 else 2
 		say(Config.TEAM_NAMES[winner] .. " WINS!", "Winners get +1 spin")
@@ -578,4 +697,7 @@ while true do
 		end
 	end
 	task.wait(6)
+	for _, player in Players:GetPlayers() do
+		task.spawn(leave, player)
+	end
 end

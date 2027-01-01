@@ -22,13 +22,14 @@ gui.Name = "SlapshotHUD"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-local ui = HUD.build(gui, Config)
+local Icons = ReplicatedStorage:WaitForChild("Icons")
+local ui = HUD.build(gui, Config, Icons)
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local function resize()
 	local v = camera.ViewportSize
 	for _, s in ui.scales do
-		s.Scale = math.clamp(math.min(v.Y / 1080, v.X / 1500), 0.4, 1.6)
+		s.Scale = math.clamp(math.min(v.Y / 1080, v.X / 1920), 0.34, 2)
 	end
 end
 camera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
@@ -36,6 +37,9 @@ resize()
 
 local function myDir()
 	return if player:GetAttribute("Team") == 2 then -1 else 1
+end
+local function playing()
+	return player:GetAttribute("InMatch") == true
 end
 local function myRoot()
 	return player.Character and player.Character:FindFirstChild("HumanoidRootPart")
@@ -92,10 +96,39 @@ if player.Character then
 	task.spawn(steady, player.Character)
 end
 
+-- the crowd jumps when somebody scores
+local fans = {}
+task.spawn(function()
+	for _, fan in workspace:WaitForChild("Crowd"):GetChildren() do
+		table.insert(fans, { model = fan, at = fan:GetPivot(), speed = 7 + math.random() * 5 })
+	end
+end)
+local cheering = 0
+local function cheer()
+	cheering = os.clock() + 2.8
+	while os.clock() < cheering do
+		for _, f in fans do
+			f.model:PivotTo(f.at + Vector3.new(0, math.abs(math.sin(os.clock() * f.speed)) * 1.1, 0))
+		end
+		task.wait()
+	end
+	for _, f in fans do
+		f.model:PivotTo(f.at)
+	end
+end
+
+local notice = 0
 local shake = 0
 Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, model)
 	if name == "Impulse" then
-		push(at)
+		task.spawn(push, at)
+	elseif name == "Notice" then
+		ui.playInfo.Text = at
+		notice = os.clock() + 3
+	elseif not playing() then
+		if name == "Goal" and os.clock() > cheering then
+			cheer()
+		end
 	elseif name == "Shot" or name == "OneTimer" then
 		sound("swordslash.wav", 0.6, if name == "OneTimer" then 1.3 else 0.9)
 		if extra then
@@ -119,6 +152,9 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, model)
 		sound("electronicpingshort.wav", 0.2, if name == "Post" then 1.6 else 0.6)
 	elseif name == "Goal" then
 		shake = 1.5
+		if os.clock() > cheering then
+			task.spawn(cheer)
+		end
 		local color = if team == 1 then HUD.RED else HUD.BLUE
 		for i = 1, 8 do
 			task.delay(i * 0.15, function()
@@ -189,7 +225,7 @@ local function aim()
 end
 
 local function chargeStart()
-	if not charging and not ui.menu.Visible then
+	if playing() and not charging and not ui.menu.Visible then
 		charging = os.clock()
 		Remotes.Action:FireServer("Charge")
 	end
@@ -203,7 +239,9 @@ local function chargeEnd()
 end
 local function act(what)
 	return function()
-		Remotes.Action:FireServer(what)
+		if playing() and not ui.menu.Visible then
+			Remotes.Action:FireServer(what)
+		end
 	end
 end
 
@@ -254,6 +292,10 @@ task.spawn(function()
 		return
 	end
 	RunService:BindToRenderStep("Glide", Enum.RenderPriority.Input.Value + 1, function(dt)
+		if not playing() then
+			glide = Vector3.zero
+			return
+		end
 		local m = controls:GetMoveVector()
 		local d = myDir()
 		local want = Vector3.new(-m.Z * d, 0, m.X * d)
@@ -295,6 +337,14 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 		ring.CFrame = CFrame.new(root.Position.X, 0.08, root.Position.Z) * CFrame.Angles(0, 0, math.pi / 2)
 		look = if look == Vector3.zero or (look - root.Position).Magnitude > 60 then root.Position else look:Lerp(root.Position, 1 - math.exp(-9 * dt))
 	end
+	ring.Transparency = if playing() then 0.5 else 1
+	if not playing() then
+		if camera.CameraType == Enum.CameraType.Scriptable then
+			camera.CameraType = Enum.CameraType.Custom
+			camera.FieldOfView = 70
+		end
+		return
+	end
 	local d = myDir()
 	local focus = Vector3.new(look.X, 0, look.Z)
 	shake *= math.exp(-6 * dt)
@@ -308,7 +358,7 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 	ui.chargeBar.Visible = c > 0
 	local wait = (player:GetAttribute("PowerReadyAt") or 0) - workspace:GetServerTimeNow()
 	ui.cool.Text = if wait > 0 then `{math.ceil(wait)}s` else "READY"
-	ui.cool.TextColor3 = if wait > 0 then Color3.fromRGB(255, 120, 120) else Color3.fromRGB(110, 255, 140)
+	ui.cool.TextColor3 = if wait > 0 then HUD.RED else Color3.fromRGB(36, 140, 84)
 end)
 
 -- bots swing their legs when they skate
@@ -321,7 +371,12 @@ RunService.Stepped:Connect(function(now)
 			local s = math.sin(now * 9) * 0.7 * k
 			local r, l = torso:FindFirstChild("Right Hip"), torso:FindFirstChild("Left Hip")
 			if r and l then
-				r.Transform, l.Transform = CFrame.Angles(s, 0, 0), CFrame.Angles(-s, 0, 0)
+				local wide = 0.13 * k -- push out to the sides like a real skater
+				r.Transform, l.Transform = CFrame.Angles(s, 0, wide), CFrame.Angles(-s, 0, -wide)
+				local hips = root:FindFirstChild("RootJoint")
+				if hips then
+					hips.Transform = CFrame.Angles(-0.12 - 0.2 * k, 0, 0.05 * k * math.sin(now * 9))
+				end
 			end
 		end
 	end
@@ -361,37 +416,125 @@ local function refresh()
 	local t = State:GetAttribute("Time") or 0
 	ui.red.Text, ui.blue.Text = tostring(State:GetAttribute("Red") or 0), tostring(State:GetAttribute("Blue") or 0)
 	ui.time.Text = string.format("%d:%02d", t // 60, t % 60)
-	ui.message.Text, ui.sub.Text = State:GetAttribute("Message") or "", State:GetAttribute("Sub") or ""
+	local on = playing()
+	ui.message.Text = if on then State:GetAttribute("Message") or "" else ""
+	ui.sub.Text = if on then State:GetAttribute("Sub") or "" else ""
+	for _, g in ui.match do
+		g.Visible = on
+	end
+	ui.lobby.Visible = not on
+	if os.clock() > notice then
+		local phase, waiting = State:GetAttribute("Phase"), State:GetAttribute("Waiting") or 0
+		ui.playInfo.Text = if waiting > 0 then `Match starts in {waiting}. Jump in!`
+			elseif phase == "Playing" then `Match going on: {ui.red.Text} - {ui.blue.Text}. Jump in!`
+			else "3 vs 3. Bots fill the empty places."
+	end
 end
 State.AttributeChanged:Connect(refresh)
+player:GetAttributeChangedSignal("InMatch"):Connect(refresh)
 refresh()
+ui.play.Activated:Connect(function()
+	Remotes.Action:FireServer("Play")
+end)
+ui.leave.Activated:Connect(function()
+	Remotes.Action:FireServer("Leave")
+end)
+
+-- buttons sink when you press them
+for _, b in ui.buttons do
+	local rest = b.Position
+	local down = rest + UDim2.fromOffset(0, 9)
+	b.InputBegan:Connect(function(input)
+		if isPress(input) then
+			b.Position = down
+		end
+	end)
+	b.InputEnded:Connect(function()
+		b.Position = rest
+	end)
+end
 
 local function showStyle()
 	local id = player:GetAttribute("Style") or "Flash"
 	local s = Config.STYLES[id]
 	ui.style.Text, ui.info.Text = string.upper(s.name), s.info
-	ui.style.TextColor3, ui.cardStroke.Color = POWER_COLORS[id], POWER_COLORS[id]
+	ui.powerArt.BackgroundColor3 = POWER_COLORS[id]
+	ui.powerIcon:ClearAllChildren()
+	HUD.icon(ui.powerIcon, Icons, id, 2, 2, 80)
 end
 
--- ---------------------------------------------------------------- spin menu
+-- ---------------------------------------------------------------- style draft
+local PITCH = HUD.PITCH
 local profile = nil
 local spinning = false
 local sure = false
-local function showReel(id)
-	local s = Config.STYLES[id]
-	ui.reel.Text, ui.reelInfo.Text = string.upper(s.name), s.info
-	ui.reelRarity.Text = string.upper(Config.RARITIES[s.rarity].name)
-	ui.reel.TextColor3, ui.reelRarity.TextColor3, ui.reelStroke.Color = POWER_COLORS[id], POWER_COLORS[id], POWER_COLORS[id]
+
+local function stripAt(index, nudge)
+	return UDim2.fromOffset(960 - index * PITCH + (nudge or 0), 460)
 end
+local function deal(ids) -- lay cards out on the strip
+	ui.strip:ClearAllChildren()
+	local cards = {}
+	for i, id in ids do
+		cards[i] = HUD.card(ui.strip, Config, Icons, id, i * PITCH, 0)
+	end
+	return cards
+end
+local function grow(card, size)
+	TweenService:Create(card:FindFirstChildOfClass("UIScale"), TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = size }):Play()
+	card.ZIndex = 5
+end
+local function randomStyle() -- the cards flying past use the real chances
+	local left = math.random() * 100
+	for i, r in Config.RARITIES do
+		left -= r.chance
+		if left < 0 or i == #Config.RARITIES then
+			local pool = {}
+			for _, id in Config.STYLE_ORDER do
+				if Config.STYLES[id].rarity == i then
+					table.insert(pool, id)
+				end
+			end
+			return pool[math.random(#pool)]
+		end
+	end
+	return "Flash"
+end
+
 local function showProfile()
-	if profile then
-		ui.badge.Text = tostring(profile.spins)
-		ui.spin.Text = if sure then "LOSE IT? CLICK AGAIN" else `SPIN ({profile.spins})`
-		ui.pity.Text = `Legendary or better guaranteed in {Config.PITY - profile.pity} spins`
-		ui.stored.Text = if profile.stored then string.upper(Config.STYLES[profile.stored].name) else "EMPTY"
-		showReel(profile.style)
+	if not profile then
+		return
+	end
+	ui.badge.Text, ui.spins.Text = tostring(profile.spins), tostring(profile.spins)
+	ui.spin.Text = if sure then "REPLACE IT?" elseif profile.spins < 1 then "NO SPINS" else "SPIN"
+	ui.spin.TextSize = if sure then 76 else 104
+	ui.pity.Text = `Legendary or better within {Config.PITY - profile.pity} spins`
+	ui.pityBar.Size = UDim2.fromScale(math.clamp(profile.pity / (Config.PITY - 1), 0.045, 1), 1)
+	ui.lockerIcon:ClearAllChildren()
+	if profile.stored then
+		ui.stored.Text = string.upper(Config.STYLES[profile.stored].name)
+		ui.lockerArt.BackgroundColor3 = POWER_COLORS[profile.stored]
+		HUD.icon(ui.lockerIcon, Icons, profile.stored, 3, 3, 160)
+	else
+		ui.stored.Text = "EMPTY"
+		ui.lockerArt.BackgroundColor3 = Color3.fromRGB(222, 212, 190)
 	end
 end
+local function showCurrent() -- your style in the middle, the others around it
+	local order, mine = {}, 1
+	for i, id in Config.STYLE_ORDER do
+		if id == profile.style then
+			mine = i
+		end
+	end
+	for i = -4, 4 do
+		table.insert(order, Config.STYLE_ORDER[(mine + i - 1) % #Config.STYLE_ORDER + 1])
+	end
+	local cards = deal(order)
+	ui.strip.Position = stripAt(5)
+	grow(cards[5], 1.18)
+end
+
 Remotes.Profile.OnClientEvent:Connect(function(data)
 	profile = data
 	if not spinning then
@@ -405,16 +548,27 @@ player:GetAttributeChangedSignal("Style"):Connect(function()
 end)
 showStyle()
 
-ui.open.Activated:Connect(function()
-	ui.menu.Visible = not ui.menu.Visible
-	sure = false
-	if not spinning then
-		showProfile()
+local function openMenu()
+	if profile and not ui.menu.Visible then
+		ui.menu.Visible = true
+		charging = nil
+		if not spinning then
+			sure = false
+			ui.headline.Text = ""
+			showProfile()
+			showCurrent()
+		end
 	end
-end)
+end
+ui.open.Activated:Connect(openMenu)
 ui.close.Activated:Connect(function()
 	ui.menu.Visible = false
 end)
+task.spawn(function()
+	local spot = workspace:WaitForChild("Lobby"):WaitForChild("StyleMachine"):WaitForChild("PromptSpot")
+	spot:WaitForChild("SpinPrompt").Triggered:Connect(openMenu)
+end)
+
 ui.spin.Activated:Connect(function()
 	if spinning or not profile or profile.spins < 1 then
 		return
@@ -426,28 +580,58 @@ ui.spin.Activated:Connect(function()
 	end
 	sure = false
 	spinning = true
+	ui.headline.Text = ""
 	local result = Remotes.Menu:InvokeServer("Spin")
 	if result then
-		ui.spin.Text = "SPINNING..."
-		for i = 1, 20 do
-			showReel(Config.STYLE_ORDER[math.random(#Config.STYLE_ORDER)])
-			sound("electronicpingshort.wav", 0.15, 1 + i * 0.04)
-			task.wait(0.03 + (i / 20) ^ 3 * 0.25)
-		end
 		profile = result
+		ui.spin.Text, ui.spin.TextSize = "...", 104
+		ui.badge.Text, ui.spins.Text = tostring(result.spins), tostring(result.spins)
+		local ids = {}
+		for i = 1, 36 do
+			ids[i] = randomStyle()
+		end
+		ids[32] = result.style
+		local cards = deal(ids)
+		ui.strip.Position = stripAt(4)
+		local stop = math.random(-70, 70)
+		TweenService:Create(ui.strip, TweenInfo.new(4.6, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Position = stripAt(32, stop) }):Play()
+		local started, seen = os.clock(), 4
+		while os.clock() - started < 4.75 do
+			local now = math.floor((960 - ui.strip.Position.X.Offset) / PITCH + 0.5)
+			if now ~= seen then
+				seen = now
+				sound("electronicpingshort.wav", 0.12, 1.5)
+			end
+			task.wait()
+		end
+		TweenService:Create(ui.strip, TweenInfo.new(0.25), { Position = stripAt(32) }):Play()
+		task.wait(0.3)
+		ui.strip.Position = stripAt(32)
+		grow(cards[32], 1.3)
+		local s = Config.STYLES[result.style]
+		ui.headline.Text = string.upper(Config.RARITIES[s.rarity].name) .. "!"
+		ui.headline.TextColor3 = if s.rarity == 1 then HUD.CREAM else POWER_COLORS[result.style]
 		sound("unsheath.wav", 0.6, 1)
+		if s.rarity >= 4 then
+			for i = 1, 5 do
+				sound("electronicpingshort.wav", 0.4, 0.8 + i * 0.2)
+				task.wait(0.1)
+			end
+		end
 	end
 	spinning = false
 	showProfile()
 	showStyle()
 end)
 ui.swap.Activated:Connect(function()
-	if not spinning then
+	if not spinning and profile then
 		sure = false
 		local result = Remotes.Menu:InvokeServer("Swap")
 		if result then
 			profile = result
+			ui.headline.Text = ""
 			showProfile()
+			showCurrent()
 		end
 	end
 end)

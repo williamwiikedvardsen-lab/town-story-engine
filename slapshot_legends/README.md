@@ -1,8 +1,8 @@
 # Slapshot Legends 🏒
 
-Et Roblox-spill: 3 mot 3 ishockey med superkrefter.
+Et Roblox-spill: 3 mot 3 ishockey med superkrefter, og en vinterby som lobby.
 
-**Spille:** åpne `SlapshotLegends.rbxl` i Roblox Studio og trykk **Play**.
+**Spille:** åpne `SlapshotLegends.rbxl` i Roblox Studio og trykk **Play**. Du starter i lobbyen: trykk **PLAY**, eller gå på en av platene foran stadion.
 
 | Knapp | Gjør |
 |---|---|
@@ -13,6 +13,8 @@ Et Roblox-spill: 3 mot 3 ishockey med superkrefter.
 | Q | Superkraft |
 
 **Endre tall** (fart, sjanser, kamptid): `ReplicatedStorage > Shared > Config` i Studio, eller `src/Config.luau` her.
+
+**Kodefiler:** `Sim` (hockeyreglene), `Server` (kamper, lobby, lagring), `Client` (kamera, knapper, effekter), `HUD` (alt på skjermen), `Gear` (hockeyutstyr), `tools/build` (modellene og banen).
 
 Bygge og teste med [Lune](https://github.com/lune-org/lune), fra denne mappen:
 
