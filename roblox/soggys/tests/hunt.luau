@@ -18,6 +18,7 @@ local function state() return soggy:GetAttribute("State") end
 local function feet() return soggy.CFrame.Position end
 
 -- paths
+Nav.gate(true)
 local clock, longest, missing = os.clock(), 0, 0
 for i = 1, 60 do
 	local a, b = Nav.spots[(i * 977) % #Nav.spots + 1], Nav.spots[(i * 3331) % #Nav.spots + 1]
@@ -29,6 +30,8 @@ for i = 1, 60 do
 	end
 end
 check("he can get from anywhere to anywhere", missing == 0, string.format("slowest path %.1f ms, average %.1f ms", longest * 1000, (os.clock() - clock) / 60 * 1000))
+
+Nav.gate(false)
 
 -- the slide goes smoothly down, without jumps
 local jump, lowest = 0, math.huge

@@ -45,12 +45,28 @@ for _, s in layout.solids do
 	local part = ghost(s.kind, kinds[s.kind], vector(s.size), CFrame.new(vector(s.at)) * CFrame.Angles(0, math.rad(s.turn[2]), 0) * CFrame.Angles(math.rad(s.turn[1]), 0, 0))
 	part.CanCollide, part.CanQuery = true, true
 end
+-- two more that the game can switch off: the gate to the wave pool, and the grate in the crocodile's mouth
+local gate, mouth = layout.gate, layout.wave.mouth
+for name, box in {
+	GateSolid = { Vector3.new(gate[2] - gate[1], 11.5, 1), Vector3.new((gate[1] + gate[2]) / 2, 5.75, gate[3]) },
+	GrateSolid = { Vector3.new(mouth[2] - mouth[1], 20, 1), Vector3.new((mouth[1] + mouth[2]) / 2, -4, mouth[3] + 0.5) },
+} do
+	local part = ghost(name, kinds.Wall, box[1], CFrame.new(box[2]))
+	part.CanCollide, part.CanQuery = true, true
+end
 add("SpawnLocation", "Start", workspace, { Size = Vector3.new(14, 0.2, 8), CFrame = CFrame.new(-77, 0.1, 0) * CFrame.Angles(0, math.rad(-90), 0), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, Duration = 0, Neutral = true })
 
 -- Soggy: only his place. The client draws the rest.
 local soggy = ghost("Soggy", workspace, Vector3.one, CFrame.new(-16, -2, 0) * CFrame.Angles(0, math.rad(90), 0))
 soggy:SetAttribute("State", "Statue")
 soggy:SetAttribute("Target", 0)
+
+-- Chomps: the same. And the swim ring on the island.
+local chomps = ghost("Chomps", workspace, Vector3.one, CFrame.new(20, layout.wave.water, -165))
+chomps:SetAttribute("State", "Sleep")
+chomps:SetAttribute("Target", 0)
+local ring = ghost("RingSpot", workspace, Vector3.one, CFrame.new(vector(layout.wave.ring) + Vector3.new(0, 2.6, 1)))
+add("ProximityPrompt", "RingPrompt", ring, { ActionText = "Take", ObjectText = "", HoldDuration = 0.25, MaxActivationDistance = 8, RequiresLineOfSight = false, KeyboardKeyCode = Enum.KeyCode.E })
 
 -- cabins to hide in
 local hides = add("Folder", "Hides", workspace)
@@ -67,6 +83,7 @@ for i, l in layout.lamps do
 	local at = CFrame.new(l[1], 0, l[2]) * CFrame.Angles(0, math.rad(l[3]), 0) * CFrame.new(0, 15, -3.2)
 	local post = ghost("Lamp" .. i, lights, Vector3.new(0.5, 0.5, 0.5), CFrame.new(at.Position))
 	post:SetAttribute("Lamp", i)
+	post:SetAttribute("Hour", if l[2] < layout.gate[3] then 1 else 0) -- the lamps by the wave pool turn on at one o'clock
 	add("SpotLight", "Light", post, { Face = Enum.NormalId.Bottom, Angle = 118, Range = 38, Brightness = 5, Color = Color3.fromRGB(255, 190, 112), Shadows = true })
 	local a = add("Attachment", "A", post, { CFrame = CFrame.new(0, -0.1, 0) })
 	local b = add("Attachment", "B", post, { CFrame = CFrame.new(0, -14, 0) })
@@ -75,6 +92,14 @@ end
 for name, s in { SignTop = { 31, { 80, 255, 225 }, 3.2 }, SignBottom = { 22, { 255, 80, 125 }, 2 } } do
 	local sign = ghost(name, lights, Vector3.one, CFrame.new(72, s[1], 31))
 	add("PointLight", "Light", sign, { Range = 56, Brightness = s[3], Color = Color3.fromRGB(s[2][1], s[2][2], s[2][3]) })
+end
+for name, l in {
+	ClockSouth = { Vector3.new(2, 20.8, gate[3] + 5), 15, 1.5, 0 }, ClockNorth = { Vector3.new(2, 20.8, gate[3] - 5), 15, 1.5, 0 },
+	RingLight = { vector(layout.wave.ring) + Vector3.new(0, 8.5, 1.5), 20, 1.6, 1 },
+} do
+	local spot = ghost(name, lights, Vector3.one, CFrame.new(l[1]))
+	spot:SetAttribute("Hour", l[4])
+	add("PointLight", "Light", spot, { Range = l[2], Brightness = l[3], Color = Color3.fromRGB(255, 214, 150) })
 end
 
 -- low mist in the pool and drifting fog on the deck
@@ -89,6 +114,12 @@ local function mist(name, size, at, rate, big, clear)
 end
 mist("PoolMist", Vector3.new(74, 1, 46), Vector3.new(-4, -6.5, 0), 9, 13, 0.9)
 mist("DeckMist", Vector3.new(160, 1, 120), Vector3.new(-4, 1.5, -6), 9, 18, 0.94)
+mist("BayMist", Vector3.new(80, 1, 76), Vector3.new(2, layout.wave.water + 1, -144), 9, 14, 0.91)
+local bubbles = ghost("Bubbles", workspace, Vector3.new(4, 0.2, 4), CFrame.new(0, -50, 0))
+add("ParticleEmitter", "Foam", bubbles, {
+	Texture = "rbxasset://textures/particles/smoke_main.dds", Enabled = false, Rate = 45, Lifetime = NumberRange.new(0.3, 0.8), Speed = NumberRange.new(0.5, 2.5), SpreadAngle = roblox.Vector2.new(60, 60),
+	Size = NumberSequence.new(0.5, 1.2), Color = ColorSequence.new(Color3.fromRGB(200, 220, 200)), Transparency = NumberSequence.new(0.3, 1), LightInfluence = 1,
+})
 local drops = ghost("Splash", workspace, Vector3.new(5, 0.2, 5), CFrame.new(0, -50, 0))
 add("ParticleEmitter", "Drops", drops, {
 	Texture = "rbxasset://textures/particles/smoke_main.dds", Enabled = false, Lifetime = NumberRange.new(0.5, 1.1), Speed = NumberRange.new(12, 26), SpreadAngle = roblox.Vector2.new(38, 38),
@@ -98,7 +129,7 @@ add("ParticleEmitter", "Drops", drops, {
 -- shared things
 local storage = game:GetService("ReplicatedStorage")
 local map = {}
-for _, key in { "path", "patrol", "cabins", "lamps", "joints", "places", "walk", "water", "pool", "tube", "top" } do
+for _, key in { "path", "patrol", "cabins", "lamps", "joints", "places", "walk", "water", "pool", "tube", "top", "patrolWave", "gate", "wave" } do
 	map[key] = layout[key]
 end
 local packed = serde.encode("json", map)
@@ -106,7 +137,7 @@ assert(#packed < 199000, "the map text is too long for one StringValue")
 add("StringValue", "Map", storage, { Value = packed })
 env.scripts("src/shared", add("Folder", "Shared", storage))
 local remotes = add("Folder", "Remotes", storage)
-for _, name in { "Torch", "Leave", "Caught" } do
+for _, name in { "Torch", "Leave", "Caught", "Escaped" } do
 	add("RemoteEvent", name, remotes)
 end
 local folder = add("Folder", "Models", storage)
@@ -117,14 +148,10 @@ for name, m in models do
 	data:SetAttribute("Points", m.points)
 	data:SetAttribute("Triangles", m.triangles)
 	data:SetAttribute("Material", m.material)
-	if m.joint then
-		data:SetAttribute("Joint", m.joint)
-	end
-	if m.copies then
-		data:SetAttribute("Copies", true)
-	end
-	if m.held then
-		data:SetAttribute("Held", true)
+	for key, name in { joint = "Joint", who = "Who", copies = "Copies", held = "Held", moves = "Moves", floats = "Floats", ending = "Ending" } do
+		if m[key] then
+			data:SetAttribute(name, m[key])
+		end
 	end
 	pages(m.data, data)
 end

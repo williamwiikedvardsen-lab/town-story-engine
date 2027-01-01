@@ -28,18 +28,23 @@ end
 
 function env.runner(globals)
 	local loaded = {}
-	local function run(object)
+	local run
+	local function once(other) -- like in Roblox, every module runs only once
+		local name = other:GetFullName()
+		if loaded[name] == nil then
+			loaded[name] = run(other)
+		end
+		return loaded[name]
+	end
+	function run(object)
 		local environment = table.clone(globals)
 		environment.script = object
-		environment.require = function(other)
-			if loaded[other] == nil then
-				loaded[other] = run(other)
-			end
-			return loaded[other]
-		end
+		environment.require = once
 		return luau.load(object.Source, { debugName = object.Name, environment = environment })()
 	end
-	return run
+	return function(object, module)
+		return if module then once(object) else run(object)
+	end
 end
 
 function env.shared()

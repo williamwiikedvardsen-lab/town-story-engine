@@ -13,12 +13,20 @@ local EYES = Vector3.new(0, 8, 0)
 
 -- world.people() gives a list of { player, at, moving, hidden, torch, safe }. world.clear(a, b) says if nothing is in the way.
 function Hunter.new(root, world, random)
-	local self = setmetatable({ root = root, world = world, random = random, clock = 0, path = {}, step = 1, heading = 0, heat = 0, lonely = 0 }, Hunter)
+	local self = setmetatable({ root = root, world = world, random = random }, Hunter)
+	self:reset()
+	return self
+end
+
+-- A new night: back on the podium, as if nothing happened.
+function Hunter:reset()
+	self.clock, self.hour, self.heat, self.lonely, self.heading = 0, 0, 0, 0, 0
+	self.path, self.step, self.people = {}, 1, {}
+	self.pause, self.stare, self.arrived, self.found, self.places = nil, nil, false, false, {}
 	self.at = Layout.podium.Position
 	self:face(Layout.podium.LookVector, 1)
 	self:set("Statue")
 	self:show()
-	return self
 end
 
 function Hunter:set(state, player)
@@ -100,7 +108,11 @@ end
 function Hunter:wander(away)
 	local best, score = nil, -math.huge
 	local ideal = math.max(0, 45 - (self.clock - self.lonely) * 0.8)
-	for _, place in Layout.patrol do
+	local places = Layout.patrol
+	if self.hour >= 1 then -- the gate is open
+		places = table.move(Layout.patrolWave, 1, #Layout.patrolWave, #places + 1, table.clone(places))
+	end
+	for _, place in places do
 		local near = math.huge
 		for _, person in self.people do
 			near = math.min(near, (person.at - place).Magnitude)
@@ -127,7 +139,7 @@ function Hunter:lookAround(at)
 	for _, cabin in Layout.cabins do
 		local door = (cabin * CFrame.new(0, 0, -6.5)).Position
 		local far = (door - at).Magnitude
-		if far < gap then
+		if far < gap and Layout.zone(door) == Layout.zone(at) then
 			closest, gap = { door, cabin.Position }, far
 		end
 	end
@@ -141,7 +153,7 @@ end
 
 function Hunter:catch(player)
 	self:set("Catch", player)
-	self.world.catch(player)
+	self.world.catch(player, "Soggy")
 end
 
 local act = {}
@@ -173,7 +185,7 @@ function act.Patrol(self, dt)
 	if self.pause and self.pause > self.clock then
 		return
 	end
-	if #self.path == 0 or self:walk(Config.Walk, dt) then
+	if #self.path == 0 or self:walk(Config.Walk + self.hour * Config.PerHour, dt) then
 		if #self.path > 0 then
 			self.pause = self.clock + 1 + self.random:NextNumber() * 2.5
 		end
@@ -191,7 +203,7 @@ function act.Search(self, dt)
 		end
 		return
 	end
-	if #self.path == 0 or self:walk(Config.Search, dt) then
+	if #self.path == 0 or self:walk(Config.Search + self.hour * Config.PerHour, dt) then
 		if self.arrived then
 			self.arrived = false
 			self.pause = self.clock + (if self.stare then 3.2 else 1.6)
@@ -260,7 +272,7 @@ function act.Chase(self, dt)
 		self.replan = self.clock + 0.25
 		self:go(self.seen)
 	end
-	local speed = math.min(Config.ChaseMost, Config.Chase + (self.clock - self.since) * Config.ChaseGain)
+	local speed = math.min(Config.ChaseMost, Config.Chase + (self.clock - self.since) * Config.ChaseGain) + self.hour * Config.PerHour
 	local stopped = self:walk(speed, dt)
 	local gap = person.at - self.at
 	local flat = Vector3.new(gap.X, 0, gap.Z).Magnitude

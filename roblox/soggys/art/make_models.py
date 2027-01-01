@@ -13,9 +13,11 @@ sys.path.insert(0, HERE)
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
+import chomps  # noqa: E402
 import draw  # noqa: E402
 import park  # noqa: E402
 import soggy  # noqa: E402
+import wave  # noqa: E402
 from kit import rot  # noqa: E402
 
 
@@ -58,43 +60,55 @@ def pack(v, f, c):
 def main():
     draw.start()
     models, places, solids = park.build()
-    duck = soggy.build()
+    mascots = {"Soggy": soggy.build(), "Chomps": chomps.build()}
 
     objects, arrays = {}, {}
     for name, (mat, mesh, opts) in models.items():
         arrays[name] = mesh.arrays()
         spot = next((p for p in places if p["name"] == name), None) if opts.get("only_copies") else None
         objects[name] = draw.place(name, arrays[name], mat, rot(0, spot["turn"], 0) if spot else None, spot["at"] if spot else (0, 0, 0))
+    for name, obj in objects.items():  # things that move or are far away don't darken the rest
+        opts = models[name][2]
+        far = (0, 400, 0) if opts.get("ending") else (600 + 40 * list(objects).index(name), 0, 0) if any(opts.get(k) for k in ("moves", "floats", "held")) else (0, 0, 0)
+        obj.location = far
     park_shade = bake_shadows({n: o for n, o in objects.items() if models[n][0] != "Neon"})
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    objects = {}
-    for name, (joint, mat, mesh) in duck.items():
-        arrays[name] = mesh.arrays()
-        objects[name] = draw.place(name, arrays[name], mat)
-    duck_shade = bake_shadows({n: o for n, o in objects.items() if duck[n][1] != "Neon"})
+    pieces = {}
+    for who, body in mascots.items():
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        objects = {}
+        for name, (joint, mat, mesh) in body.items():
+            pieces[name] = (who, joint, mat)
+            arrays[name] = mesh.arrays()
+            objects[name] = draw.place(name, arrays[name], mat)
+        park_shade.update(bake_shadows({n: o for n, o in objects.items() if body[n][1] != "Neon"}))
 
     out = {}
     for name, (v, f, c) in arrays.items():
         assert len(v) < 60000 and len(f) < 20000, (name, len(v), len(f))
-        shade = park_shade.get(name, duck_shade.get(name))
+        shade = park_shade.get(name)
         if shade is not None:
             c = c * (0.4 + 0.6 * np.clip(shade * 1.15, 0, 1))[:, None]
         if name in models and models[name][2].get("two"):
             v, f, c = both_sides(v, f, c)
         out[name] = pack(v, f, c)
-        if name in duck:
-            out[name].update(joint=duck[name][0], material=duck[name][1])
+        if name in pieces:
+            who, joint, mat = pieces[name]
+            out[name].update(who=who, joint=joint, material=mat)
         else:
             mat, _, opts = models[name]
-            out[name].update(material=mat, held=bool(opts.get("held")), copies=bool(opts.get("only_copies")))
+            out[name].update(material=mat, **{k: True for k in ("held", "moves", "floats", "ending") if opts.get(k)})
+            if opts.get("only_copies"):
+                out[name]["copies"] = True
     with open(os.path.join(HERE, "models.json"), "w") as file:
         json.dump(out, file)
     layout = {
         "solids": solids, "places": places, "path": park.PATH.round(3).tolist(), "tube": park.TUBE, "water": park.WATER,
-        "pool": park.POOL, "patrol": park.PATROL, "cabins": park.CABINS, "lamps": park.LAMPS, "top": park.TOP,
+        "pool": park.POOL, "patrol": park.PATROL, "patrolWave": park.PATROL_WAVE, "cabins": park.CABINS, "lamps": park.LAMPS, "top": park.TOP,
         "bounds": [park.WEST, park.EAST, park.NORTH, park.SOUTH],
+        "gate": [*park.GATE, park.NORTH],
+        "wave": {"x": [wave.X0, wave.X1], "z": [park.FAR, wave.BEACH], "deep": wave.DEEP, "bottom": wave.BOTTOM, "water": wave.WATER, "island": wave.ISLAND, "mouth": wave.MOUTH, "ring": wave.RING},
         "walk": [n for spot in park.walkable((-76, 0, 0)) for n in spot],
-        "joints": {k: {"parent": p, "at": list(at)} for k, (p, at) in soggy.JOINTS.items()},
+        "joints": {who: {k: {"parent": p, "at": list(at)} for k, (p, at) in m.JOINTS.items()} for who, m in (("Soggy", soggy), ("Chomps", chomps))},
     }
     with open(os.path.join(HERE, "layout.json"), "w") as file:
         json.dump(layout, file, default=float)

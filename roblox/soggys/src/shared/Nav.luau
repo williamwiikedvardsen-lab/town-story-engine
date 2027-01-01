@@ -48,6 +48,18 @@ do
 end
 Nav.spots = spots
 
+-- While the gate to the wave pool is closed, nobody walks through it.
+local doorway, shut = {}, true
+for spot, p in spots do
+	local gate = Layout.gate
+	if math.abs(p.Z - gate.z) < 3 and p.X > gate.x0 - 1 and p.X < gate.x1 + 1 then
+		doorway[spot] = true
+	end
+end
+function Nav.gate(open)
+	shut = not open
+end
+
 -- The closest spot to a place. Being on the wrong floor counts a lot.
 function Nav.nearest(at)
 	local cx, cz = math.round(at.X / CELL) * CELL, math.round(at.Z / CELL) * CELL
@@ -130,9 +142,9 @@ function Nav.path(from, to)
 			done[now] = true
 			for _, link in links[now] do
 				local other, more = link[1], cost[now] + link[2]
-				if not done[other] and more < (cost[other] or math.huge) then
+				if not done[other] and not (shut and doorway[other]) and more < (cost[other] or math.huge) then
 					cost[other], came[other] = more, now
-					score[other] = more + (spots[other] - target).Magnitude
+					score[other] = more + (spots[other] - target).Magnitude * 1.25 -- a bit greedy, which is much faster
 					size += 1
 					heap[size] = other
 					local j = size

@@ -116,6 +116,18 @@ method("Model", "PivotTo", function(model, at) model:FindFirstChild("HumanoidRoo
 local input = game:GetService("UserInputService")
 input.TouchEnabled, input.MouseEnabled, input.KeyboardEnabled = false, true, true
 method("HttpService", "JSONDecode", function(_, text) return serde.decode("json", text) end)
+method("Lighting", "GetSunDirection", function(lighting) return Vector3.new(1, (lighting.ClockTime - 6) * 0.26, 0.2).Unit end)
+fake.saved = {} -- what the game saves for its players
+method("DataStoreService", "GetDataStore", function()
+	local store = {}
+	function store:GetAsync(key)
+		return fake.saved[key]
+	end
+	function store:UpdateAsync(key, change)
+		fake.saved[key] = change(fake.saved[key])
+	end
+	return store
+end)
 method("StarterGui", "SetCoreGuiEnabled", function() end)
 method("Humanoid", "ChangeState", function() end)
 method("Humanoid", "SetStateEnabled", function() end)
@@ -163,7 +175,7 @@ method("Workspace", "Raycast", function(_, from, move, params)
 					end
 				end
 				-- like Roblox, a ray that starts inside a box does not hit that box
-				if not inside and near <= out and near >= 0 and near < best then
+				if not inside and near <= out and near >= 0 and near < best and part.CanQuery then
 					best, found = near, part
 				end
 			end
@@ -371,8 +383,8 @@ end
 function fake.client()
 	spawn(function() clientRun(game:GetService("StarterPlayer"):FindFirstChild("StarterPlayerScripts"):FindFirstChild("Main")) end)
 end
-function fake.module(name)
-	return serverRun(game:GetService("ReplicatedStorage").Shared:FindFirstChild(name))
+function fake.module(name) -- the same copy the server uses
+	return serverRun(game:GetService("ReplicatedStorage").Shared:FindFirstChild(name), true)
 end
 
 -- ---------- players ----------
@@ -432,6 +444,47 @@ local function fall(player, dt)
 	end
 	root.AssemblyLinearVelocity = v
 	fake.place(player, at)
+end
+
+function fake.leave(player)
+	table.remove(list, table.find(list, player))
+	fake.fire(players, "PlayerRemoving", player)
+end
+
+-- Swims a player through the wave pool, around the island, at their real speed. careful: they lie still when he comes close.
+function fake.swimmer(player, goal, careful, fast)
+	local pool = fake.module("Layout").wave
+	local chomps = workspace.Chomps
+	local trip = { done = false, still = 0 }
+	function trip.step(dt)
+		local root = player.Character:FindFirstChild("HumanoidRootPart")
+		local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+		if trip.done or root.Anchored then
+			return
+		end
+		local at = root.CFrame.Position
+		local gap = Vector3.new(goal.X - at.X, 0, goal.Z - at.Z)
+		local his = chomps.CFrame.Position - at
+		local state = chomps:GetAttribute("State")
+		local near = Vector3.new(his.X, 0, his.Z).Magnitude
+		if careful and state ~= "Dive" and state ~= "Lunge" and state ~= "Sink" and near < (if state == "Drift" then 22 else 42) and at.Z < -107 and at.Z > -178 then
+			trip.still = 1.2
+		end
+		trip.still -= dt
+		local speed = if trip.still > 0 then 0 elseif at.Z < -106 then fake.module("Config").Player[if fast then "SwimFast" else "Swim"] else humanoid.WalkSpeed
+		local move = if gap.Magnitude > 0.1 then gap.Unit * math.min(speed * dt, gap.Magnitude) else Vector3.zero
+		local depth = math.clamp((-92 - at.Z) / 50, 0, 1) * -14
+		local hill = math.max(depth, -1 - math.max(0, Vector3.new(at.X - pool.island.X, 0, at.Z - pool.island.Z).Magnitude - 6) * 0.8)
+		local y = math.max(hill + 3, pool.water + 0.2)
+		fake.walking = true
+		fake.place(player, Vector3.new(at.X + move.X, y, at.Z + move.Z), move)
+		root.AssemblyLinearVelocity = move / dt
+		trip.done = gap.Magnitude < 1
+		if trip.done then
+			root.AssemblyLinearVelocity = Vector3.zero
+		end
+	end
+	return trip
 end
 
 -- Moves the pretend clock. each(dt) runs every frame, before the game does.

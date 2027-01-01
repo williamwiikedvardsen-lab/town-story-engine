@@ -5,7 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
 
-local Mood = { fear = 0 }
+local Mood = { fear = 0, hour = 0, power = 1 }
 local lamps, signs, sounds = {}, {}, {}
 local color = Lighting:WaitForChild("Color")
 
@@ -23,19 +23,19 @@ end
 -- bulbs[i] belongs to lamp i. sign is the two glowing words.
 function Mood.start(bulbs, words)
 	for i, post in workspace:WaitForChild("Lights"):GetChildren() do
-		local number = post:GetAttribute("Lamp")
+		local number, hour = post:GetAttribute("Lamp"), post:GetAttribute("Hour") or 0
 		if number then
 			local bulb = bulbs[number]
-			table.insert(lamps, { light = post.Light, cone = post.Cone, at = post.Position, bulb = bulb, warm = bulb and bulb.Color, seed = number * 13.7, tired = number % 3 == 2, power = post.Light.Brightness })
+			table.insert(lamps, { light = post.Light, cone = post.Cone, at = post.Position, bulb = bulb, warm = bulb and bulb.Color, seed = number * 13.7, tired = number % 3 == 2, power = post.Light.Brightness, hour = hour })
 		else
 			local mesh = words[post.Name]
-			table.insert(signs, { light = post.Light, mesh = mesh, color = mesh and mesh.Color, seed = #signs * 31.3, power = post.Light.Brightness })
+			table.insert(signs, { light = post.Light, mesh = mesh, color = mesh and mesh.Color, seed = #signs * 31.3, power = post.Light.Brightness, hour = hour })
 		end
 	end
-	for _, name in { "Night", "Chase", "Rush" } do
+	for _, name in { "Night", "Chase", "Rush", "Surf", "Free" } do
 		sound(name, true)
 	end
-	for _, name in { "Scream", "Splash", "Click", "Thud" } do
+	for _, name in { "Scream", "Splash", "Click", "Thud", "Bell" } do
 		sound(name, false)
 	end
 	sounds.Night.Volume = Config.Sounds.Night[2]
@@ -64,9 +64,19 @@ local function level(t, seed, bad)
 	return 0.94 + 0.06 * math.sin(t * 47 + seed)
 end
 
+-- Lights that belong to a later hour stay dark, and come on stuttering when it strikes.
+local function awake(hour, seed, t)
+	local late = Mood.hour - hour
+	if hour == 0 or late > 0.05 then
+		return 1
+	end
+	return if late > 0.01 and math.noise(t * 14, seed, 0.9) > 0.05 then 1 else 0
+end
+
 local OFF = Color3.fromRGB(34, 32, 30)
 
-function Mood.update(dt, t, duckAt, hereAt, chased, riding)
+-- threat (0 to 1) is how close something else than Soggy is. loud = { Rush = 0, Surf = 0, Free = 0 } (0 to 1).
+function Mood.update(dt, t, duckAt, hereAt, chased, threat, loud)
 	local out = workspace:GetAttribute("Blackout")
 	local since = out and workspace:GetServerTimeNow() - out
 	local power = 1
@@ -84,6 +94,7 @@ function Mood.update(dt, t, duckAt, hereAt, chased, riding)
 		if gap < 20 then
 			x *= 0.25
 		end
+		x *= awake(lamp.hour, lamp.seed, t)
 		lamp.light.Brightness = lamp.power * x
 		lamp.cone.Transparency = NumberSequence.new(1 - 0.16 * x, 1)
 		if lamp.bulb then
@@ -91,14 +102,14 @@ function Mood.update(dt, t, duckAt, hereAt, chased, riding)
 		end
 	end
 	for i, sign in signs do
-		local x = level(t, sign.seed, i == 2) * power
+		local x = level(t, sign.seed, sign.mesh ~= nil and i == 2) * power * awake(sign.hour, sign.seed, t)
 		sign.light.Brightness = sign.power * x
 		if sign.mesh then
 			sign.mesh.Color = OFF:Lerp(sign.color, x)
 		end
 	end
 
-	local near = math.clamp(1 - (duckAt - hereAt).Magnitude / 55, 0, 1)
+	local near = math.max(threat, math.clamp(1 - (duckAt - hereAt).Magnitude / 55, 0, 1))
 	local goal = if chased then 1 else near * 0.6
 	Mood.fear += (goal - Mood.fear) * (1 - math.exp(-(if goal > Mood.fear then 3 else 0.8) * dt))
 	color.Saturation = -0.12 - 0.4 * Mood.fear
@@ -106,8 +117,10 @@ function Mood.update(dt, t, duckAt, hereAt, chased, riding)
 	color.TintColor = Color3.new(1, 1 - 0.12 * Mood.fear, 1 - 0.14 * Mood.fear)
 
 	slide(sounds.Chase, if chased then Config.Sounds.Chase[2] else 0, if chased then 2.5 else 0.7, dt)
-	slide(sounds.Night, if chased then 0.1 else Config.Sounds.Night[2], 1, dt)
-	slide(sounds.Rush, if riding then Config.Sounds.Rush[2] else 0, 5, dt)
+	slide(sounds.Night, if loud.Free > 0 then 0 elseif chased then 0.1 else Config.Sounds.Night[2], 1, dt)
+	for name, much in loud do
+		slide(sounds[name], Config.Sounds[name][2] * much, if name == "Rush" then 5 else 1.5, dt)
+	end
 	-- a heartbeat that gets faster the closer he is
 	if Mood.fear > 0.15 and t > (Mood.beat or 0) then
 		Mood.beat = t + 1.15 - 0.65 * Mood.fear

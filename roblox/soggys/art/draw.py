@@ -137,7 +137,7 @@ def fog(density, color, low, high):
     o.data.materials.append(mat)
 
 
-def shoot(path, eye, at, fov=50, size=(1280, 720), samples=48, sky=(10, 14, 24), sky_power=1.0, exposure=0.0):
+def shoot(path, eye, at, fov=50, size=(1280, 720), samples=48, sky=(10, 14, 24), sky_power=1.0, exposure=0.0, up=None):
     from mathutils import Vector
     scene = bpy.context.scene
     cam = bpy.data.cameras.new("c")
@@ -146,6 +146,11 @@ def shoot(path, eye, at, fov=50, size=(1280, 720), samples=48, sky=(10, 14, 24),
     obj = bpy.data.objects.new("c", cam)
     e, t = Vector(to_blender([eye])[0]), Vector(to_blender([at])[0])
     obj.location, obj.rotation_euler = e, (t - e).to_track_quat("-Z", "Y").to_euler()
+    if up is not None:  # a tilted head
+        from mathutils import Matrix
+        back = np.array(e - t) / np.linalg.norm(np.array(e - t))
+        top = to_blender([up])[0]
+        obj.rotation_euler = Matrix(np.stack([np.cross(top, back), top, back], 1).tolist()).to_euler()
     bpy.context.collection.objects.link(obj)
     scene.camera = obj
     world = scene.world or bpy.data.worlds.new("w")

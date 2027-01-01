@@ -26,6 +26,12 @@ VIEWS = {  # eye, looking at, width of view, flashlight, where Soggy is, his tur
     "gate": ((-66, 5, -5), (-90, 7, 2), 70, True, None, 0),
     "inside": ((52, 31, -31), (38, 27, -34), 85, True, None, 0),
     "chase": ((-52, 4.6, 33), (-60, 5.0, 14), 62, True, (-58.5, 0, 16), 150),
+    "north": ((-9, 6, -48), (3, 13, -76), 72, True, None, 0),
+    "bay": ((-9, 6.2, -84), (2, 5, -184), 72, True, None, 0),
+    "island": ((6, -1.2, -136), (-18, 2, -156), 62, True, None, 0),
+    "mouth": ((-4, -1.6, -152), (3, 5, -184), 78, True, None, 0),
+    "corner": ((58, 8, -170), (-20, 2, -130), 75, True, None, 0),
+    "creek": ((9, 905, -42), (0, 901.5, 2), 62, False, None, 0),
     "hide": ((-34, 4.9, 53.6), (-31, 4.3, 36), 70, False, (-31, 0, 43), 180),
 }
 
@@ -40,29 +46,50 @@ def unpack(m):
     return v, f, c
 
 
-def park_parts(models, layout):
+SIZE = (480, 270) if "small" in sys.argv else (960, 540)
+FAR = 900  # the ending is this high up in the sky, where nobody can see it
+
+
+def park_parts(models, layout, grate=0, door=0, still=True):
+    mid = (layout["gate"][0] + layout["gate"][1]) / 2
     for name, m in models.items():
-        if name.startswith("Soggy") or m["held"]:
+        if "who" in m or m.get("held") or (not still and (m.get("moves") or m.get("floats"))):
             continue
-        if m["copies"]:
+        if m.get("ending"):
+            draw.place(name, unpack(m), m["material"], None, (0, FAR, 0))
+        elif name == "CrocGrate":
+            draw.place(name, unpack(m), m["material"], None, (0, grate, layout["wave"]["z"][0] + 0.5))
+        elif name == "WaveDoor":
+            for k, (x, turn) in enumerate(((layout["gate"][0], 0), (layout["gate"][1], 180))):
+                draw.place(name + str(k), unpack(m), m["material"], rot(0, turn + (door if k == 0 else -door), 0), (x, 0, layout["gate"][2]))
+        elif name == "SwimRing":
+            draw.place(name, unpack(m), m["material"], rot(82), layout["wave"]["ring"][:1] + [1.55] + [layout["wave"]["ring"][2] + 0.9])
+        elif name in ("ClockHour", "ClockMinute"):
+            for side in (-1, 1):
+                a = 30 if name == "ClockHour" else 0
+                draw.place(name + str(side), unpack(m), m["material"], rot(0, 0 if side > 0 else 180, 0) @ rot(0, 0, -a), (mid, 20.8, layout["gate"][2] + side * 1.62))
+        elif m.get("moves"):
+            continue
+        elif m.get("copies"):
             for k, p in enumerate(q for q in layout["places"] if q["name"] == name):
                 draw.place(name + str(k), unpack(m), m["material"], rot(0, p["turn"], 0), p["at"])
         else:
             draw.place(name, unpack(m), m["material"])
 
 
-def scenery(layout):
+def scenery(layout, eyes=1):
     # shallow green water
-    x0, x1, z0, z1 = layout["pool"]
-    bpy.ops.mesh.primitive_plane_add(size=1)
-    water = bpy.context.object
-    water.location, water.scale = ((x0 + x1) / 2, -(z0 + z1) / 2, layout["water"]), (x1 - x0, z1 - z0, 1)
+    w = layout["wave"]
     mat = bpy.data.materials.new("water")
     mat.use_nodes = True
     b = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     b.inputs["Base Color"].default_value = (0.02, 0.06, 0.02, 1)
     b.inputs["Roughness"].default_value, b.inputs["Alpha"].default_value = 0.06, 0.82
-    water.data.materials.append(mat)
+    for x0, x1, z0, z1, y in ((*layout["pool"], layout["water"]), (*w["x"], w["mouth"][3], w["z"][1], w["water"]), (-9.5, 9.5, -80, 2, FAR - 1.3)):
+        bpy.ops.mesh.primitive_plane_add(size=1)
+        water = bpy.context.object
+        water.location, water.scale = ((x0 + x1) / 2, -(z0 + z1) / 2, y), (x1 - x0, z1 - z0, 1)
+        water.data.materials.append(mat)
     # lights, the same ones as in the game
     draw.light("SUN", (20, 60, 30), (120, 150, 210), 0.14, aim_at=(0, 0, 0))
     for x, z, turn in layout["lamps"]:
@@ -70,11 +97,26 @@ def scenery(layout):
         draw.light("SPOT", p, (255, 196, 120), 16000, 0.5, p - [0, 10, 0], 120, 0.8)
     draw.light("POINT", (72, 31, 31), (80, 255, 225), 9000, 6)
     draw.light("POINT", (73, 22, 31), (255, 80, 120), 5500, 5)
-    draw.fog(0.0045, (150, 180, 200), (-130, -14, -110), (130, 70, 100))
+    for x in (-6.4, 10.4):
+        draw.light("POINT", (x, 22, w["z"][0] + 12), (255, 190, 60), 2600 * eyes, 3)
+    draw.light("POINT", (layout["wave"]["ring"][0], 6.0, layout["wave"]["ring"][2] + 2), (255, 210, 140), 900, 0.4)
+    draw.fog(0.0045, (150, 180, 200), (-130, -14, -214), (130, 70, 100))
 
 
 def torch(eye, at, power=26000):
     draw.light("SPOT", eye, (255, 244, 220), power, 0.15, at, 46, 0.7)
+
+
+def see_through(name, clear):
+    """The same material, but a bit transparent."""
+    if clear < 0.02:
+        return name
+    key = "%s %.1f" % (name, clear)
+    if "m_" + key not in bpy.data.materials:
+        mat = draw.material(name).copy()
+        mat.name = "m_" + key
+        next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = 1 - clear
+    return key
 
 
 def frame(c):
@@ -100,7 +142,7 @@ def player(c, sit):
 
 
 def main():
-    folder, wanted = sys.argv[1], sys.argv[2:] or list(VIEWS)
+    folder, wanted = sys.argv[1], [a for a in sys.argv[2:] if a != "small"] or list(VIEWS)
     models = json.load(open(os.path.join(HERE, "models.json")))
     layout = json.load(open(os.path.join(HERE, "layout.json")))
     shots = {}
@@ -110,33 +152,42 @@ def main():
     for view in wanted:
         began = time.time()
         draw.start()
-        park_parts(models, layout)
-        scenery(layout)
+        park_parts(models, layout, still=not shots)
+        scenery(layout, shots[view]["eyes"] if shots else 1)
         if shots:
             s = shots[view]
-            for name, c in s["parts"].items():
-                r, at = frame(c)
-                m = dict(models[name], center=[0, 0, 0])
-                draw.place(name, unpack(m), m["material"], r, at)
+            for k, p in enumerate(s["parts"]):
+                r, at = frame(p["at"])
+                name = p["name"]
+                m = dict(models[name], center=[0, 0, 0], size=p["size"])
+                draw.place(name + str(k), unpack(m), see_through(m["material"], p["clear"]), r, at)
             if s["show"]:
                 player(s["me"], s["sit"])
             if s["torch"]:
                 r, at = frame(s["beam"])
-                torch(at, at - r[:, 2] * 20, 15000 if view == "scare" else 26000)
+                torch(at, at - r[:, 2] * 20, 15000 if view in ("scare", "bite") else 26000)
             if s["glow"]:
                 draw.light("POINT", frame(s["beam"])[1], (190, 225, 215), 1400, 0.4)
             r, eye = frame(s["camera"])
             # Roblox measures the view top to bottom, Blender side to side
             fov = np.degrees(2 * np.arctan(np.tan(np.radians(s["fov"]) / 2) * 16 / 9))
-            draw.shoot(os.path.join(folder, "shot_" + view + ".png"), eye, eye - r[:, 2] * 10, fov, (960, 540), 12, (9, 14, 26), 0.5, 0.9)
+            sky, power, bright = (9, 14, 26), 0.5, 0.9
+            if s["creek"]:  # the sun comes up
+                draw.light("SUN", (60, 940, -70), (255, 196, 130), 3.2, aim_at=(0, 900, 0))
+                sky, power, bright = (236, 170, 130), 0.8, 0.2
+            draw.shoot(os.path.join(folder, "shot_" + view + ".png"), eye, eye - r[:, 2] * 10, fov, SIZE, 12, sky, power, bright, up=r[:, 1])
         else:
             eye, at, fov, lit, duck, turn = VIEWS[view]
             for name, m in models.items():
-                if name.startswith("Soggy") and duck is not None:
+                if m.get("who") == "Soggy" and duck is not None:
                     draw.place(name, unpack(m), m["material"], rot(0, turn, 0), duck)
             if lit:
                 torch(np.array(eye) + [0.8, -0.9, 0], at)
-            draw.shoot(os.path.join(folder, view + ".png"), eye, at, fov, (960, 540), 12, (9, 14, 26), 0.5, 0.9)
+            if view == "creek":  # the sun comes up
+                draw.light("SUN", (60, 940, -70), (255, 196, 130), 3.2, aim_at=(0, 900, 0))
+                draw.shoot(os.path.join(folder, view + ".png"), eye, at, fov, SIZE, 12, (236, 170, 130), 0.8, 0.2)
+                continue
+            draw.shoot(os.path.join(folder, view + ".png"), eye, at, fov, SIZE, 12, (9, 14, 26), 0.5, 0.9)
         print(view, round(time.time() - began, 1), "s")
 
 

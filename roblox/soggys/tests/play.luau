@@ -123,7 +123,14 @@ check("you land in the water with a splash", fake.emitted > 0 and fake.at(me).Y 
 table.clear(fake.told)
 fake.run(8)
 fake.place(me, Nav.spots[Nav.nearest(soggy.CFrame.Position + soggy.CFrame.LookVector * 20)] + Vector3.new(0, 3, 0))
-local got = fake.run(120, nil, function() return told("Caught") ~= nil end)
+fake.place(me, Vector3.new(60, 47, -36)) -- up in the tower, where he does not see you
+fake.run(90, nil, function() return state() == "Patrol" end)
+fake.run(0.2)
+check("Soggy is gone from the posters", fake.images[posters[1]] ~= before and fake.images[posters[8]] ~= before)
+if not told("Caught") then
+	fake.place(me, Nav.spots[Nav.nearest(soggy.CFrame.Position + soggy.CFrame.LookVector * 20)] + Vector3.new(0, 3, 0))
+end
+local got = told("Caught") == nil and fake.run(160, nil, function() return told("Caught") ~= nil end)
 check("he catches you", got)
 fake.run(0.6)
 local face = looks.SoggyFace.CFrame.Position
@@ -135,7 +142,7 @@ check("the screen goes black", cover.BackgroundTransparency < 0.05)
 fake.run(5)
 check("then you can play again", cover.BackgroundTransparency > 0.95 and camera.CameraType == Enum.CameraType.Custom and not root.Anchored and (fake.at(me) - Vector3.new(-77, 3, 0)).Magnitude < 9)
 
-check("Soggy is gone from the posters", fake.images[posters[1]] ~= before and fake.images[posters[8]] ~= before)
+check("a new night has begun, and he is back on the posters", state() == "Statue" and fake.images[posters[1]] == before)
 
 -- hiding
 local hide = workspace.Hides:GetChildren()[2]
@@ -191,7 +198,12 @@ for round = 1, 12 do
 	fake.run(14)
 	fake.run(120, nil, function() return state() == "Patrol" end)
 	table.clear(fake.told)
-	local ahead = Nav.nearest(soggy.CFrame.Position + soggy.CFrame.LookVector * 34)
+	-- every time somewhere else, and not always equally close
+	fake.place(me, Vector3.new(60, 47, -36))
+	fake.run(round * 37 % 11 * 2.5)
+	fake.run(60, nil, function() return state() == "Patrol" and soggy.CFrame.Position.Y < 1 end)
+	table.clear(fake.told)
+	local ahead = Nav.nearest(soggy.CFrame.Position + soggy.CFrame.LookVector * (24 + round * 5 % 11))
 	if not ahead then
 		continue
 	end

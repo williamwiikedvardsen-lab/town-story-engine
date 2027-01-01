@@ -3,14 +3,13 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Config = require(Shared.Config)
 local Layout = require(Shared.Layout)
+local Puppet = require(script.Parent.Puppet)
 
 local me = Players.LocalPlayer
 local Duck = {}
 
-local ORDER = { "Body", "Head", "Jaw", "ArmL", "ArmR", "HandL", "HandR", "LegL", "LegR", "FootL", "FootR" }
-local sin, cos, abs, rad = math.sin, math.cos, math.abs, math.rad
+local sin, cos, abs = math.sin, math.cos, math.abs
 
 -- Poses: joint -> { turn x, turn y, turn z (degrees), move x, move y, move z }.
 -- +x swings a limb forward, -x on the body leans forward, -x on the jaw opens it.
@@ -101,57 +100,27 @@ function Pose.Catch(t, _, _, since)
 end
 Pose.Scare = Pose.Catch
 
-local root, pieces, sounds
-local shown, now, phase, pace = nil, {}, 0, 0
-local parts, frames = {}, {}
-for _, joint in ORDER do
-	now[joint] = { 0, 0, 0, 0, 0, 0 }
-end
+local root, puppet
+local shown, phase, pace = nil, 0, 0
 
 function Duck.start(meshes)
 	root = workspace:WaitForChild("Soggy")
-	pieces = {}
-	local folder = Instance.new("Folder")
-	folder.Name = "SoggyLooks"
-	for _, data in ReplicatedStorage:WaitForChild("Models"):GetChildren() do
-		local joint, mesh = data:GetAttribute("Joint"), meshes[data.Name]
-		if joint and mesh then
-			mesh.Parent = folder
-			table.insert(pieces, { part = mesh, joint = joint, offset = CFrame.new(data:GetAttribute("Center") - Layout.joints[joint].at) })
-			if data.Name == "SoggySpark" then
-				local glow = Instance.new("PointLight")
-				glow.Color, glow.Range, glow.Brightness = Color3.fromRGB(255, 50, 30), 7, 1.2
-				glow.Parent = mesh
-			end
-		end
+	puppet = Puppet.new("Soggy", meshes, { Step = 75, Splash = 75, Thud = 90 })
+	if meshes.SoggySpark then
+		local glow = Instance.new("PointLight")
+		glow.Color, glow.Range, glow.Brightness = Color3.fromRGB(255, 50, 30), 7, 1.2
+		glow.Parent = meshes.SoggySpark
 	end
-	local heart = Instance.new("Part") -- his sounds come from here
-	heart.Size, heart.Transparency, heart.Anchored = Vector3.one, 1, true
-	heart.CanCollide, heart.CanQuery, heart.CanTouch = false, false, false
-	heart.Parent = folder
-	sounds = { heart = heart }
-	for name, far in { Step = 75, Splash = 75, Thud = 90 } do
-		local sound = Instance.new("Sound")
-		sound.SoundId, sound.Volume = Config.Sounds[name][1], Config.Sounds[name][2] * 1.6
-		sound.RollOffMode, sound.RollOffMinDistance, sound.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 8, far
-		sound.Parent = heart
-		sounds[name] = sound
-	end
-	folder.Parent = workspace
 	Duck.at = Layout.podium.Position
 end
 
 local function slap(fast)
-	sounds.Step.PlaybackSpeed = 0.42 + math.random() * 0.08
-	sounds.Step.TimePosition = 0
-	sounds.Step:Play()
-	task.delay(0.22, sounds.Step.Stop, sounds.Step)
-	if Duck.at.Y < Layout.water then
-		sounds.Splash.PlaybackSpeed = 0.9 + math.random() * 0.3
-		sounds.Splash:Play()
+	local step = puppet:play("Step", 0.42 + math.random() * 0.08)
+	task.delay(0.22, step.Stop, step)
+	if Duck.at.Y < (if Layout.zone(Duck.at) == "Wave" then Layout.wave.water else Layout.water) then
+		puppet:play("Splash", 0.9 + math.random() * 0.3)
 	elseif fast then
-		sounds.Thud.PlaybackSpeed = 0.5 + math.random() * 0.1
-		sounds.Thud:Play()
+		puppet:play("Thud", 0.5 + math.random() * 0.1)
 	end
 end
 
@@ -199,32 +168,8 @@ function Duck.draw(dt, t, scare)
 	end
 
 	local ease = 1 - math.exp(-(if scare or kind == "Notice" or kind == "Catch" then 26 elseif kind == "Statue" then 1.1 else 12) * dt)
-	for joint, n in now do
-		local w = want[joint]
-		for k = 1, 6 do
-			n[k] += ((w and w[k] or 0) - n[k]) * ease
-		end
-	end
-
-	local base = scare or shown
-	local solved = {}
-	for _, joint in ORDER do
-		local info, n = Layout.joints[joint], now[joint]
-		local parent = info.parent
-		local from = if parent then solved[parent] * CFrame.new(info.at - Layout.joints[parent].at) else base * CFrame.new(info.at)
-		solved[joint] = from * CFrame.new(n[4], n[5], n[6]) * CFrame.Angles(rad(n[1]), rad(n[2]), rad(n[3]))
-	end
-	if state == "Gone" and not scare then
-		for joint, frame in solved do
-			solved[joint] = frame - Vector3.new(0, 500, 0)
-		end
-	end
-	for i, piece in pieces do
-		parts[i], frames[i] = piece.part, solved[piece.joint] * piece.offset
-	end
-	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
-	sounds.heart.CFrame = solved.Body
-	Duck.solved = solved
+	puppet:ease(want, ease)
+	puppet:show(if scare then scare elseif state == "Gone" then shown - Vector3.new(0, 400, 0) else shown)
 end
 
 return Duck

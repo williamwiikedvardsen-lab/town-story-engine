@@ -188,12 +188,12 @@ class Mesh:
                 f.append((i * sides + j, i * sides + j2, i2 * sides + j2, i2 * sides + j))
         return self.add(v, f, color, r, at)
 
-    def text(self, words, font, size, depth, at, color, r=None, bevel=0.0, offset=0.0):
+    def text(self, words, font, size, depth, at, color, r=None, bevel=0.0, offset=0.0, smooth=2):
         curve = bpy.data.curves.new("t", "FONT")
         curve.body, curve.size, curve.extrude = words, size, depth / 2
         curve.bevel_depth, curve.bevel_resolution, curve.offset = bevel, 1, offset
         curve.align_x, curve.align_y = "CENTER", "CENTER"
-        curve.resolution_u = 2
+        curve.resolution_u = smooth
         curve.font = bpy.data.fonts.load(font, check_existing=True)
         obj = bpy.data.objects.new("t", curve)
         bpy.context.collection.objects.link(obj)

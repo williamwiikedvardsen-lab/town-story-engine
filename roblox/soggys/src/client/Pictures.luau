@@ -34,7 +34,7 @@ end
 -- The posters on the walls. They all change at once when Soggy steps out of them.
 local WALLS = { -- where, and which way it looks (degrees)
 	{ -91.1, 6.2, -14, -90 }, { -91.1, 6, 17, -90 }, { -4, 6.2, 61.1, 0 }, { 20, 5.9, 61.1, 0 }, { 66, 6.1, 61.1, 0 },
-	{ 8, 6, -75.1, 180 }, { -48, 6.2, -75.1, 180 }, { 83.1, 6, -44, 90 },
+	{ 20, 6, -75.1, 180 }, { -48, 6.2, -75.1, 180 }, { 83.1, 6, -44, 90 },
 }
 local labels, full, gone = {}, nil, nil
 
@@ -57,9 +57,11 @@ function Pictures.hang(parent)
 	end
 end
 
-function Pictures.leave()
+-- Is he on the posters, or has he stepped out of them?
+function Pictures.soggy(there)
+	local picture = if there then full else gone
 	for _, label in labels do
-		label.ImageContent = gone
+		label.ImageContent = picture
 	end
 end
 

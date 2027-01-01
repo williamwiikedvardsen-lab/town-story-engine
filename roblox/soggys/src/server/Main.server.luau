@@ -1,4 +1,4 @@
--- Looks after the players: their flashlight, hiding, getting caught and coming back.
+-- Looks after the night and the players: their flashlight, hiding, getting caught, finding a way out and coming back.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,11 +8,16 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Config = require(Shared.Config)
 local Layout = require(Shared.Layout)
+local Nav = require(Shared.Nav)
 local Hunter = require(script.Parent.Hunter)
+local Croc = require(script.Parent.Croc)
+local Night = require(script.Parent.Night)
+local Saves = require(script.Parent.Saves)
 
 local solids = workspace:WaitForChild("Solids")
-local root = workspace:WaitForChild("Soggy")
-local state = {} -- player -> { hidden, safe, started, caught, best }
+-- player -> { hidden = cabin number, safe = until when nobody hurts them, away = caught or out of the park, turn = counts up
+--   each time they come back, whole = here since midnight and not caught yet, save = ways found and best time }
+local state = {}
 
 local look = RaycastParams.new()
 look.FilterType = Enum.RaycastFilterType.Include
@@ -24,6 +29,9 @@ water.WaterColor = Color3.fromRGB(38, 62, 30)
 water.WaterTransparency, water.WaterReflectance = 0.35, 0.5
 water.WaterWaveSize, water.WaterWaveSpeed = 0.03, 3
 water:FillBlock(CFrame.new(12, Layout.water - 2, 0), Vector3.new(48, 4, 56), Enum.Material.Water)
+local bay = Layout.wave
+water:FillBlock(CFrame.new(2, bay.water - 6, -152), Vector3.new(88, 12, 104), Enum.Material.Water) -- the wave pool
+water:FillBlock(CFrame.new(Layout.ending.X, Layout.ending.Y - 3.3, -38), Vector3.new(24, 4, 84), Enum.Material.Water) -- the creek
 
 local function body(player)
 	local character = player.Character
@@ -47,12 +55,13 @@ function world.people()
 	local list = {}
 	for player, s in state do
 		local part = body(player)
-		if part and not s.caught then
+		if part and not s.away then
 			local v = part.AssemblyLinearVelocity
 			local _, light = torch(player)
 			table.insert(list, {
 				player = player,
 				at = part.Position,
+				going = Vector3.new(v.X, 0, v.Z),
 				moving = Vector3.new(v.X, 0, v.Z).Magnitude,
 				hidden = s.hidden and Layout.cabins[s.hidden],
 				torch = light and light.Enabled,
@@ -71,37 +80,175 @@ function world.blackout()
 	workspace:SetAttribute("Blackout", workspace:GetServerTimeNow())
 end
 
-local function startAgain(player)
-	local s, part = state[player], body(player)
-	if s and part then
-		s.hidden, s.caught = nil, false
-		s.safe, s.started = os.clock() + Config.SafeSeconds, os.clock()
-		player:SetAttribute("Hidden", nil)
-		part.Anchored = false
+local night, soggy, chomps
+
+local function place(player, at)
+	local part = body(player)
+	if part then
 		part.AssemblyLinearVelocity = Vector3.zero
-		player.Character:PivotTo(Layout.start * CFrame.new(math.random(-6, 6), 3.2, 0))
+		player.Character:PivotTo(at)
+	end
+	return part
+end
+
+-- Back at the gate, ready to go.
+local function startAgain(player)
+	local s = state[player]
+	if s then
+		s.turn += 1
+		s.hidden, s.away, s.safe = nil, false, os.clock() + Config.SafeSeconds
+		for _, name in { "Hidden", "Away", "Back", "Ring" } do
+			player:SetAttribute(name, nil)
+		end
+		local part = place(player, Layout.start * CFrame.new(math.random(-6, 6), 3.2, 0))
+		if part then
+			part.Anchored = false
+		end
 	end
 end
 
-function world.catch(player)
+local function everyoneAway()
+	for _, s in state do
+		if not s.away then
+			return false
+		end
+	end
+	return true
+end
+
+-- You are out of the game for a moment. Alone (or if everybody is out) the night starts over; otherwise you come back a little later.
+local function goAway(player, seconds)
 	local s, part = state[player], body(player)
-	if not s or not part or s.caught then
+	s.away = true
+	player:SetAttribute("Away", true)
+	part.Anchored = true
+	local turn = s.turn
+	task.delay(seconds, function()
+		if state[player] ~= s or s.turn ~= turn then
+			return -- a new night already started
+		end
+		if everyoneAway() then
+			night:start()
+			return
+		end
+		place(player, Layout.start * CFrame.new(0, 3.2, 0))
+		player:SetAttribute("Back", workspace:GetServerTimeNow() + Config.Night.ReturnSeconds)
+		task.wait(Config.Night.ReturnSeconds)
+		if state[player] == s and s.turn == turn then
+			startAgain(player)
+		end
+	end)
+end
+
+function world.catch(player, who)
+	local s = state[player]
+	if not s or s.away or not body(player) then
 		return
 	end
-	s.caught = true
-	part.Anchored = true
-	local lasted = math.floor(os.clock() - s.started)
-	s.best = math.max(s.best, lasted)
-	Remotes.Caught:FireClient(player, lasted, s.best)
-	task.delay(Config.CatchSeconds, startAgain, player)
+	local time = night:time()
+	if s.whole then
+		s.save.best = math.max(s.save.best, time)
+	end
+	s.whole = false
+	Remotes.Caught:FireClient(player, who, time, s.save.best)
+	goAway(player, Config.CatchSeconds)
 end
 
-local hunter = Hunter.new(root, world, Random.new())
+-- This player found a way out!
+function world.escape(player, way)
+	local s = state[player]
+	if not s or s.away or not body(player) then
+		return
+	end
+	local new = not s.save.ways[way]
+	s.save.ways[way] = true
+	if s.whole then
+		s.save.best = math.max(s.save.best, night:time())
+	end
+	local found, all = 0, 0
+	for name in Config.Ways do
+		all += 1
+		found += if s.save.ways[name] then 1 else 0
+	end
+	Remotes.Escaped:FireClient(player, way, found, all, new)
+	if new and s.saves then
+		task.spawn(Saves.save, player, s.save)
+	end
+	goAway(player, Config.Night.EndingSeconds)
+end
+
+soggy = Hunter.new(workspace:WaitForChild("Soggy"), world, Random.new())
+chomps = Croc.new(workspace:WaitForChild("Chomps"), world, Random.new())
+
+-- ---------- the night ----------
+local function solid(name, on)
+	local part = solids.Wall:WaitForChild(name)
+	part.CanCollide, part.CanQuery = on, on
+end
+
+night = Night.new({
+	midnight = function()
+		solid("GateSolid", true)
+		solid("GrateSolid", true)
+		Nav.gate(false)
+		soggy:reset()
+		chomps:reset()
+		for player, s in state do
+			s.whole = true
+			startAgain(player)
+		end
+	end,
+	hour = function(hour)
+		soggy.hour, chomps.hour = hour, hour
+		if hour == 1 then
+			solid("GateSolid", false)
+			Nav.gate(true)
+		end
+	end,
+	waves = function(on)
+		chomps.waves = on
+		solid("GrateSolid", not on)
+	end,
+	dawn = function()
+		for player in state do
+			world.escape(player, "Dawn")
+		end
+		soggy:reset() -- in daylight he is only a statue
+		chomps:reset()
+		task.delay(Config.Night.EndingSeconds + 0.5, function()
+			if night.running and night.over then
+				night:start() -- somebody joined just now, or was not here: the next night begins anyway
+			end
+		end)
+	end,
+})
+
+-- The mouth of the big crocodile swallows everything that comes close. Only with a swim ring you get through.
+local function drain()
+	local mouth = Layout.wave.mouth
+	for player, s in state do
+		local part = body(player)
+		if part and not s.away and part.Position.Z < mouth.z - 1 and part.Position.X > mouth.x0 - 2 and part.Position.X < mouth.x1 + 2 then
+			if player:GetAttribute("Ring") then
+				world.escape(player, "Drain")
+			else
+				world.catch(player, "Drain")
+			end
+		end
+	end
+end
+
+workspace:WaitForChild("RingSpot").RingPrompt.Triggered:Connect(function(player)
+	local s = state[player]
+	if s and not s.away then
+		player:SetAttribute("Ring", true)
+	end
+end)
 
 -- ---------- hiding ----------
 local function leave(player)
 	local s, part = state[player], body(player)
-	if s and s.hidden and not s.caught and part then
+	if s and s.hidden and not s.away and part then
 		player.Character:PivotTo(Layout.cabins[s.hidden] * CFrame.new(0, 3.2, -5.2))
 		part.Anchored = false
 		s.hidden = nil
@@ -113,7 +260,7 @@ for index, prompt in workspace:WaitForChild("Hides"):GetChildren() do
 	local cabin = prompt:GetAttribute("Cabin")
 	prompt.HidePrompt.Triggered:Connect(function(player)
 		local s, part = state[player], body(player)
-		if not s or not part or s.hidden or s.caught then
+		if not s or not part or s.hidden or s.away then
 			return
 		end
 		for _, other in state do
@@ -150,30 +297,56 @@ local function giveTorch(character)
 end
 
 local function joined(player)
-	state[player] = { safe = os.clock() + Config.SafeSeconds, started = os.clock(), best = 0 }
+	local s = { safe = os.clock() + Config.SafeSeconds, turn = 0, away = false, whole = not night.running, save = { ways = {}, best = 0 } }
+	state[player] = s
 	local function ready(character)
-		local s = state[player]
-		if s then
-			s.hidden, s.caught, s.started = nil, false, os.clock()
+		if state[player] == s then
+			if s.hidden then
+				s.hidden = nil
+				player:SetAttribute("Hidden", nil)
+			end
+			player:SetAttribute("Ring", nil)
 			s.safe = os.clock() + Config.SafeSeconds
-			player:SetAttribute("Hidden", nil)
 			giveTorch(character)
 		end
 	end
 	player.CharacterAdded:Connect(ready)
+	if not night.running then
+		night:start() -- the first one here
+	end
 	if player.Character then
 		ready(player.Character)
 	end
+	local old, saves = Saves.load(player)
+	for way in old.ways do
+		s.save.ways[way] = true
+	end
+	s.save.best, s.saves = math.max(s.save.best, old.best), saves
 end
 
 Players.PlayerAdded:Connect(joined)
 Players.PlayerRemoving:Connect(function(player)
+	local s = state[player]
 	state[player] = nil
+	if next(state) == nil then
+		night:stop()
+	elseif everyoneAway() then
+		night:start()
+	end
+	if s and s.saves then
+		Saves.save(player, s.save)
+	end
 end)
 for _, player in Players:GetPlayers() do
 	task.spawn(joined, player)
 end
 
 RunService.Heartbeat:Connect(function(dt)
-	hunter:update(math.min(dt, 0.1))
+	dt = math.min(dt, 0.1)
+	night:update()
+	if night.running and not night.over then
+		soggy:update(dt)
+		chomps:update(dt)
+		drain()
+	end
 end)

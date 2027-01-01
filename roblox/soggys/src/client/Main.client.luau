@@ -17,6 +17,9 @@ local Screen = require(script.Parent.Screen)
 local Meshes = require(script.Parent.Meshes)
 local Mood = require(script.Parent.Mood)
 local Duck = require(script.Parent.Duck)
+local Croc = require(script.Parent.Croc)
+local Bay = require(script.Parent.Bay)
+local Ending = require(script.Parent.Ending)
 local Pictures = require(script.Parent.Pictures)
 
 local me = Players.LocalPlayer
@@ -38,7 +41,11 @@ local park = Instance.new("Folder")
 park.Name = "ParkLooks"
 for _, data in models:GetChildren() do
 	local mesh = meshes[data.Name]
-	if mesh and not data:GetAttribute("Joint") and not data:GetAttribute("Copies") and not data:GetAttribute("Held") then
+	local special = false -- these are put in their places by other code
+	for _, name in { "Who", "Copies", "Held", "Moves", "Ending" } do
+		special = special or data:GetAttribute(name) ~= nil
+	end
+	if mesh and not special then
 		mesh.CFrame = CFrame.new(data:GetAttribute("Center"))
 		mesh.Parent = park
 	end
@@ -52,6 +59,8 @@ for _, place in Layout.places do
 		copy.Parent = park
 		if place.name == "LampBulb" then
 			table.insert(bulbs, copy)
+		elseif models[place.name]:GetAttribute("Floats") then
+			table.insert(Bay.floats, { part = copy, at = Vector3.new(place.at[1], place.at[2], place.at[3]), turn = math.rad(place.turn), center = CFrame.new(models[place.name]:GetAttribute("Center")) })
 		end
 	end
 end
@@ -61,6 +70,9 @@ if not hung then
 end
 park.Parent = workspace
 Duck.start(meshes)
+Croc.start(meshes)
+Bay.start(meshes, park)
+Ending.start(meshes, park)
 Mood.start(bulbs, { SignTop = meshes.SignTop, SignBottom = meshes.SignBottom })
 
 -- ---------- me ----------
@@ -149,7 +161,12 @@ local function breathe(dt, humanoid)
 	elseif breath > 0.3 then
 		tired = false
 	end
-	humanoid.WalkSpeed = if running then Config.Player.Run else Config.Player.Walk
+	local speeds = Config.Player
+	if Bay.wet then
+		humanoid.WalkSpeed = if running then speeds.SwimFast else speeds.Swim
+	else
+		humanoid.WalkSpeed = if running then speeds.Run else speeds.Walk
+	end
 	Screen.breath(breath)
 end
 
@@ -252,23 +269,65 @@ me:GetAttributeChangedSignal("Hidden"):Connect(function()
 	end
 end)
 
--- ---------- getting caught ----------
+-- ---------- getting caught, getting out, coming back ----------
 local scare
-Remotes.Caught.OnClientEvent:Connect(function(lasted, best)
+local shown = false -- has the title gone away yet?
+
+-- After the black screen: if you have to wait for a while, you watch a friend.
+local function comeBack()
+	while me:GetAttribute("Away") and not me:GetAttribute("Back") do
+		task.wait(0.1)
+	end
+	Screen.open(1.2)
+end
+
+Remotes.Caught.OnClientEvent:Connect(function(who, time, best)
 	local root = body()
 	local from = if hidden then Layout.cabins[hidden] * CFrame.new(0, 5, 1.6) elseif root then CFrame.new(root.Position + Vector3.new(0, 1.8, 0)) else workspace.CurrentCamera.CFrame
-	local to = Vector3.new(Duck.at.X - from.X, 0, Duck.at.Z - from.Z)
-	scare = { since = os.clock(), eye = CFrame.lookAlong(from.Position, if to.Magnitude > 0.1 then to.Unit else Vector3.zAxis) }
-	Mood.play("Scream", 1)
+	local at = if who == "Soggy" then Duck.at elseif who == "Chomps" then Croc.at else Layout.ending
+	local to = Vector3.new(at.X - from.X, 0, at.Z - from.Z)
+	local eye = if who == "Drain" then workspace.CurrentCamera.CFrame.Rotation + from.Position else CFrame.lookAlong(from.Position, if to.Magnitude > 0.1 then to.Unit else Vector3.zAxis)
+	scare = { who = who, since = os.clock(), eye = eye }
+	Mood.play(if who == "Drain" then "Splash" else "Scream", if who == "Chomps" then 0.72 elseif who == "Drain" then 0.5 else 1)
 	task.wait(Config.CatchSeconds - 0.55)
-	Screen.caught(lasted, best)
+	Screen.caught(who, Bay.words(time), if best > 0 then Bay.words(best) else nil)
 	task.wait(0.9)
 	Mood.stop("Scream")
 	scare = nil
 	hidden = nil
 	task.wait(1.9)
-	Screen.open(1.2)
+	comeBack()
 end)
+
+Remotes.Escaped.OnClientEvent:Connect(function(way, found, all, new)
+	Ending.play(way, found, all, new, workspace.CurrentCamera)
+	comeBack()
+end)
+
+-- While you wait to come back, you look over the shoulder of somebody who is still in there.
+local watching
+local function watch()
+	local back = me:GetAttribute("Back")
+	local friend
+	if back and not scare and not Ending.on then
+		for _, player in Players:GetPlayers() do
+			if player ~= me and not player:GetAttribute("Away") and player.Character then
+				friend = friend or player.Character:FindFirstChildOfClass("Humanoid")
+			end
+		end
+	end
+	local _, mine = body()
+	if friend ~= watching then
+		watching = friend
+		workspace.CurrentCamera.CameraSubject = friend or mine
+	end
+	if back then
+		Screen.note(`you come back in {math.max(0, math.ceil(back - workspace:GetServerTimeNow()))}`)
+	else
+		Screen.note("")
+	end
+	return friend
+end
 
 -- ---------- camera ----------
 local eyes = RaycastParams.new()
@@ -278,6 +337,23 @@ eyes.FilterDescendantsInstances = { solids.Wall }
 local field, free, shake = 70, true, 0
 local postersEmpty = false
 local look = CFrame.identity
+
+local lastHour, lastNight = -1, nil
+-- A big bell tells the time, one stroke for each hour.
+local function strike()
+	local midnight = workspace:GetAttribute("Night")
+	if midnight ~= lastNight then
+		lastNight, lastHour = midnight, -1
+	end
+	if shown and midnight and Bay.hour ~= lastHour and Bay.hour < 6 and not me:GetAttribute("Away") then
+		lastHour = Bay.hour
+		Screen.hour(if Bay.hour == 0 then "12 AM" else Bay.hour .. " AM")
+		for i = 0, math.max(0, Bay.hour - 1) do
+			task.delay(i * 1.3, Mood.play, "Bell", 0.21)
+		end
+	end
+	Screen.clock(if midnight and shown and not Ending.on then Bay.words(Bay.time) else "")
+end
 
 local function along(s, down)
 	if s < 0 then
@@ -292,10 +368,12 @@ RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, functi
 	local camera = workspace.CurrentCamera
 	local root, humanoid, character = body()
 	local wantField = 70
-	local chased = root ~= nil and workspace.Soggy:GetAttribute("Target") == me.UserId and not scare
-	local scareFrame
+	local safe = scare ~= nil or me:GetAttribute("Away") == true
+	local hunted = workspace.Chomps:GetAttribute("Target") == me.UserId and not safe
+	local chased = root ~= nil and ((workspace.Soggy:GetAttribute("Target") == me.UserId and not safe) or (hunted and Croc.danger == true))
+	local scareFrame, biteFrame
 
-	local held = scare or hidden or ride
+	local held = scare or hidden or ride or Ending.view
 	if held and free then
 		free = false
 		camera.CameraType = Enum.CameraType.Scriptable
@@ -304,11 +382,23 @@ RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, functi
 		camera.CameraType = Enum.CameraType.Custom
 	end
 
-	if scare then
+	if Ending.view then
+		camera.CFrame, wantField = Ending.view(t)
+		field = wantField
+	elseif scare and scare.who == "Drain" then -- round and round and down
+		local s = t - scare.since
+		camera.CFrame = scare.eye * CFrame.new(0, -s * 2, -s * 3) * CFrame.Angles(0, 0, s * s * 4)
+		wantField = 100
+	elseif scare then
 		local x = math.min(1, (t - scare.since) / 0.28)
 		local jolt = 0.16 * (1 - math.min(1, (t - scare.since) / 1.6))
 		camera.CFrame = scare.eye * CFrame.new(math.random() * jolt, math.random() * jolt, 0) * CFrame.Angles(0, 0, math.noise(t * 14, 2, 0.5) * 0.12)
-		scareFrame = scare.eye * CFrame.new(0, -7.5, -14 + 7.4 * (1 - (1 - x) ^ 3)) * CFrame.Angles(0, math.pi, 0)
+		if scare.who == "Chomps" then -- his mouth closes around you
+			local bite = math.clamp((t - scare.since - 0.95) / 0.12, 0, 1)
+			biteFrame = scare.eye * CFrame.new(0, 2.2, -34 + 18 * (1 - (1 - x) ^ 3) + 7 * bite) * CFrame.Angles(0, math.pi, 0)
+		else
+			scareFrame = scare.eye * CFrame.new(0, -7.5, -14 + 7.4 * (1 - (1 - x) ^ 3)) * CFrame.Angles(0, math.pi, 0)
+		end
 		wantField = 62
 	elseif hidden then
 		local cabin = Layout.cabins[hidden]
@@ -343,15 +433,28 @@ RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, functi
 	camera.FieldOfView = field
 
 	Duck.draw(dt, t, scareFrame)
+	Croc.draw(dt, t, biteFrame and { frame = biteFrame, since = scare.since })
+	Bay.hideMe = scare ~= nil
+	Bay.update(dt, t, root)
+	strike()
+	local friend = watch()
 	if not postersEmpty and Duck.state ~= "Statue" and Mood.power == 0 then
 		postersEmpty = true
-		Pictures.leave()
+		Pictures.soggy(false)
 	elseif not postersEmpty and Duck.state == "Patrol" then
 		postersEmpty = true -- you joined after he woke up
-		Pictures.leave()
+		Pictures.soggy(false)
+	elseif postersEmpty and Duck.state == "Statue" then
+		postersEmpty = false -- a new night
+		Pictures.soggy(true)
 	end
-	local here = if root then root.Position else camera.CFrame.Position
-	Mood.update(dt, t, Duck.at, here, chased, ride ~= nil)
+	local here = if Ending.view or friend then camera.CFrame.Position elseif root then root.Position else camera.CFrame.Position
+	local threat = 0
+	if Croc.up and Bay.wet and not safe then
+		threat = math.clamp(1 - (Croc.at - here).Magnitude / 50, 0, 1) * (if hunted then 1 else 0.7)
+	end
+	local surf = Bay.waves * math.clamp(1 - (camera.CFrame.Position - Vector3.new(2, 0, -150)).Magnitude / 150, 0, 1)
+	Mood.update(dt, t, Duck.at, here, chased, threat, { Rush = if ride then 1 else Ending.rush or 0, Surf = surf, Free = if Ending.free then 1 else 0 })
 
 	-- the ground trembles when he runs close to you
 	if not scare and Duck.state == "Chase" and Duck.pace > 8 then
@@ -383,7 +486,7 @@ RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, functi
 	beam.CFrame = beam.CFrame.Rotation:Lerp(aim.Rotation, 1 - math.exp(-14 * dt)) + from
 	local close = (Duck.at - here).Magnitude < 24 and Duck.state ~= "Statue"
 	local power = if close and math.noise(t * 17, 5, 0.1) > 0.12 then 0.2 else 1
-	strong.Enabled = (torchOn and not hidden) or scare ~= nil
+	strong.Enabled = ((torchOn and not hidden) or scare ~= nil) and not friend and not Ending.on
 	wide.Enabled = strong.Enabled
 	strong.Brightness, wide.Brightness = 7 * power, 1.1 * power
 	if scare then
@@ -399,6 +502,7 @@ if problem then
 end
 task.wait(math.max(0, 4 - (os.clock() - began))) -- long enough to see the title
 Screen.open(2.2)
+shown = true
 task.wait(1.5)
 if Screen.keys() then
 	Screen.hint(Screen.keys(), 9)

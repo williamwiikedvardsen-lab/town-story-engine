@@ -57,9 +57,21 @@ for name, m in models.items():
         if facing[outside].mean() < 0.97 or (~facing[~outside]).mean() < 0.97:
             bad.append(name)
         continue
-    if name in ("Pool", "Deck", "Walls", "PoolEdge", "TowerRoof", "PalmLeaves", "Leaves"):
+    if name in ("WaveDeck", "Ripple", "Wave", "EndBank"):  # seen from above
+        up = (push[:, 1] > 0)[np.abs(push[:, 1]) > 0.5 * np.linalg.norm(push, axis=1)].mean()
+        print("%s: faces up %.0f%%" % (name, 100 * up))
+        if up < 0.97:
+            bad.append(name)
+        continue
+    if name == "CrocThroat":  # seen from the inside
+        inward = (((v.max(0) + v.min(0)) / 2 - a) * push).sum(1) > 0
+        print("%s: faces in %.0f%%" % (name, 100 * inward.mean()))
+        if inward.mean() < 0.95:
+            bad.append(name)
+        continue
+    if name in ("Pool", "WavePool", "WaveWalls", "Deck", "Walls", "PoolEdge", "TowerRoof", "PalmLeaves", "Leaves"):
         center = v.mean(0)
-        if name in ("Pool", "Walls"):  # rooms are seen from the inside
+        if name in ("Pool", "Walls", "WavePool"):  # rooms are seen from the inside
             side = np.abs(push[:, 1]) < 0.5 * np.linalg.norm(push, axis=1)
             small = v[f].max(1)[:, 1] < 12.7 if name == "Walls" else np.ones(len(f), bool)
             pick = side & small
