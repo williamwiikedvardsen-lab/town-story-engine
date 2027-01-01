@@ -237,6 +237,8 @@ player:GetAttributeChangedSignal("InMatch"):Connect(function()
 end)
 
 local notice = 0
+local full, fullText = 0, "" -- the team you picked has no room
+local refresh
 local checkReady, flickReady = 0, 0
 local myFlick = nil -- your own flick starts on your screen at once: { at = when, dashed, heard }
 local shake = 0
@@ -252,6 +254,12 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, slot)
 	elseif name == "Notice" then
 		ui.playInfo.Text = at
 		notice = os.clock() + 3
+		return
+	elseif name == "Full" then -- the team you picked has no room
+		full, fullText = os.clock() + 2.8, at
+		refresh()
+		task.delay(2.9, refresh)
+		sound("electronicpingshort.wav", 0.4, 0.7)
 		return
 	elseif name == "Toast" then
 		menus.toast(at, extra)
@@ -1156,13 +1164,14 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 end)
 
 -- ---------------------------------------------------------------- score and messages
-local function refresh()
+function refresh()
 	local t = State:GetAttribute("Time") or 0
 	ui.red.Text, ui.blue.Text = tostring(State:GetAttribute("Red") or 0), tostring(State:GetAttribute("Blue") or 0)
 	ui.time.Text = string.format("%d:%02d", t // 60, t % 60)
 	local on = playing()
-	ui.message.Text = if on then State:GetAttribute("Message") or "" else ""
-	ui.sub.Text = if on then State:GetAttribute("Sub") or "" else ""
+	local refused = not on and os.clock() < full
+	ui.message.Text = if on then State:GetAttribute("Message") or "" elseif refused then "TEAM FULL!" else ""
+	ui.sub.Text = if on then State:GetAttribute("Sub") or "" elseif refused then fullText else ""
 	local again = State:GetAttribute("Replay") == true or State:GetAttribute("Podium") ~= 0
 	for i, g in ui.match do
 		g.Visible = on and not (again and i < 4)

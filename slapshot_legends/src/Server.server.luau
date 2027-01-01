@@ -737,19 +737,19 @@ local function enter(player, wanted)
 		return
 	end
 	local a, b = count(1, false), count(2, false)
-	local team = if a <= b then 1 else 2
-	if (wanted == 1 or wanted == 2) and count(wanted, false) < Config.TEAM_SIZE and count(wanted, false) <= count(3 - wanted, false) then
-		team = wanted
-	end
-	local mine = crews:of(player) and data.crew
-	for id, e in if mine then sim.ents else {} do -- friends from one team play together, against bots if they have to
-		if owners[id] and crews:of(owners[id]) and profiles[owners[id]].crew == mine and count(e.team, false) < Config.TEAM_SIZE then
-			team = e.team
-			break
+	local team = wanted -- you always get the team you picked, if there is room
+	if team ~= 1 and team ~= 2 then
+		team = if a <= b then 1 else 2
+		local mine = crews:of(player) and data.crew
+		for id, e in if mine then sim.ents else {} do -- friends from one team play together, against bots if they have to
+			if owners[id] and crews:of(owners[id]) and profiles[owners[id]].crew == mine and count(e.team, false) < Config.TEAM_SIZE then
+				team = e.team
+				break
+			end
 		end
 	end
 	if count(team, false) >= Config.TEAM_SIZE then
-		Remotes.Fx:FireClient(player, "Notice", "The match is full. Try again soon!")
+		Remotes.Fx:FireClient(player, "Full", if a + b >= 2 * Config.TEAM_SIZE then "Both teams are full. Try again soon!" elseif team == 1 then "There is room on blue!" else "There is room on red!")
 		return
 	end
 	games:quit(player, true)

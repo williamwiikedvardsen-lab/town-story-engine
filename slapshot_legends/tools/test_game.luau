@@ -64,6 +64,7 @@ local function lobbyCharacter()
 	return m
 end
 local method = R.implementMethod
+local others = {} -- more players on the same server
 local newCharacter
 local puts, renders = {}, {}
 local saveWorks = true
@@ -118,7 +119,7 @@ end
 for _, class in { "RemoteEvent", "UnreliableRemoteEvent" } do
 	local function lost() return DELAY > 0 and class == "UnreliableRemoteEvent" and math.random() < 0.04 end
 	method(class, "FireServer", function(o, ...) if not lost() then later(o.OnServerEvent, me, ...) end end)
-	method(class, "FireClient", function(o, p, ...) assert(p); later(o.OnClientEvent, ...) end)
+	method(class, "FireClient", function(o, p, ...) assert(p); if p == me then later(o.OnClientEvent, ...) end end)
 	method(class, "FireAllClients", function(o, ...)
 		if class == "UnreliableRemoteEvent" then assert(buffer.len((...)) < 900, "too big for a quick message") end
 		if not lost() then later(o.OnClientEvent, ...) end
@@ -128,7 +129,7 @@ method("RemoteFunction", "InvokeServer", function(o, ...) return o.OnServerInvok
 method("PVInstance", "GetPivot", function() return R.CFrame.new() end)
 local loads = 0
 method("Player", "LoadCharacter", function(p) loads += 1; newCharacter() end)
-method("Players", "GetPlayerFromCharacter", function(_, c) return if me.Character == c then me else nil end)
+method("Players", "GetPlayerFromCharacter", function(_, c) if me.Character == c then return me end; for _, p in others do if p.Character == c then return p end end; return nil end)
 method("PVInstance", "PivotTo", function(m, cf)
 	if not m:FindFirstChild("HumanoidRootPart") then return end
 	local old = m:FindFirstChild("HumanoidRootPart").CFrame
@@ -276,6 +277,32 @@ picture("lobby")
 openButton.Activated:Fire(); tick(1 / 30)
 assert(find("SpinMenu").Visible)
 picture("draft")
+if process.args[5] == "full" then -- three friends are on red: nobody else gets in there
+	find("SpinMenu").Visible = false
+	local pads = workspace.Lobby
+	local function friend(i, pad)
+		local p = R.Instance.new("Player"); p.Name = "Friend" .. i; p.UserId = 10 + i; p.DisplayName = p.Name; p.Parent = players; others[i] = p
+		players.PlayerAdded:Fire(p); local body = lobbyCharacter(); body.Parent = workspace; p.Character = body; p.CharacterAdded:Fire(p.Character)
+		for _ = 1, 30 do tick(1 / 30) end
+		pad.Touched:Fire(p.Character.Torso); for _ = 1, 20 do tick(1 / 30) end
+		return p:GetAttribute("InMatch") and p:GetAttribute("Team")
+	end
+	local function try(pad) pad.Touched:Fire(me.Character.Torso); for _ = 1, 20 do tick(1 / 30) end end
+	for i = 1, 3 do assert(friend(i, pads.Pad1) == 1, "you get the team you pick") end
+	assert(#roster:GetChildren() == 8, "a bot must leave for every player")
+	try(pads.Pad1); assert(me:GetAttribute("InMatch") ~= true and find("Message").TextLabel.Text == "TEAM FULL!", "red is full")
+	picture("full")
+	for _ = 1, 100 do tick(1 / 30) end
+	assert(find("Message").TextLabel.Text == "", "the message goes away")
+	for i = 4, 5 do assert(friend(i, pads.Pad2) == 2, "play = the team with room") end
+	assert(friend(6, pads.Pad3) == 2)
+	try(pads.Pad3); assert(me:GetAttribute("InMatch") ~= true and #roster:GetChildren() == 8)
+	players.PlayerRemoving:Fire(others[1]); for _ = 1, 80 do tick(1 / 30) end
+	try(pads.Pad3); assert(me:GetAttribute("InMatch") ~= true, "blue is still full")
+	for _ = 1, 80 do tick(1 / 30) end
+	try(pads.Pad1); assert(me:GetAttribute("InMatch") and me:GetAttribute("Team") == 1 and #roster:GetChildren() == 8, "now there is room on red")
+	assert(next(errors) == nil); print("full teams ok"); process.exit(0)
+end
 if newPlayer then -- three free spins, and then it costs coins
 	local function money() return tonumber(find("Coins").Text) end
 	assert(money() == 250)

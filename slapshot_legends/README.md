@@ -21,7 +21,7 @@ Et Roblox-spill: 3 mot 3 ishockey med superkrefter, og en vinterby som lobby.
 
 **Stilnivåer:** hver stil har sitt eget nivå, 1 til 10. Du får XP når du bruker superkraften, scorer, sentrer og spiller kamper. Hvert nivå gjør kraften 5 % større og lengre og ventetiden 2 % kortere. Fra nivå 4 lyser det under spilleren, på nivå 10 i gull. Du beholder nivået selv om du spinner bort stilen.
 
-**Lag:** trykk **TEAM** for å lage et lag med navn, logo og farger, og be inn venner som er på samme server (opptil 8). Logoen vises på draktene og resultattavla, og kommentatoren sier lagnavnet. Venner på samme lag havner på samme side.
+**Lag:** trykk **TEAM** for å lage et lag med navn, logo og farger, og be inn venner som er på samme server (opptil 8). Logoen vises på draktene og resultattavla, og kommentatoren sier lagnavnet. Trykker dere PLAY eller den gule sirkelen, havner venner på samme lag på samme side. Velger du rød eller blå selv, får du alltid det laget, hvis det er plass. Ellers står det TEAM FULL!
 
 **Spilleren av kampen:** den beste danser på en pall etter kampen, mens de andre kaster hatter.
 
