@@ -3,8 +3,9 @@ local Debris = game:GetService("Debris")
 local SoundService = game:GetService("SoundService")
 local player = game:GetService("Players").LocalPlayer
 local VOICES = {
-	{ "11", "Show host" }, { "1", "British man" }, { "2", "British woman" }, { "3", "American man 1" }, { "5", "American man 2" },
-	{ "4", "American woman 1" }, { "6", "American woman 2" }, { "7", "Australian man" }, { "8", "Australian woman" }, { "9", "Retro 1" }, { "10", "Retro 2" },
+	{ "3", "American man 1" }, { "5", "American man 2" }, { "1", "British man" }, { "7", "Australian man" },
+	{ "11", "Show host (woman)" }, { "4", "American woman 1" }, { "6", "American woman 2" }, { "2", "British woman" }, { "8", "Australian woman" },
+	{ "9", "Retro 1" }, { "10", "Retro 2" },
 }
 local LINES = {
 	{ "Goal", "Here comes Kim with the puck... Kim passes to Tim, and Tim SCOOOORES! Right in the left corner! 2 to 1 for red!", true },
@@ -43,7 +44,7 @@ end
 piece("TextLabel", "PRESS A LINE TO HEAR IT", 0.34, 0.03, 0.62, 0.08)
 piece("TextLabel", "1. PICK A VOICE", 0.04, 0.03, 0.26, 0.08)
 local status = piece("TextLabel", "Roblox allows about 7 lines each minute.", 0.34, 0.9, 0.62, 0.07)
-local voice, depth = "11", -2
+local voice, depth = "3", -2
 local voiceButtons = {}
 local function mark()
 	for id, b in voiceButtons do

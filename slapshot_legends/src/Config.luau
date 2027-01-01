@@ -48,8 +48,8 @@ Config.SOUNDS = {
 
 -- The commentator (Roblox makes the voice while you play)
 -- Voices: 1 British man, 2 British woman, 3 and 5 American man, 4 and 6 American woman, 7 Australian man,
--- 8 Australian woman, 9 and 10 retro, 11 show host
-Config.VOICE = "11"
+-- 8 Australian woman, 9 and 10 retro, 11 show host (sounds like a woman)
+Config.VOICE = "3"
 Config.VOICE_PITCH = -2 -- lower = deeper (-12 to 12)
 Config.VOICE_SHOUT = 2 -- how much higher the voice goes when somebody scores
 Config.VOICE_EVERY = 12 -- seconds for one new line. Lower than 12 goes over Roblox's free limit
