@@ -343,7 +343,7 @@ end
 print("voice requests", #voiceCalls); for i, s in spoken do if i <= 30 then print(s) end end
 assert(#spoken > 3)
 print(string.format("movement: fastest %.0f studs/s, jumps %d of %d (mine %d)", worst, jumps, steps, myJumps))
-assert(jumps < steps / 2000 + 1, "skaters jump on the screen")
+assert(myJumps == 0 and jumps <= steps / 10000, "skaters jump on the screen")
 assert(labels.DRIBBLE and labels.TACKLE)
 print("F button", labels); print("events", seen); print("messages", messages); print("styles", spun)
 for _, o in workspace.Lobby.TopScorers:GetDescendants() do if o.Name == "Row1" and o:IsA("TextLabel") then assert(string.find(o.Text, "Kim")) end end

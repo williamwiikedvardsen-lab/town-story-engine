@@ -381,6 +381,8 @@ end
 -- ---------------------------------------------------------------- your own skater
 -- It moves at once when you press a key; the server's answer only corrects it softly.
 local me = { x = 0, z = 0, vx = 0, vz = 0, a = 0 }
+local shown = { x = 0, z = 0, vx = 0, vz = 0, a = 0 } -- what you see: corrections are blended in softly
+local offX, offZ, lastX, lastZ = 0, 0, 0, 0
 local history, seq = {}, 0
 local moveX, moveZ, faceTo = 0, 0, nil
 local charging = nil
@@ -460,6 +462,17 @@ local function skateMe(dt)
 		end
 		Sim.solid(Config, me)
 	end
+	local k = math.exp(-7 * dt)
+	-- anything that moved you more than your own speed is spread out over a moment
+	local jumpX, jumpZ = me.x - lastX - me.vx * dt, me.z - lastZ - me.vz * dt
+	lastX, lastZ = me.x, me.z
+	if not live or jumpX * jumpX + jumpZ * jumpZ > 400 then
+		offX, offZ = 0, 0 -- a new face-off: just go there
+	else
+		offX, offZ = (offX - jumpX) * k, (offZ - jumpZ) * k
+	end
+	shown.x, shown.z, shown.vx, shown.vz = me.x + offX, me.z + offZ, me.vx, me.vz
+	shown.a += ((me.a - shown.a + math.pi) % (2 * math.pi) - math.pi) * (1 - math.exp(-30 * dt))
 	sendLate += dt
 	if sendLate > 1 / 31 then
 		sendLate = 0
@@ -704,7 +717,7 @@ local function drawSkaters(dt)
 	-- the puck
 	local target
 	if iHaveIt() then
-		local x, z = Sim.blade(me, math.sin(newest.time * 7) * 0.3)
+		local x, z = Sim.blade(shown, math.sin(newest.time * 7) * 0.3)
 		x, z = Sim.goalBox(Config, x, z, Config.PUCK_R)
 		x, z = Sim.boards(Config, x, z, Config.PUCK_R)
 		target = Vector3.new(x, 0.25, z)
@@ -730,7 +743,7 @@ local function drawSkaters(dt)
 	for slot, s in skaters do
 		local at, flags
 		if slot == mySlot and newest.skaters[slot] then
-			at, flags = me, newest.skaters[slot]
+			at, flags = shown, newest.skaters[slot]
 		else
 			local p, q = a.skaters[slot], b and b.skaters[slot]
 			if not p then
@@ -778,7 +791,7 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 	end
 	drawSkaters(dt)
 	ring.Transparency = if on then 0.45 else 1
-	ring.CFrame = CFrame.new(me.x, 0.07, me.z) * FLAT
+	ring.CFrame = CFrame.new(shown.x, 0.07, shown.z) * FLAT
 	local aiming = on and charging ~= nil and iHaveIt()
 	aimLine.Transparency = if aiming then 0.45 else 1
 	if aiming then
