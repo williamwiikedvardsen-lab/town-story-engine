@@ -126,12 +126,81 @@ local function cheer()
 	end
 end
 
+-- ---------------------------------------------------------------- the commentator
+local voiceOn = true
+local lineNumber = 0
+local speaker = Instance.new("AudioDeviceOutput")
+speaker.Name = "CommentatorSpeaker"
+speaker.Parent = game:GetService("SoundService")
+local talking = nil
+
+local function hush()
+	if talking then
+		talking:Destroy() -- takes its Wire with it
+		talking = nil
+	end
+end
+local function speak(words, big)
+	lineNumber += 1
+	local mine = lineNumber
+	ui.caption.Text = words
+	task.delay(math.max(3.5, #words * 0.075), function()
+		if lineNumber == mine then
+			ui.caption.Text = ""
+		end
+	end)
+	if not voiceOn then
+		return
+	end
+	local asked = os.clock()
+	local t = Instance.new("AudioTextToSpeech") -- a new one each time: using one again can stop working
+	t.Text, t.VoiceId = words, Config.VOICE
+	t.AutoLocalize = false
+	t.Pitch = Config.VOICE_PITCH + (if big then Config.VOICE_SHOUT else 0)
+	t.Speed = if big then 1.2 else 1.12
+	t.Volume = if big then 1.6 else 1.1
+	t.Parent = speaker.Parent
+	local wire = Instance.new("Wire")
+	wire.SourceInstance, wire.TargetInstance = t, speaker
+	wire.Parent = t
+	Debris:AddItem(t, 40)
+	local ok, status = pcall(t.LoadAsync, t) -- Roblox makes the voice now
+	if not ok or status ~= Enum.AssetFetchStatus.Success then
+		t:Destroy()
+		return -- the words are still on the screen
+	end
+	-- too late: something newer was said, or the play is over
+	if lineNumber ~= mine or not voiceOn or not playing() or os.clock() - asked > (if big then 6 else 3) then
+		t:Destroy()
+		return
+	end
+	hush()
+	talking = t
+	t:Play()
+end
+ui.voice.Activated:Connect(function()
+	voiceOn = not voiceOn
+	ui.voice.Text = if voiceOn then "VOICE: ON" else "VOICE: OFF"
+	if not voiceOn then
+		hush()
+	end
+end)
+player:GetAttributeChangedSignal("InMatch"):Connect(function()
+	if not playing() then
+		lineNumber += 1
+		ui.caption.Text = ""
+		hush()
+	end
+end)
+
 local notice = 0
 local checkReady, dribbleReady = 0, 0
 local shake = 0
 Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, model)
 	if name == "Impulse" then
 		task.spawn(push, at)
+	elseif name == "Say" then
+		task.spawn(speak, at, extra)
 	elseif name == "Notice" then
 		ui.playInfo.Text = at
 		notice = os.clock() + 3
@@ -252,7 +321,7 @@ local function aim()
 end
 
 local function chargeStart()
-	if playing() and not charging and not ui.menu.Visible then
+	if playing() and not charging and not ui.menu.Visible and not ui.nameMenu.Visible then
 		charging = os.clock()
 		Remotes.Action:FireServer("Charge")
 	end
@@ -266,7 +335,7 @@ local function chargeEnd()
 end
 local function act(what)
 	return function()
-		if playing() and not ui.menu.Visible then
+		if playing() and not ui.menu.Visible and not ui.nameMenu.Visible then
 			Remotes.Action:FireServer(what)
 		end
 	end
@@ -457,7 +526,7 @@ local function refresh()
 	for _, g in ui.match do
 		g.Visible = on
 	end
-	ui.lobby.Visible = not on
+	ui.lobby.Visible, ui.nameGroup.Visible = not on, not on
 	if os.clock() > notice then
 		local phase, waiting = State:GetAttribute("Phase"), State:GetAttribute("Waiting") or 0
 		ui.playInfo.Text = if waiting > 0 then `Match starts in {waiting}. Jump in!`
@@ -570,8 +639,43 @@ local function showCurrent() -- your style in the middle, the others around it
 	grow(cards[5], 1.18)
 end
 
+-- ---------------------------------------------------------------- pick a name
+local NAME_TIP = "Keep your real full name secret. Pick a cool player name!"
+local nameAsked, nameBusy = false, false
+local function openName()
+	nameAsked = true
+	ui.nameInfo.Text, ui.nameInfo.TextColor3 = NAME_TIP, HUD.INK
+	ui.nameBox.Text = profile and profile.name or ""
+	ui.nameMenu.Visible = true
+end
+ui.openName.Activated:Connect(openName)
+ui.nameSkip.Activated:Connect(function()
+	ui.nameMenu.Visible = false
+end)
+ui.nameOk.Activated:Connect(function()
+	if nameBusy then
+		return
+	end
+	nameBusy = true
+	ui.nameInfo.Text, ui.nameInfo.TextColor3 = "Checking...", HUD.INK
+	local ok, answer = pcall(Remotes.Menu.InvokeServer, Remotes.Menu, "Name", ui.nameBox.Text)
+	nameBusy = false
+	if ok and answer and answer.name then
+		if profile then
+			profile.name = answer.name
+		end
+		ui.nameMenu.Visible = false
+	else
+		ui.nameInfo.Text = ok and answer and answer.problem or "Something went wrong. Try again!"
+		ui.nameInfo.TextColor3 = HUD.RED
+	end
+end)
+
 Remotes.Profile.OnClientEvent:Connect(function(data)
 	profile = data
+	if not data.name and not nameAsked then
+		openName()
+	end
 	if not spinning then
 		showProfile()
 	end
@@ -618,6 +722,7 @@ ui.spin.Activated:Connect(function()
 	ui.headline.Text = ""
 	local result = Remotes.Menu:InvokeServer("Spin")
 	if result then
+		result.name = profile.name
 		profile = result
 		ui.spin.Text, ui.spin.TextSize = "...", 104
 		ui.badge.Text, ui.spins.Text = tostring(result.spins), tostring(result.spins)
@@ -665,6 +770,7 @@ ui.swap.Activated:Connect(function()
 		sure = false
 		local result = Remotes.Menu:InvokeServer("Swap")
 		if result then
+			result.name = profile.name
 			profile = result
 			ui.headline.Text = ""
 			showProfile()

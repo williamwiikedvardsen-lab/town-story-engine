@@ -46,6 +46,17 @@ Config.SOUNDS = {
 	reveal = 0,
 }
 
+-- The commentator (Roblox makes the voice while you play)
+-- Voices: 1 British man, 2 British woman, 3 and 5 American man, 4 and 6 American woman, 7 Australian man,
+-- 8 Australian woman, 9 and 10 retro, 11 show host
+Config.VOICE = "11"
+Config.VOICE_PITCH = -2 -- lower = deeper (-12 to 12)
+Config.VOICE_SHOUT = 2 -- how much higher the voice goes when somebody scores
+Config.VOICE_EVERY = 12 -- seconds for one new line. Lower than 12 goes over Roblox's free limit
+Config.NAME_MAX = 12
+Config.BOT_NAMES = { "Rocket", "Moose", "Ziggy", "Blaze", "Pepper", "Turbo", "Waffles", "Frosty", "Nugget", "Bandit", "Pickles", "Comet" }
+Config.GOALIE_NAMES = { "Big Walter", "Iron Mike" }
+
 -- Spins
 Config.START_SPINS = 10
 Config.PITY = 50 -- a Legendary or better is guaranteed by this spin

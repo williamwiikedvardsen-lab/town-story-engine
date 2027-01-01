@@ -66,6 +66,36 @@ do
 	assert(sim.puck.carrier ~= a and a.stun > sim.time, "a normal check should still work")
 	print("dribble ok")
 end
+-- the commentator
+do
+	local Commentator = require("../src/Commentator")
+	local said, n = {}, 0
+	local function match()
+		local c
+		local sim = Sim.new(Config, { impulse = function() end, event = function(name, d) c:event(name, d) end }, math.random)
+		c = Commentator.new(Config, function() n = (n * 7 + 3) % 97; return n / 97 end, function(text, big) if big then table.insert(said, text) end end)
+		local kim, tim = sim:add("k", 1, { name = "Kim", x = 0 }), sim:add("t", 1, { name = "Tim", x = 40 })
+		sim:add("g", 2, { name = "Gus", goalie = true, bot = true, x = 77 })
+		sim.frozen = false
+		return c, sim, kim, tim
+	end
+	local function has(...) for _, w in { ... } do assert(string.find(said[#said], w), said[#said] .. " should have: " .. w) end assert(#said[#said] < 300) end
+	for _ = 1, 12 do
+		local c, sim, kim, tim = match()
+		sim:take(kim); sim:pass("k"); sim:take(tim); sim:shoot("t", 1, 0, 1)
+		c:goal(1, sim.puck.lastHit, -4, 2, 1); has("Kim.*Tim.*SCOOO", "left", "2 to 1 for red")
+		c, sim, kim, tim = match() -- hit it straight from the pass
+		sim:take(kim); sim:pass("k"); sim.puck.x = 38; sim:shoot("t", 1, 0, 1)
+		c:goal(1, sim.puck.lastHit, 4, 1, 1); has("Kim.*Tim", "SCOOO", "right", "1 to 1")
+		c, sim, kim, tim = match() -- alone: no helper
+		sim:take(tim); sim:shoot("t", 1, 0, 1)
+		c:goal(1, sim.puck.lastHit, 0, 0, 3); has("^Tim.*SCOOO"); assert(not string.find(said[#said], "Kim"))
+		c, sim, kim, tim = match()
+		sim:take(tim); sim:shoot("t", -1, 0, 1)
+		c:goal(2, sim.puck.lastHit, 0, 0, 1); has("Tim.*own goal")
+	end
+	print("commentator ok, for example:"); for i = 1, 4 do print("   " .. said[i]) end
+end
 -- spins
 local count, n, d, since, worst = {0,0,0,0,0}, 300000, { pity = 0 }, 0, 0
 for _ = 1, n do

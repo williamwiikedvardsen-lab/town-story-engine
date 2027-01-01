@@ -106,7 +106,7 @@ function Sim:drop(e, vx, vz)
 	e.charging = nil
 end
 
-function Sim:hit(e, dx, dz, force, stun)
+function Sim:hit(e, dx, dz, force, stun, by)
 	if e.goalie or e.phantom > self.time or e.stun > self.time then
 		return false
 	end
@@ -117,7 +117,7 @@ function Sim:hit(e, dx, dz, force, stun)
 		e.noPick = e.stun + 0.2
 	end
 	self.hooks.impulse(e, dx * force, dz * force)
-	self.hooks.event("Hit", { ent = e })
+	self.hooks.event("Hit", { ent = e, by = by })
 	return true
 end
 
@@ -254,7 +254,7 @@ function Sim:power(id)
 	elseif style == "Bruiser" then
 		self.hooks.impulse(e, e.fx * 60, e.fz * 60)
 		foes(12, function(o, dx, dz)
-			self:hit(o, dx, dz, 75, 1.5)
+			self:hit(o, dx, dz, 75, 1.5, e)
 		end)
 	elseif style == "Cannon" then
 		e.armed = t + 6
@@ -267,7 +267,7 @@ function Sim:power(id)
 		e.magnet = t + 4
 	elseif style == "Cyclone" then
 		foes(15, function(o, dx, dz)
-			self:hit(o, dx, dz, 65, 1)
+			self:hit(o, dx, dz, 65, 1, e)
 		end)
 	elseif style == "Phantom" then
 		e.phantom = t + 3.5
@@ -619,9 +619,9 @@ function Sim:step(dt)
 						if o.dodge > t then
 							e.lunge = nil
 							self:hit(e, e.fx, e.fz, 35, 0.8)
-							self.hooks.event("Fooled", { ent = o })
+							self.hooks.event("Fooled", { ent = o, foe = e })
 							break
-						elseif self:hit(o, dx, dz, 50, 0.9) then
+						elseif self:hit(o, dx, dz, 50, 0.9, e) then
 							e.lunge = nil
 							break
 						end

@@ -14,6 +14,8 @@ local Remotes = ReplicatedStorage.Remotes
 local State = ReplicatedStorage.State
 local PuckState = workspace.PuckState
 local Gear = require(Shared.Gear)
+local Commentator = require(Shared.Commentator)
+local TextService = game:GetService("TextService")
 local Teams = game:GetService("Teams")
 
 PhysicsService:RegisterCollisionGroup("Skaters")
@@ -23,6 +25,16 @@ local models = {} -- id -> character model
 local owners = {} -- id -> Player
 local profiles = {} -- Player -> saved data
 local botCount = 0
+local names = {} -- Player -> the name they picked, checked by Roblox
+
+local function nameOf(player)
+	return names[player] or player.DisplayName
+end
+local voice = Commentator.new(Config, math.random, function(text, big)
+	for _, player in owners do -- only the players on the ice hear it
+		Remotes.Fx:FireClient(player, "Say", text, big)
+	end
+end)
 
 local function push(model, v)
 	local root = model and model:FindFirstChild("HumanoidRootPart")
@@ -52,6 +64,7 @@ sim = Sim.new(Config, {
 		end
 	end,
 	event = function(name, d)
+		voice:event(name, d)
 		local e = d.ent
 		local at = if e then Vector3.new(e.x, 0, e.z) else Vector3.new(sim.puck.x, 0, sim.puck.z)
 		if name == "Power" then
@@ -100,7 +113,7 @@ end
 local function sendProfile(player)
 	local d = profiles[player]
 	if d then
-		Remotes.Profile:FireClient(player, { spins = d.spins, style = d.style, stored = d.stored, pity = d.pity })
+		Remotes.Profile:FireClient(player, { spins = d.spins, style = d.style, stored = d.stored, pity = d.pity, name = d.name })
 	end
 end
 
@@ -131,13 +144,67 @@ local function load(player)
 	return data
 end
 
+-- Everybody can see and hear these names, so Roblox's own text filter has to say yes first.
+-- Returns the name, or nil and what is wrong with it.
+local function checkName(player, wanted)
+	if type(wanted) ~= "string" or #wanted > 100 or not utf8.len(wanted) then
+		return nil, "Try another name"
+	end
+	local clean = ""
+	for _, c in utf8.codes(wanted) do -- only letters and spaces
+		if c == 32 or (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or (c >= 192 and c <= 591 and c ~= 215 and c ~= 247) then
+			clean ..= utf8.char(c)
+		end
+	end
+	clean = clean:gsub("%s+", " "):match("^%s*(.-)%s*$")
+	local length = utf8.len(clean)
+	if length < 2 then
+		return nil, "Use at least 2 letters"
+	elseif length > Config.NAME_MAX then
+		return nil, `Use {Config.NAME_MAX} letters or less`
+	end
+	local ok, allowed = pcall(function()
+		return TextService:FilterStringAsync(clean, player.UserId):GetNonChatStringForBroadcastAsync()
+	end)
+	if not ok then
+		return nil, "Could not check the name. Try again!"
+	elseif allowed ~= clean then
+		return nil, "That name is not allowed. Try another!"
+	end
+	return clean
+end
+
+local topScorers -- filled in further down
+local function useName(player, name)
+	names[player] = name
+	local e = sim.ents["p" .. player.UserId]
+	if e then
+		e.name = nameOf(player)
+	end
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.DisplayName = nameOf(player)
+	end
+	topScorers()
+end
+
 local busy = {}
-Remotes.Menu.OnServerInvoke = function(player, what)
+Remotes.Menu.OnServerInvoke = function(player, what, value)
 	local d = profiles[player]
 	if not d or busy[player] then
 		return nil
 	end
 	busy[player] = true
+	if what == "Name" then
+		local name, problem = checkName(player, value)
+		if name and player.Parent then
+			d.name = name
+			useName(player, name)
+		end
+		task.wait(0.4)
+		busy[player] = nil
+		return { name = name, problem = problem }
+	end
 	task.delay(0.4, function()
 		busy[player] = nil
 	end)
@@ -224,7 +291,18 @@ local function addBot(team, goalie)
 	local model = ServerStorage.Skater:Clone()
 	model.Name = if goalie then "Goalie" else "Bot " .. botCount
 	local style = Spins.roll(Config, { pity = 0 }, math.random)
-	local e = sim:add(id, team, { bot = true, goalie = goalie, lane = if goalie then 0 else freeLane(team), style = style })
+	local name = if goalie then Config.GOALIE_NAMES[team] else nil
+	if not name then -- a bot name nobody has right now
+		local free = table.clone(Config.BOT_NAMES)
+		for _, o in sim.ents do
+			local i = table.find(free, o.name)
+			if i then
+				table.remove(free, i)
+			end
+		end
+		name = free[math.random(#free)]
+	end
+	local e = sim:add(id, team, { bot = true, goalie = goalie, lane = if goalie then 0 else freeLane(team), style = style, name = name })
 	dress(model, e, if goalie then 1 else 10 + botCount * 7 % 89)
 	models[id] = model
 	place(e)
@@ -301,10 +379,10 @@ local function board(name, value)
 		l.Text = value
 	end
 end
-local function topScorers()
+function topScorers()
 	local list = {}
 	for player, d in profiles do
-		table.insert(list, { name = player.DisplayName, goals = d.goals })
+		table.insert(list, { name = nameOf(player), goals = d.goals })
 	end
 	table.sort(list, function(a, b)
 		return a.goals > b.goals
@@ -327,6 +405,7 @@ local function suitUp(player, e)
 	humanoid.UseJumpPower = false
 	humanoid.JumpHeight = 0
 	humanoid.Sit = false
+	humanoid.DisplayName = nameOf(player)
 	dress(character, e, player.UserId % 98 + 2)
 	giveStick(character)
 	place(e)
@@ -357,7 +436,7 @@ local function enter(player, wanted)
 		end
 	end
 	owners[id] = player
-	local e = sim:add(id, team, { style = data.style, lane = freeLane(team), absent = true })
+	local e = sim:add(id, team, { name = nameOf(player), style = data.style, lane = freeLane(team), absent = true })
 	player:SetAttribute("Team", team)
 	player:SetAttribute("PowerReadyAt", 0)
 	player:SetAttribute("InMatch", true)
@@ -415,6 +494,12 @@ local function join(player)
 	end)
 	sendProfile(player)
 	topScorers()
+	if data.name then -- the rules can change, so an old name is checked again
+		local name = checkName(player, data.name)
+		if name and player.Parent and not names[player] then
+			useName(player, name)
+		end
+	end
 end
 
 -- stand on a pad by the stadium gate to play
@@ -505,6 +590,7 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 	local goal = sim:step(math.min(dt, 0.1))
+	voice:step(sim)
 	if goal then
 		sim.frozen = true
 		scored = goal
@@ -551,6 +637,7 @@ end
 
 local function faceoff()
 	sim:reset()
+	voice:faceoff()
 	sim.frozen = true
 	for _, e in sim.ents do
 		place(e)
@@ -583,10 +670,11 @@ local function goalScored()
 	score[team] += 1
 	showScore()
 	local e = sim.puck.lastHit
+	voice:goal(team, e, sim.puck.z, score[1], score[2])
 	local name = "OWN GOAL!"
 	if e and e.team == team then
 		local player = owners[e.id]
-		name = "Scored by " .. (if player then player.DisplayName else models[e.id] and models[e.id].Name or "?")
+		name = "Scored by " .. (e.name or "?")
 		if player and profiles[player] then
 			profiles[player].goals += 1
 			player.leaderstats.Goals.Value += 1
@@ -675,9 +763,11 @@ while true do
 		continue
 	end
 	State:SetAttribute("Phase", "Playing")
+	voice:start()
 	period(Config.MATCH_SECONDS, false)
 	if score[1] == score[2] and humans() > 0 then
 		say("OVERTIME!", "Next goal wins")
+		voice:overtime()
 		task.wait(2.5)
 		period(Config.OVERTIME_SECONDS, true)
 	end
@@ -686,6 +776,7 @@ while true do
 		continue
 	end
 	State:SetAttribute("Phase", "Over")
+	voice:over(score[1], score[2])
 	if score[1] == score[2] then
 		say("IT'S A TIE!", "Back to the lobby...")
 	else

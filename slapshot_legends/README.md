@@ -12,6 +12,8 @@ Et Roblox-spill: 3 mot 3 ishockey med superkrefter, og en vinterby som lobby.
 | F | Uten pucken: takle. Med pucken: drible til siden |
 | Q | Superkraft |
 
+**Navn og kommentator:** du velger et navn når du blir med, og kommentatoren roper det. Roblox lager stemmen mens du spiller. Replikkene ligger i `src/Commentator.luau`, og stemmen velger du i `Config` (`VOICE`).
+
 **Endre tall** (fart, sjanser, kamptid): `ReplicatedStorage > Shared > Config` i Studio, eller `src/Config.luau` her.
 
 **Kodefiler:** `Sim` (hockeyreglene), `Server` (kamper, lobby, lagring), `Client` (kamera, knapper, effekter), `HUD` (alt på skjermen), `Gear` (hockeyutstyr), `tools/build` (modellene og banen).

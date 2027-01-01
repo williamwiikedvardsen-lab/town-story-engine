@@ -72,6 +72,19 @@ method("Humanoid", "Move", function(h, d) h.MoveDirection = d end)
 method("BasePart", "SetNetworkOwner", function() end)
 method("Humanoid", "SetStateEnabled", function(_, s, v) assert(s and v == false) end)
 method("Sound", "Play", function() end)
+-- the live voice and the name filter
+local spoken, voiceCalls = {}, {}
+method("AudioTextToSpeech", "LoadAsync", function(t)
+	assert(#t.Text <= 300 and t.AutoLocalize == false)
+	table.insert(voiceCalls, now)
+	faketask.wait(0.8)
+	return R.Enum.AssetFetchStatus.Success
+end)
+method("AudioTextToSpeech", "Play", function(t) table.insert(spoken, string.format("%5.0f  ", now) .. t.Text) end)
+method("TextService", "FilterStringAsync", function(_, str, id)
+	assert(id == 1)
+	return { GetNonChatStringForBroadcastAsync = function() return (str:gsub("Badword", "#######")) end }
+end)
 method("Debris", "AddItem", function(_, o) assert(o) end)
 method("TweenService", "Create", function(_, o, info, goals) for k in goals do local _ = o[k] end; return { Play = function() end } end)
 method("UserInputService", "GetMouseLocation", function() return R.Vector2.new(900, 300) end)
@@ -116,6 +129,7 @@ for _, n in { "math", "table", "string", "coroutine", "pcall", "type", "typeof",
 	env[n] = ({ math = math, table = table, string = string, coroutine = coroutine, pcall = pcall, type = type, typeof = typeof, tostring = tostring, tonumber = tonumber, assert = assert, error = error, setmetatable = setmetatable, select = select, pairs = pairs, ipairs = ipairs, next = next, debug = debug })[n]
 end
 
+env.utf8 = utf8
 local players, run_ = game:GetService("Players"), game:GetService("RunService")
 local state = game:GetService("ReplicatedStorage").State
 local last = {}
@@ -177,7 +191,7 @@ local function dump(o)
 		t.pos, t.size, t.anchor = { o.Position.X.Scale, o.Position.X.Offset, o.Position.Y.Scale, o.Position.Y.Offset }, { o.Size.X.Scale, o.Size.X.Offset, o.Size.Y.Scale, o.Size.Y.Offset }, { o.AnchorPoint.X, o.AnchorPoint.Y }
 		t.bg, t.alpha, t.visible = o.BackgroundColor3:ToHex(), o.BackgroundTransparency, o.Visible
 		t.turn, t.z = o.Rotation, o.ZIndex
-		if o:IsA("TextLabel") or o:IsA("TextButton") then t.text, t.ts, t.tc, t.ax, t.wrap = o.Text, o.TextSize, o.TextColor3:ToHex(), o.TextXAlignment.Name, o.TextWrapped; t.font = if string.find(o.FontFace.Family, "Oswald") then "Oswald" else "Bangers" end
+		if o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox") then t.text, t.ts, t.tc, t.ax, t.wrap = o.Text, o.TextSize, o.TextColor3:ToHex(), o.TextXAlignment.Name, o.TextWrapped; t.font = if string.find(o.FontFace.Family, "Oswald") then "Oswald" else "Bangers" end
 	elseif o:IsA("UIGradient") then t.rot, t.grad = o.Rotation, {}; for _, k in o.Color.Keypoints do table.insert(t.grad, { k.Time, k.Value:ToHex() }) end
 	elseif o:IsA("UIScale") then t.scale = o.Scale
 	elseif o:IsA("UICorner") then t.r = o.CornerRadius.Offset
@@ -189,6 +203,18 @@ local function picture(name) -- saves what the real menus look like right now
 	if process.args[1] and process.args[1] ~= "-" then fs.writeFile(process.args[1] .. name .. ".json", serde.encode("json", dump(hud))) end
 end
 assert(#workspace.Bots:GetChildren() == 8 and not find("Score").Visible and find("LobbyBar").Visible, "should start in the lobby")
+assert(find("NameMenu").Visible, "a new player should be asked for a name")
+picture("name")
+local function tryName(n)
+	find("NameBox").Text = n
+	find("NameOk").Activated:Fire()
+	for _ = 1, 20 do tick(1 / 30) end
+	return not find("NameMenu").Visible
+end
+assert(not tryName("x") and not tryName("Badword") and not tryName("abcdefghijklmnop") and not tryName("12345 !!"), "bad names must be refused")
+assert(tryName("  Kim_ 7 "), "a good name must work")
+find("OpenName").Activated:Fire(); assert(find("NameBox").Text == "Kim")
+find("NameSkip").Activated:Fire()
 picture("lobby")
 openButton.Activated:Fire(); tick(1 / 30)
 assert(find("SpinMenu").Visible)
@@ -199,7 +225,7 @@ picture("result")
 find("Close").Activated:Fire()
 assert(not find("SpinMenu").Visible)
 local messages = {}
-local labels, dribblePicture = {}, false
+local labels, dribblePicture, sayPicture = {}, false, false
 local frame = 0
 local seconds = tonumber(process.args[2]) or 420
 while now < seconds do
@@ -217,6 +243,7 @@ while now < seconds do
 	if frame % 300 == 10 then spinButton.Activated:Fire(); spun[me:GetAttribute("Style")] = true end
 	if frame % 300 == 200 then spinButton.Activated:Fire() end
 	if frame == 900 then picture("match") end
+	if not sayPicture and frame > 900 and string.find(find("Caption"):GetChildren()[2].Text, "Kim") then sayPicture = true; picture("say") end
 	if me:GetAttribute("InMatch") then
 		local mine = workspace.PuckState.Carrier.Value == me.Character
 		labels[find("Check").Text] = true
@@ -226,8 +253,13 @@ while now < seconds do
 end
 local stats = me.leaderstats
 print("simulated", math.floor(now), "s  score", state:GetAttribute("Red"), state:GetAttribute("Blue"), " my goals", stats.Goals.Value, "wins", stats.Wins.Value, " bots", #workspace.Bots:GetChildren(), "max", maxBots)
+for i, at in voiceCalls do -- Roblox's limit for one player alone: 7 in any minute
+	assert(not voiceCalls[i + 7] or voiceCalls[i + 7] - at > 60, "too many voice requests")
+end
+print("voice requests", #voiceCalls); for i, s in spoken do if i <= 30 then print(s) end end
+assert(#spoken > 5)
 print("F button", labels); print("events", seen); print("messages", messages); print("styles", spun)
-for _, o in workspace.Lobby.TopScorers:GetDescendants() do if o.Name == "Row1" and o:IsA("TextLabel") then assert(string.find(o.Text, "Tester")) end end
+for _, o in workspace.Lobby.TopScorers:GetDescendants() do if o.Name == "Row1" and o:IsA("TextLabel") then assert(string.find(o.Text, "Kim")) end end
 players.PlayerRemoving:Fire(me)
 print("lobby returns", loads, "boards", workspace.Arena:FindFirstChild("ScoreTime", true).Sign.Time.Text); print("saved", puts); print("bots after leaving", #workspace.Bots:GetChildren())
 local bad = 0

@@ -150,7 +150,14 @@ function HUD.build(gui, config, icons)
 	ui.power = puck("Power", "POWER", "Q", 256, 20, 130, BLUE)
 	local out = group("LeaveGroup", 0, 1, 30, -34, 170, 62)
 	ui.leave = push(chunky(out, "Leave", "LEAVE", 0, 8, 160, 54, CREAM, INK, 32))
-	ui.match = { top, pow, act, out }
+
+	local cap = group("Caption", 0.5, 0, 0, 172, 1100, 84) -- what the commentator says
+	ui.caption = inkText(text(cap, "", 0, 0, 1100, 84, 30, CREAM, BODY), 4)
+	ui.caption.TextWrapped = true
+	local vox = group("VoiceGroup", 0, 1, 30, -124, 250, 62)
+	ui.voice = push(chunky(vox, "Voice", "VOICE: ON", 0, 8, 210, 54, CREAM, INK, 30))
+
+	ui.match = { top, pow, act, out, cap, vox }
 
 	local msg = group("Message", 0.5, 0.26, 0, 0, 1200, 190)
 	ui.message = inkText(text(msg, "", 0, 0, 1200, 130, 124, CREAM), 9)
@@ -172,6 +179,25 @@ function HUD.build(gui, config, icons)
 	text(ui.open, "SPIN", 0, 102, 170, 54, 48)
 	ui.badge = outline(round(text(left, "10", 138, -6, 58, 58, 34, CREAM), 29), CREAM, 4)
 	ui.badge.BackgroundColor3, ui.badge.BackgroundTransparency = RED, 0
+
+	local nam = group("NameButton", 0, 0.45, 30, 150, 190, 74)
+	ui.openName = push(chunky(nam, "OpenName", "NAME", 0, 14, 170, 56, BLUE, CREAM, 40))
+	ui.nameGroup = nam
+
+	-- ------------------------------------------------ pick a name
+	local shade = make("Frame", gui, { Name = "NameMenu", Size = UDim2.fromScale(1, 1), BackgroundColor3 = INK, BackgroundTransparency = 0.35, BorderSizePixel = 0, Visible = false, ZIndex = 20, Active = true })
+	ui.nameMenu = shade
+	local sheet = group("Sheet", 0.5, 0.5, 0, 0, 820, 520, shade)
+	local paper = outline(round(box(sheet, 0, 0, 820, 520, CREAM), 20), INK, 7)
+	box(paper, 60, 108, 380, 16, RED).Rotation = -2
+	text(paper, "PICK A NAME", 56, 24, 700, 90, 84, INK, nil, "Left")
+	text(paper, "The commentator will shout it when you score!", 60, 132, 700, 36, 27, rgb(74, 88, 104), BODY, "Left")
+	ui.nameBox = outline(round(text(paper, "", 56, 186, 708, 92, 60, INK, nil, nil, "TextBox"), 14), INK, 5)
+	ui.nameBox.Name, ui.nameBox.BackgroundColor3, ui.nameBox.BackgroundTransparency = "NameBox", Color3.new(1, 1, 1), 0
+	ui.nameBox.PlaceholderText, ui.nameBox.PlaceholderColor3, ui.nameBox.ClearTextOnFocus = "TYPE HERE", rgb(160, 168, 176), false
+	ui.nameInfo = text(paper, "", 56, 290, 708, 34, 25, INK, BODY)
+	ui.nameOk = push(chunky(paper, "NameOk", "LET'S GO", 290, 372, 474, 100, GOLD, INK, 70))
+	ui.nameSkip = push(chunky(paper, "NameSkip", "SKIP", 56, 372, 200, 100, CREAM, INK, 50))
 
 	-- ------------------------------------------------ style draft (spin menu)
 	local menu = make("Frame", gui, { Name = "SpinMenu", Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(222, 237, 245), BorderSizePixel = 0, Visible = false, ZIndex = 10, Active = true })
