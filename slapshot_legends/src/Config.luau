@@ -20,6 +20,9 @@ Config.GOAL_DEPTH = 6
 Config.SPEED = 30
 Config.CARRY_SPEED = 27
 Config.CHARGE_SPEED = 20
+Config.DRIBBLE_WAIT = 2.5 -- seconds between dribbles
+Config.DRIBBLE_SAFE = 0.45 -- seconds a dribble protects you from checks
+Config.CHECK_WAIT = 1.6
 
 -- Puck
 Config.SHOT_MIN = 90

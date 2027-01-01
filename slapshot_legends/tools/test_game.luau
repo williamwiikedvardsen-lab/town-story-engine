@@ -199,6 +199,7 @@ picture("result")
 find("Close").Activated:Fire()
 assert(not find("SpinMenu").Visible)
 local messages = {}
+local labels, dribblePicture = {}, false
 local frame = 0
 local seconds = tonumber(process.args[2]) or 420
 while now < seconds do
@@ -216,11 +217,16 @@ while now < seconds do
 	if frame % 300 == 10 then spinButton.Activated:Fire(); spun[me:GetAttribute("Style")] = true end
 	if frame % 300 == 200 then spinButton.Activated:Fire() end
 	if frame == 900 then picture("match") end
+	if me:GetAttribute("InMatch") then
+		local mine = workspace.PuckState.Carrier.Value == me.Character
+		labels[find("Check").Text] = true
+		if mine and not dribblePicture and frame > 900 then dribblePicture = true; picture("dribble") end
+	end
 	if frame == 1500 then find("Swap").Activated:Fire() end
 end
 local stats = me.leaderstats
 print("simulated", math.floor(now), "s  score", state:GetAttribute("Red"), state:GetAttribute("Blue"), " my goals", stats.Goals.Value, "wins", stats.Wins.Value, " bots", #workspace.Bots:GetChildren(), "max", maxBots)
-print("events", seen); print("messages", messages); print("styles", spun)
+print("F button", labels); print("events", seen); print("messages", messages); print("styles", spun)
 for _, o in workspace.Lobby.TopScorers:GetDescendants() do if o.Name == "Row1" and o:IsA("TextLabel") then assert(string.find(o.Text, "Tester")) end end
 players.PlayerRemoving:Fire(me)
 print("lobby returns", loads, "boards", workspace.Arena:FindFirstChild("ScoreTime", true).Sign.Time.Text); print("saved", puts); print("bots after leaving", #workspace.Bots:GetChildren())

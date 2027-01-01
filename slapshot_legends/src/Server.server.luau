@@ -464,7 +464,12 @@ Remotes.Action.OnServerEvent:Connect(function(player, what, ax, az)
 	elseif what == "Pass" then
 		sim:pass(id)
 	elseif what == "Check" then
-		sim:check(id)
+		-- one button: dribble with the puck, check without it
+		if sim.puck.carrier == e then
+			sim:dribble(id)
+		else
+			sim:check(id)
+		end
 	elseif what == "Power" then
 		sim:power(id)
 	end

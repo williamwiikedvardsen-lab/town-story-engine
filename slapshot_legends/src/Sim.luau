@@ -32,7 +32,7 @@ function Sim:add(id, team, props)
 	local e = {
 		id = id, team = team, x = 0, z = 0, fx = if team == 1 then 1 else -1, fz = 0, mx = 0, mz = 0,
 		style = "Flash", bot = false, goalie = false, lane = 0, absent = false,
-		stun = 0, fast = 0, phantom = 0, magnet = 0, slow = 0, armed = 0, noPick = 0, checkAt = 0, powerAt = 0, shotAt = 0, heldAt = 0,
+		stun = 0, fast = 0, phantom = 0, magnet = 0, slow = 0, armed = 0, noPick = 0, checkAt = 0, dribbleAt = 0, dodge = 0, powerAt = 0, shotAt = 0, heldAt = 0,
 	}
 	for k, v in props or {} do
 		e[k] = v
@@ -58,7 +58,7 @@ function Sim:reset()
 	table.clear(self.walls)
 	table.clear(self.holes)
 	for _, e in self.ents do
-		e.stun, e.fast, e.phantom, e.magnet, e.slow, e.armed, e.noPick = 0, 0, 0, 0, 0, 0, 0
+		e.stun, e.fast, e.phantom, e.magnet, e.slow, e.armed, e.noPick, e.dodge = 0, 0, 0, 0, 0, 0, 0, 0
 		e.charging = nil
 	end
 end
@@ -196,10 +196,37 @@ function Sim:check(id)
 	if not self:canAct(e) or e.checkAt > self.time or self.puck.carrier == e then
 		return false
 	end
-	e.checkAt = self.time + 1.6
+	e.checkAt = self.time + self.cfg.CHECK_WAIT
 	self.hooks.impulse(e, e.fx * 48, e.fz * 48)
 	self.hooks.event("Check", { ent = e })
 	e.lunge = self.time + 0.25
+	return true
+end
+
+-- A quick sidestep with the puck. A check that comes during it misses, and the checker slips.
+function Sim:dribble(id)
+	local e = self.ents[id]
+	if not self:canAct(e) or e.dribbleAt > self.time or self.puck.carrier ~= e then
+		return false
+	end
+	local sx, sz = -e.fz, e.fx
+	local foe, foeD = nil, 16
+	for _, o in self.ents do
+		if o.team ~= e.team and not o.goalie and not o.absent and dist(o, e) < foeD then
+			foe, foeD = o, dist(o, e)
+		end
+	end
+	local side = if self.random() < 0.5 then 1 else -1
+	if foe then -- away from the nearest opponent
+		side = if (foe.x - e.x) * sx + (foe.z - e.z) * sz > 0 then -1 else 1
+	end
+	local _, _, wall = self:inside(e.x + sx * side * 7, e.z + sz * side * 7, 2)
+	if wall then -- not into the boards
+		side = -side
+	end
+	e.dribbleAt, e.dodge = self.time + self.cfg.DRIBBLE_WAIT, self.time + self.cfg.DRIBBLE_SAFE
+	self.hooks.impulse(e, sx * side * 62 + e.fx * 32, sz * side * 62 + e.fz * 32)
+	self.hooks.event("Dribble", { ent = e })
 	return true
 end
 
@@ -490,6 +517,8 @@ function Sim:thinkBot(e, chaser, dt)
 			self:shoot(e.id, gx - p.x, aim - p.z, 0.25 + r() * 0.6)
 		elseif foeD < 9 and held > 0.4 and r() < dt * 1.6 then
 			self:pass(e.id)
+		elseif foeD < 9 and held > 0.3 and r() < dt * 1.2 then
+			self:dribble(e.id)
 		end
 	elseif chaser == e then
 		if carrier then
@@ -586,9 +615,16 @@ function Sim:step(dt)
 			else
 				for _, o in self.ents do
 					local dx, dz, d = unit(o.x - e.x, o.z - e.z)
-					if o.team ~= e.team and not o.absent and d < 6 and dx * e.fx + dz * e.fz > 0.2 and self:hit(o, dx, dz, 50, 0.9) then
-						e.lunge = nil
-						break
+					if o.team ~= e.team and not o.absent and d < 6 and dx * e.fx + dz * e.fz > 0.2 then
+						if o.dodge > t then
+							e.lunge = nil
+							self:hit(e, e.fx, e.fz, 35, 0.8)
+							self.hooks.event("Fooled", { ent = o })
+							break
+						elseif self:hit(o, dx, dz, 50, 0.9) then
+							e.lunge = nil
+							break
+						end
 					end
 				end
 			end

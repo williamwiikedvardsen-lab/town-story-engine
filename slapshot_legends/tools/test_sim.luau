@@ -1,6 +1,7 @@
 -- Plays full bot matches without Roblox and checks the rules. Run: lune run tools/test_sim [matches]
 local Config, Spins, Sim = require("../src/Config"), require("../src/Spins"), require("../src/Sim")
 local process = require("@lune/process")
+local extra = { Dribble = 0, Fooled = 0 }
 local N = tonumber(process.args[1]) or 30
 local total, goals, shots, saves, powers, longest, ties = 0, {0,0}, 0, 0, {}, 0, 0
 for m = 1, N do
@@ -10,7 +11,7 @@ for m = 1, N do
 	sim = Sim.new(Config, {
 		impulse = function(e, x, z) e.kx, e.kz = x, z end,
 		event = function(n, d)
-			if n == "Shot" or n == "OneTimer" then shots += 1 elseif n == "Save" then saves += 1
+			if n == "Shot" or n == "OneTimer" then shots += 1 elseif n == "Save" then saves += 1 elseif n == "Dribble" or n == "Fooled" then extra[n] += 1
 			elseif n == "Power" then powers[d.style] = (powers[d.style] or 0) + 1 end
 		end }, math.random)
 	for team = 1, 2 do
@@ -46,7 +47,25 @@ for m = 1, N do
 	if s[1] == s[2] then ties += 1 end
 end
 print(`matches {N}  goals/match {total / N} (red {goals[1]} blue {goals[2]})  shots {shots / N}  saves {saves / N}  ties {ties}  longest idle puck {longest}`)
-print(powers)
+print(powers, "dribbles/match", extra.Dribble / N, "fooled/match", extra.Fooled / N)
+-- dribble: a check during it misses, and the checker slips
+do
+	local pushed = {}
+	local sim = Sim.new(Config, { impulse = function(e, x, z) pushed[e.id] = { x, z } end, event = function() end }, math.random)
+	local a, b = sim:add("a", 1, { x = 0, z = 41 }), sim:add("b", 2, { x = 5, z = 41, fx = -1 })
+	sim.frozen = false
+	assert(not sim:dribble("a"), "no dribble without the puck")
+	sim:take(a)
+	assert(sim:dribble("a") and not sim:dribble("a"), "one dribble, then wait")
+	assert(pushed.a[2] < 0, "dribble must go away from the boards")
+	assert(sim:check("b")); sim:step(1 / 60)
+	assert(sim.puck.carrier == a and a.stun == 0 and b.stun > sim.time, "the checker should slip")
+	for _ = 1, 110 do sim:step(1 / 60) end
+	a.x, a.z, b.x, b.z = 0, 0, 5, 0
+	assert(sim:check("b")); sim:step(1 / 60)
+	assert(sim.puck.carrier ~= a and a.stun > sim.time, "a normal check should still work")
+	print("dribble ok")
+end
 -- spins
 local count, n, d, since, worst = {0,0,0,0,0}, 300000, { pity = 0 }, 0, 0
 for _ = 1, n do

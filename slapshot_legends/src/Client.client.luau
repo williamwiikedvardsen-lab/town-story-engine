@@ -127,6 +127,7 @@ local function cheer()
 end
 
 local notice = 0
+local checkReady, dribbleReady = 0, 0
 local shake = 0
 Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, model)
 	if name == "Impulse" then
@@ -152,6 +153,17 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, model)
 		sound("swordslash.wav", 0.3, 1.5)
 	elseif name == "Check" then
 		sound("swordlunge.wav", 0.4, 1)
+		if model == player.Character then
+			checkReady = os.clock() + Config.CHECK_WAIT
+		end
+	elseif name == "Dribble" then
+		sound("swordslash.wav", 0.35, 2)
+		ball(at + Vector3.yAxis, Color3.fromRGB(215, 240, 255), 2, 8, 0.3)
+		if model == player.Character then
+			dribbleReady = os.clock() + Config.DRIBBLE_WAIT
+		end
+	elseif name == "Fooled" then
+		ball(at + Vector3.yAxis * 3, HUD.GOLD, 3, 13, 0.45)
 	elseif name == "Hit" then
 		own("check", 0.7)
 		ball(at + Vector3.yAxis * 3, Color3.new(1, 1, 1), 2, 9, 0.35)
@@ -371,6 +383,14 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 	local c = if charging then math.clamp((os.clock() - charging) / Config.CHARGE_TIME, 0, 1) else 0
 	ui.charge.Size = UDim2.fromScale(c, 1)
 	ui.chargeBar.Visible = c > 0
+	-- the F button changes when you get the puck, and fades while you wait
+	local mine = carrier ~= nil and carrier == player.Character
+	ui.check.Text = if mine then "DRIBBLE" else "CHECK"
+	ui.check.TextSize = if mine then 29 else 33
+	ui.checkRing.Color = if mine then HUD.GOLD else HUD.RED
+	local resting = os.clock() < (if mine then dribbleReady else checkReady)
+	ui.check.BackgroundTransparency = if resting then 0.5 else 0
+	ui.check.TextTransparency = if resting then 0.5 else 0
 	local wait = (player:GetAttribute("PowerReadyAt") or 0) - workspace:GetServerTimeNow()
 	ui.cool.Text = if wait > 0 then `{math.ceil(wait)}s` else "READY"
 	ui.cool.TextColor3 = if wait > 0 then HUD.RED else Color3.fromRGB(36, 140, 84)

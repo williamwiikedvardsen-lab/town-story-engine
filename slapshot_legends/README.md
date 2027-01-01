@@ -9,7 +9,7 @@ Et Roblox-spill: 3 mot 3 ishockey med superkrefter, og en vinterby som lobby.
 | WASD | Gå på skøyter |
 | Hold og slipp venstre museknapp | Lad og skyt dit musa peker |
 | E | Sentre |
-| F | Takle |
+| F | Uten pucken: takle. Med pucken: drible til siden |
 | Q | Superkraft |
 
 **Endre tall** (fart, sjanser, kamptid): `ReplicatedStorage > Shared > Config` i Studio, eller `src/Config.luau` her.
