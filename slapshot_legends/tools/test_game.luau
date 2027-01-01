@@ -66,9 +66,10 @@ end
 local method = R.implementMethod
 local newCharacter
 local puts, renders = {}, {}
-if process.args[3] and process.args[3] ~= "-" then puts.p1 = { spins = 0, style = process.args[3], styleXp = { [process.args[3]] = 2400 }, pity = 0, goals = 0, wins = 0, day = 1.8e9 // 86400, name = "Kim" } end -- start with this style
+local saveWorks = true
+if process.args[3] and process.args[3] ~= "-" then puts.p1 = { coins = 0, style = process.args[3], styleXp = { [process.args[3]] = 2400 }, pity = 0, goals = 0, wins = 0, day = 1.8e9 // 86400, name = "Kim" } end -- start with this style
 if not puts.p1 then puts.p1 = { coins = 3000, points = 240, quests = { { id = "goal", have = 3, got = false }, { id = "target", have = 0, got = false }, { id = "race", have = 0, got = false } }, questDay = 1.8e9 // 86400 } end -- somebody who has played a little
-method("DataStoreService", "GetDataStore", function() return { GetAsync = function(_, k) return puts[k] end, SetAsync = function(_, k, v) serde.encode("json", v); puts[k] = v end, UpdateAsync = function(_, k, f) faketask.wait(0.2); local v = f(puts[k] and serde.decode("json", serde.encode("json", puts[k]))); if v then serde.encode("json", v); puts[k] = v end; return v end } end)
+method("DataStoreService", "GetDataStore", function() return { GetAsync = function(_, k) return puts[k] end, SetAsync = function(_, k, v) assert(saveWorks, "save is down"); serde.encode("json", v); puts[k] = v end, UpdateAsync = function(_, k, f) faketask.wait(0.2); local v = f(puts[k] and serde.decode("json", serde.encode("json", puts[k]))); if v then serde.encode("json", v); puts[k] = v end; return v end } end)
 method("DataModel", "BindToClose", function(_, f) bag(game).close = f end)
 method("GuiService", "GetGuiInset", function() return R.Vector2.new(0, 36) end)
 method("Players", "GetPlayers", function() return me and { me } or {} end)
@@ -78,6 +79,13 @@ method("WorldRoot", "BulkMoveTo", function(_, parts, frames)
 	assert(#parts == #frames)
 	for i, p in parts do p.CFrame = frames[i] end
 end)
+local prompted = {}
+prop("MarketplaceService", "ProcessReceipt", false)
+method("MarketplaceService", "PromptProductPurchase", function(_, p, id) assert(p == me); table.insert(prompted, id) end)
+method("MarketplaceService", "GetProductInfo", function(_, id) return { PriceInRobux = id } end)
+local restricted = false
+method("PolicyService", "GetPolicyInfoForPlayerAsync", function() assert(restricted ~= "down", "policy is down"); return { ArePaidRandomItemsRestricted = restricted } end)
+method("Players", "GetPlayerByUserId", function(_, id) return if me and id == 1 then me else nil end)
 method("RunService", "IsStudio", function() return false end)
 method("ParticleEmitter", "Emit", function() end)
 method("Sound", "Play", function() end)
@@ -279,7 +287,7 @@ if process.args[3] == nil or process.args[3] == "-" then
 	local cfg = exec(powers.Config)()
 	local function coins() return tonumber(find("Coins").Text) end
 	local had = coins()
-	assert(had == 3000, "coins should be saved")
+	assert(had == 2950 or had == 2975, "a spin costs 50 coins")
 	find("OpenGear").Activated:Fire(); tick(1 / 30)
 	assert(find("GearMenu").Visible)
 	for k, pick in { "Lava", "TopHat", "Bolt", "Fire", "Guitar" } do
@@ -301,6 +309,30 @@ if process.args[3] == nil or process.args[3] == "-" then
 	end
 	assert(me:GetAttribute("InMatch") ~= true)
 	find("GearClose").Activated:Fire()
+	-- coins for Robux: a bad click, a purchase, the same receipt again, and a save that fails
+	local live = env.require(powers.Config)
+	find("MoreCoins").Activated:Fire(); assert(find("CoinMenu").Visible and find("Pack1").Text == "COMING SOON"); picture("coins0")
+	find("Pack1").Activated:Fire(); assert(#prompted == 0); find("CoinClose").Activated:Fire()
+	for i, p in live.COIN_PACKS do p.id = 1000 + i end
+	local act = game:GetService("ReplicatedStorage").Remotes.Action
+	for _, bad in { 0, 9, 1.5, "x", {} } do act:FireServer("BuyCoins", bad) end; act:FireServer("BuyCoins"); wait_(0.4); assert(#prompted == 0)
+	local market, yes, notYet = game:GetService("MarketplaceService"), R.Enum.ProductPurchaseDecision.PurchaseGranted, R.Enum.ProductPurchaseDecision.NotProcessedYet
+	restricted = "down"; find("Pack2").Activated:Fire(); wait_(0.4); assert(#prompted == 0, "no answer from Roblox = no sale"); restricted = process.args[5] == "limited"
+	find("Pack2").Activated:Fire(); wait_(0.4)
+	if restricted then assert(#prompted == 0, "not sold in this country"); table.insert(prompted, 1002) end
+	assert(prompted[1] == 1002)
+	local had2 = coins()
+	local function paid(product, id, who) local r = market.ProcessReceipt({ PlayerId = who or 1, ProductId = product, PurchaseId = id }); wait_(0.4); return r end
+	assert(paid(1002, "A") == yes and coins() == had2 + 700 and puts.p1.coins == had2 + 700, "paid coins must be saved at once")
+	assert(paid(1002, "A") == yes and coins() == had2 + 700, "never twice")
+	assert(paid(5, "B") == notYet and paid(1002, "C", 77) == notYet and coins() == had2 + 700)
+	saveWorks = false; assert(paid(1001, "D") == notYet); saveWorks = true
+	assert(puts.p1.coins == had2 + 700 and paid(1001, "D") == yes and puts.p1.coins == had2 + 950 and coins() == had2 + 950, "a failed save is tried again")
+	for e in errors do if string.find(e, "save is down") or string.find(e, "not in Config") then errors[e] = nil end end
+	for i, p in live.COIN_PACKS do p.id = 0 end
+	local c0 = coins(); openButton.Activated:Fire(); tick(1 / 30)
+	for _ = 1, 2 do spinButton.Activated:Fire(); wait_(7) end -- the second click says yes to REPLACE IT
+	assert(if restricted then coins() == c0 else coins() < c0, "bought coins and spins"); find("Close").Activated:Fire()
 	-- make a team
 	find("OpenTeam").Activated:Fire(); wait_(0.3)
 	assert(find("TeamMenu").Visible and find("Maker").Visible and not find("Home").Visible)

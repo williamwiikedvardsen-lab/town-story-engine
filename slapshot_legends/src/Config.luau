@@ -79,7 +79,10 @@ Config.BOT_NAMES = { "Rocket", "Moose", "Ziggy", "Blaze", "Pepper", "Turbo", "Wa
 Config.GOALIE_NAMES = { "Big Walter", "Iron Mike" }
 
 -- Spins
-Config.START_SPINS = 10
+Config.SPIN_PRICE = 50 -- coins
+Config.SAME_STYLE = 25 -- coins back when you get a style you already have
+Config.START_COINS = 250 -- a new player can spin 5 times
+Config.DAILY_COINS = 50 -- a little gift the first time you play every day
 Config.PITY = 50 -- a Legendary or better is guaranteed by this spin
 
 Config.RARITIES = {
@@ -124,7 +127,18 @@ Config.MVP_COINS = 20
 Config.PODIUM_TIME = 7.5 -- seconds
 
 -- ---------------------------------------------------------------- coins, ranks, quests and the gear shop
--- Coins can only be earned by playing. They cannot be bought.
+-- Coins are earned by playing, or bought with Robux. They buy gear and spins.
+-- Spins are random and can be paid with bought coins, so Roblox has rules: the chance of every single thing must be
+-- shown before you spin (Spins.odds does that), and players in some countries may not use bought coins for it
+-- (the server asks Roblox with PolicyService). Do not take that away.
+-- Make one Developer Product for every pack (create.roblox.com > your game > Monetization > Developer Products)
+-- and write its ID number here. 0 = the button says COMING SOON. The price you pick on the website is the real one.
+Config.COIN_PACKS = {
+	{ coins = 250, robux = 25, id = 0 },
+	{ coins = 700, robux = 59, id = 0 },
+	{ coins = 1600, robux = 119, id = 0 },
+	{ coins = 4000, robux = 249, id = 0 },
+}
 Config.COINS = { goal = 10, assist = 6, win = 30, tie = 18, play = 12 }
 Config.POINTS = { goal = 3, assist = 2, win = 25, tie = 10, loss = -10, quit = -10 }
 Config.MIN_PLAYED = 40 -- seconds on the ice before a match counts for your rank
@@ -139,17 +153,17 @@ Config.RANKS = {
 
 -- Three of these are picked for every player every day
 Config.QUESTS = {
-	goal = { text = "Score %d goals", need = 3, coins = 30, spins = 1 },
-	liftGoal = { text = "Score %d lifted goals", need = 2, coins = 30, spins = 1 },
-	assist = { text = "Get %d assists", need = 2, coins = 40, spins = 1 },
-	pass = { text = "Make %d passes", need = 15, coins = 40, spins = 0 },
-	tackle = { text = "Tackle %d opponents", need = 5, coins = 50, spins = 0 },
-	dribble = { text = "Dribble %d times", need = 10, coins = 40, spins = 0 },
-	power = { text = "Use your power %d times", need = 6, coins = 50, spins = 0 },
-	match = { text = "Finish %d matches", need = 2, coins = 30, spins = 1 },
-	win = { text = "Win %d match", need = 1, coins = 30, spins = 1 },
-	target = { text = "Hit %d targets in Target Shoot", need = 20, coins = 50, spins = 0 },
-	race = { text = "Finish %d ice races", need = 2, coins = 50, spins = 0 },
+	goal = { text = "Score %d goals", need = 3, coins = 80 },
+	liftGoal = { text = "Score %d lifted goals", need = 2, coins = 80 },
+	assist = { text = "Get %d assists", need = 2, coins = 90 },
+	pass = { text = "Make %d passes", need = 15, coins = 40 },
+	tackle = { text = "Tackle %d opponents", need = 5, coins = 50 },
+	dribble = { text = "Dribble %d times", need = 10, coins = 40 },
+	power = { text = "Use your power %d times", need = 6, coins = 50 },
+	match = { text = "Finish %d matches", need = 2, coins = 80 },
+	win = { text = "Win %d match", need = 1, coins = 80 },
+	target = { text = "Hit %d targets in Target Shoot", need = 20, coins = 50 },
+	race = { text = "Finish %d ice races", need = 2, coins = 50 },
 }
 Config.QUEST_ORDER = { "goal", "liftGoal", "assist", "pass", "tackle", "dribble", "power", "match", "win", "target", "race" }
 

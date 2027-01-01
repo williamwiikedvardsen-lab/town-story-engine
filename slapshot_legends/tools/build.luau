@@ -507,7 +507,7 @@ mp("Slot", V(5, 1.2, 0.4), C(0, 3, -4.1), INK)
 mp("Crank", V(1.4, 1.4, 1), C(3.9, 5.2, -4.4), CREAM)
 mp("CrankArm", V(0.6, 3, 0.5), C(3.9, 6.2, -5), INK)
 local poster = mp("Poster", V(6, 2.2, 0.3), C(-1.6, 5.8, -4.1), CREAM)
-words(poster, F.Front, "FREE SPINS!", RED)
+words(poster, F.Front, "NEW STYLES!", RED)
 math.randomseed(5)
 for i = 1, 26 do -- cards inside
 	local c = ({ rgb(143, 163, 176), rgb(47, 134, 224), rgb(162, 59, 214), rgb(246, 165, 28), rgb(225, 37, 59) })[i % 5 + 1]
@@ -848,7 +848,7 @@ new("RemoteFunction", remotes, { Name = "Menu" })
 local state = new("Configuration", rs, { Name = "State" })
 for k, v in { Red = 0, Blue = 0, Time = Config.MATCH_SECONDS, Message = "", Sub = "", Waiting = 0, Phase = "Idle", Live = false, Replay = false, Rink = "Stadium", Crew1 = "", Crew2 = "", Podium = 0, PodiumName = "", PodiumInfo = "" } do state:SetAttribute(k, v) end
 local shared = new("Folder", rs, { Name = "Shared" })
-for _, n in { "Config", "Spins", "Progress", "Games", "Sim", "Rig", "Net", "Commentator", "Logos", "Crews", "CrewMenu", "Podium", "HUD", "Look", "Menus", "Arcade", "Rinks" } do new("ModuleScript", shared, { Name = n, Source = fs.readFile(`src/{n}.luau`) }) end
+for _, n in { "Config", "Spins", "Progress", "Games", "Sim", "Rig", "Net", "Commentator", "Logos", "Crews", "CrewMenu", "CoinShop", "Podium", "HUD", "Look", "Menus", "Arcade", "Rinks" } do new("ModuleScript", shared, { Name = n, Source = fs.readFile(`src/{n}.luau`) }) end
 new("Script", S("ServerScriptService"), { Name = "Server", Source = fs.readFile("src/Server.server.luau") })
 new("LocalScript", new("StarterPlayerScripts", sp, { Name = "StarterPlayerScripts" }), { Name = "Client", Source = fs.readFile("src/Client.client.luau") })
 

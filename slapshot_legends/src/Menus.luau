@@ -5,6 +5,7 @@ local Progress = require(Shared.Progress)
 local HUD = require(Shared.HUD)
 local Look = require(Shared.Look)
 local CrewMenu = require(Shared.CrewMenu)
+local CoinShop = require(Shared.CoinShop)
 local K = HUD.kit
 local INK, CREAM, GOLD, RED, BLUE = HUD.INK, HUD.CREAM, HUD.GOLD, HUD.RED, HUD.BLUE
 local GREEN, GREY, PAPER = Color3.fromRGB(60, 160, 104), Color3.fromRGB(74, 88, 104), Color3.fromRGB(232, 222, 200)
@@ -42,12 +43,13 @@ function Menus.new(gui, ui, ctx)
 	local rankInfo = K.text(card, "", 134, 54, 284, 28, 20, GREY, HUD.BODY, "Left")
 	local bar = K.outline(K.round(K.box(card, 134, 92, 278, 22, INK), 11), INK, 4)
 	local fill = K.round(K.box(bar, 0, 0, 278, 22, GOLD), 11)
-	local purse = ui.group("Purse", 0, 0, 480, 42, 220, 76)
+	local purse = ui.group("Purse", 0, 0, 480, 42, 300, 76)
 	local coin = K.outline(K.round(K.box(purse, 0, 0, 214, 68, INK), 34), CREAM, 4)
 	K.outline(K.round(K.box(coin, 9, 9, 50, 50, GOLD), 25), Color3.fromRGB(190, 130, 14), 4)
 	K.text(coin, "C", 9, 8, 50, 50, 36, Color3.fromRGB(140, 92, 6))
 	local coins = K.text(coin, "0", 70, 0, 130, 66, 46, CREAM, nil, "Left")
 	coins.Name = "Coins"
+	local more = ui.push(K.chunky(purse, "MoreCoins", "+", 226, 12, 58, 54, GREEN, CREAM, 52))
 
 	-- ------------------------------------------------ two buttons in the town
 	local side = ui.group("SideButtons", 1, 0.45, -30, 0, 190, 440)
@@ -93,6 +95,8 @@ function Menus.new(gui, ui, ctx)
 
 	local crew = CrewMenu.new(gui, ui, { remotes = ctx.remotes, get = ctx.get, set = ctx.set, toast = self.toast, sound = ctx.sound, playing = ctx.playing })
 	self.invite = crew.invite
+	local bank = CoinShop.new(gui, ui, { remotes = ctx.remotes })
+	self.bank = bank.open
 
 	-- ------------------------------------------------ the gear shop
 	local shop = K.make("Frame", gui, { Name = "GearMenu", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(34, 48, 72), BorderSizePixel = 0, Visible = false, ZIndex = 12, Active = true })
@@ -101,13 +105,14 @@ function Menus.new(gui, ui, ctx)
 	K.box(stage, -1000, 694, 620 + 1000, 10, RED)
 	local sheet = K.outline(K.round(K.box(stage, 640, 40, 1216, 1000, CREAM), 24), INK, 8)
 	K.text(stage, "GEAR", 70, 30, 300, 100, 104, CREAM, nil, "Left")
-	local shopPurse = K.outline(K.round(K.box(stage, 330, 48, 230, 68, INK), 34), CREAM, 4)
+	local shopPurse = K.outline(K.round(K.box(stage, 304, 48, 230, 68, INK), 34), CREAM, 4)
 	K.outline(K.round(K.box(shopPurse, 9, 9, 50, 50, GOLD), 25), Color3.fromRGB(190, 130, 14), 4)
 	K.text(shopPurse, "C", 9, 8, 50, 50, 36, Color3.fromRGB(140, 92, 6))
 	local shopCoins = K.text(shopPurse, "0", 70, 0, 150, 66, 46, CREAM, nil, "Left")
+	local shopMore = ui.push(K.chunky(stage, "ShopMoreCoins", "+", 546, 60, 54, 52, GREEN, CREAM, 50))
 	local dollBox = K.box(stage, 30, 140, 590, 760, CREAM, 1)
 	local wearName = K.inkText(K.text(stage, "", 30, 900, 590, 60, 54, CREAM), 5)
-	K.text(stage, "You earn coins by playing. Goals, wins and quests!", 30, 968, 590, 36, 27, INK, HUD.BODY)
+	K.text(stage, "Goals, wins and quests give you coins!", 30, 968, 590, 36, 27, INK, HUD.BODY)
 	local closeShop = ui.push(K.chunky(sheet, "GearClose", "X", 1112, 24, 80, 74, RED, CREAM, 52))
 	local tabs = {}
 	for i, g in Config.GEAR do
@@ -286,7 +291,7 @@ function Menus.new(gui, ui, ctx)
 				r.count.Text = `{q.have} / {rule.need}`
 				r.fill.Size = UDim2.fromScale(math.clamp(q.have / rule.need, 0.05, 1), 1)
 				r.fill.BackgroundColor3 = if done then GREEN else GOLD
-				r.prize.Text = `{rule.coins} coins` .. (if rule.spins > 0 then `\n+{rule.spins} spin` else "")
+				r.prize.Text = `{rule.coins} coins`
 				r.claim.Text = if q.got then "DONE" elseif done then "CLAIM" else "..."
 				r.claim.BackgroundColor3 = if q.got then GREY elseif done then GREEN else Color3.fromRGB(196, 190, 176)
 			end
@@ -328,10 +333,11 @@ function Menus.new(gui, ui, ctx)
 		if not on then
 			shop.Visible, shade.Visible = false, false
 			crew.hide()
+			bank.hide()
 		end
 	end
 	function self.isOpen()
-		return shop.Visible or shade.Visible or crew.isOpen()
+		return shop.Visible or shade.Visible or crew.isOpen() or bank.isOpen()
 	end
 	function self.step(dt)
 		if shop.Visible and dollStep then
@@ -352,6 +358,12 @@ function Menus.new(gui, ui, ctx)
 			call("Look")
 		end
 	end)
+	more.Activated:Connect(function()
+		if ctx.get() and not self.isOpen() and not ctx.busy() then
+			bank.open()
+		end
+	end)
+	shopMore.Activated:Connect(bank.open)
 	openTeam.Activated:Connect(function()
 		if ctx.get() and not self.isOpen() and not ctx.busy() then
 			crew.open()

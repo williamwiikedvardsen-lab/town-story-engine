@@ -206,7 +206,15 @@ do
 	local ups = 0
 	for _ = 1, 200 do if Progress.addXp(Config, d, 25) then ups += 1 end end
 	assert(ups == top - 1 and Progress.styleLevel(Config, d) == top and Progress.styleLevel(Config, d, "Magnet") == 3 and select(3, Progress.level(Config, 9999)) == nil)
-	print("style levels ok")
+	local old = { spins = 4, coins = 10, pity = 0 }; Progress.fix(Config, old, 1, math.random); assert(old.coins == 210 and old.spins == nil)
+	-- paid coins: once for every receipt
+	local cfg = table.clone(Config); cfg.COIN_PACKS = { { coins = 250, robux = 25, id = 11 }, { coins = 700, robux = 59, id = 0 } }
+	d.coins = 5
+	assert(Progress.receipt(cfg, d, 11, "a") == 250 and Progress.receipt(cfg, d, 11, "a") == 0 and Progress.receipt(cfg, d, 11, "b") == 250 and d.coins == 505)
+	assert(Progress.receipt(cfg, d, 0, "c") == nil and Progress.receipt(cfg, d, 99, "c") == nil and d.coins == 505)
+	for i = 1, 200 do Progress.receipt(cfg, d, 11, "r" .. i) end; assert(#d.receipts == 60)
+	local best = 0; for _, p in Config.COIN_PACKS do assert(p.coins / p.robux > best, "bigger packs must be a better deal"); best = p.coins / p.robux end
+	print("style levels and paid coins ok")
 end
 -- teams with friends: five players, and one of them tries to cheat
 do
@@ -277,4 +285,11 @@ for _ = 1, rolls do
 end
 print("spin % incl. guarantee", count[1]/rolls*100, count[2]/rolls*100, count[3]/rolls*100, count[4]/rolls*100, count[5]/rolls*100, "longest wait", worst)
 assert(worst <= Config.PITY)
+for _, pity in { 0, 10, Config.PITY - 1 } do -- the chances on the screen must be the real ones, and make 100%
+	local odds, got, all = Spins.odds(Config, { pity = pity }), {}, 0
+	for _ = 1, 200000 do local id = Spins.roll(Config, { pity = pity }, math.random); got[id] = (got[id] or 0) + 1 end
+	for id, chance in odds do all += chance; assert(math.abs((got[id] or 0) / 2000 - chance) < 0.5, id) end
+	assert(math.abs(all - 100) < 1e-6)
+end
+print("shown chances are real")
 local sum = 0; for _, r in Config.RARITIES do sum += r.chance end; assert(sum == 100)

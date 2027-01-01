@@ -18,6 +18,7 @@ local Menus = require(Shared:WaitForChild("Menus"))
 local Arcade = require(Shared:WaitForChild("Arcade"))
 local Rinks = require(Shared:WaitForChild("Rinks"))
 local Progress = require(Shared:WaitForChild("Progress"))
+local Spins = require(Shared:WaitForChild("Spins"))
 local Logos = require(Shared:WaitForChild("Logos"))
 local Podium = require(Shared:WaitForChild("Podium"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -1222,6 +1223,27 @@ local function randomStyle() -- the cards flying past use the real chances
 	return "Flash"
 end
 
+local function showCoins()
+	local text = tostring(profile.coins)
+	ui.spins.Text, ui.spins.TextSize = text, if #text <= 3 then 72 elseif #text == 4 then 54 else 40
+	local can = profile.coins // Config.SPIN_PRICE
+	ui.badge.Text, ui.badge.Visible = if can > 99 then "99+" else tostring(can), can > 0
+end
+local function percent(n)
+	local text = string.format("%.4f", n):gsub("0+$", ""):gsub("%.$", "")
+	return text .. "%"
+end
+local function showOdds() -- the true chances of your next spin
+	for id, chance in Spins.odds(Config, profile) do
+		ui.odds[id].Text = percent(chance)
+	end
+	local names = {}
+	for _, id in Progress.freeDances(Config, profile) do
+		table.insert(names, Progress.item(Config, "Dance", id).name)
+	end
+	ui.bonus.Text = if #names == 0 then "You have every celebration. Chances are rounded." else `Bonus, {percent(Config.DANCE_CHANCE / #names)} each: {table.concat(names, ", ")}. No bonus: {100 - Config.DANCE_CHANCE}%. Chances are rounded.`
+end
+
 function showProfile()
 	if not profile then
 		return
@@ -1229,9 +1251,10 @@ function showProfile()
 	menus.refresh()
 	showXp()
 	ui.styleLevel.Visible, ui.styleTrack.Visible = not spinning, not spinning
-	ui.badge.Text, ui.spins.Text = tostring(profile.spins), tostring(profile.spins)
-	ui.spin.Text = if sure then "REPLACE IT?" elseif profile.spins < 1 then "NO SPINS" else "SPIN"
-	ui.spin.TextSize = if sure then 76 else 104
+	showCoins()
+	ui.spin.Text = if sure then "REPLACE IT?" elseif profile.coins < Config.SPIN_PRICE then `NEED {Config.SPIN_PRICE} COINS` else `SPIN  ·  {Config.SPIN_PRICE} COINS`
+	ui.spin.TextSize = if sure then 76 else 66
+	showOdds()
 	ui.pity.Text = `Legendary or better within {Config.PITY - profile.pity} spins`
 	ui.pityBar.Size = UDim2.fromScale(math.clamp(profile.pity / (Config.PITY - 1), 0.045, 1), 1)
 	ui.lockerIcon:ClearAllChildren()
@@ -1320,6 +1343,11 @@ local function openMenu()
 	end
 end
 ui.open.Activated:Connect(openMenu)
+ui.moreCoins.Activated:Connect(function()
+	if not spinning then
+		menus.bank()
+	end
+end)
 ui.close.Activated:Connect(function()
 	ui.menu.Visible = false
 end)
@@ -1337,7 +1365,10 @@ task.spawn(function()
 end)
 
 ui.spin.Activated:Connect(function()
-	if spinning or not profile or profile.spins < 1 then
+	if spinning or not profile then
+		return
+	elseif profile.coins < Config.SPIN_PRICE then
+		menus.toast("Play a match or finish a quest to get coins!", "Bad")
 		return
 	end
 	if Config.STYLES[profile.style].rarity >= 3 and not sure then
@@ -1354,7 +1385,7 @@ ui.spin.Activated:Connect(function()
 		menus.refresh()
 		ui.styleLevel.Visible, ui.styleTrack.Visible = false, false
 		ui.spin.Text, ui.spin.TextSize = "...", 104
-		ui.badge.Text, ui.spins.Text = tostring(result.spins), tostring(result.spins)
+		showCoins()
 		local ids = {}
 		for i = 1, 36 do
 			ids[i] = randomStyle()
@@ -1393,6 +1424,9 @@ ui.spin.Activated:Connect(function()
 	spinning = false
 	showProfile()
 	showStyle()
+	if result and result.back then
+		menus.toast(`You already have it! +{result.back} coins back`, "Coins")
+	end
 	if result and result.dance then -- lucky!
 		menus.toast(`NEW CELEBRATION: {string.upper(Progress.item(Config, "Dance", result.dance).name)}!`, "Rank")
 	end

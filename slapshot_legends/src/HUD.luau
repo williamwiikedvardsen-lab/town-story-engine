@@ -266,10 +266,11 @@ function HUD.build(gui, config, icons)
 	-- title
 	box(stage, 64, 128, 430, 18, RED).Rotation = -2
 	text(stage, "STYLE DRAFT", 70, 34, 700, 110, 112, INK, nil, "Left")
-	text(stage, "A new card replaces the style you use now.", 72, 156, 700, 36, 27, rgb(74, 88, 104), BODY, "Left")
+	text(stage, `A new card replaces the style you use now. Get one you already have: {config.SAME_STYLE} coins back!`, 72, 156, 900, 36, 27, rgb(74, 88, 104), BODY, "Left")
 	local left_ = outline(round(box(stage, 1530, 34, 136, 136, INK), 68), rgb(66, 80, 98), 6)
 	ui.spins = text(left_, "10", 0, 4, 136, 92, 76, CREAM)
-	text(left_, "SPINS", 0, 84, 136, 32, 27, GOLD)
+	text(left_, "COINS", 0, 84, 136, 32, 27, GOLD)
+	ui.moreCoins = push(chunky(stage, "SpinMoreCoins", "+", 1640, 128, 54, 52, rgb(60, 160, 104), CREAM, 50))
 	ui.close = push(chunky(stage, "Close", "X", 1740, 62, 96, 88, RED, CREAM, 60))
 
 	-- the cards slide along this strip
@@ -308,13 +309,16 @@ function HUD.build(gui, config, icons)
 	local odds = outline(round(box(stage, 1380, 770, 470, 240, CREAM), 18), INK, 6)
 	local tag2 = outline(round(box(odds, 24, -26, 190, 52, RED), 10), INK, 5)
 	text(tag2, "CHANCES", 0, 0, 190, 52, 36, CREAM)
-	for i, r in config.RARITIES do
-		local y = 38 + (i - 1) * 39
-		outline(round(box(odds, 26, y + 5, 24, 24, HUD.rgb(r.color)), 5), INK, 3)
-		text(odds, string.upper(r.name), 68, y, 250, 36, 32, INK, nil, "Left")
-		text(odds, `{r.chance}%`, 300, y, 144, 36, 32, INK, nil, "Right")
+	ui.odds = {} -- every style has its own line: Roblox wants the true chance of every single thing
+	for i, id in config.STYLE_ORDER do
+		local s = config.STYLES[id]
+		local x, y = if i <= 5 then 18 else 244, 36 + (i - 1) % 5 * 39
+		outline(round(box(odds, x, y + 8, 18, 18, HUD.rgb(config.RARITIES[s.rarity].color)), 4), INK, 3)
+		text(odds, string.upper(s.name), x + 28, y, 120, 36, 24, INK, nil, "Left")
+		ui.odds[id] = text(odds, "", x + 110, y, 98, 36, 21, INK, BODY, "Right")
 	end
-	text(stage, `+ {config.DANCE_CHANCE}% chance for a new celebration`, 1380, 1016, 470, 34, 24, INK, BODY)
+	ui.bonus = text(stage, "", 1380, 1014, 470, 60, 18, INK, BODY)
+	ui.bonus.TextWrapped = true
 	return ui
 end
 

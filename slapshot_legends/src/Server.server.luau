@@ -5,6 +5,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local DataStoreService = game:GetService("DataStoreService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local PolicyService = game:GetService("PolicyService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
@@ -102,7 +104,7 @@ pcall(function()
 	store = DataStoreService:GetDataStore("SlapshotLegends_v1")
 end)
 
-local function save(player)
+local function save(player) -- returns true when it is really saved
 	local data = profiles[player]
 	if store and data and data.canSave then
 		local copy = table.clone(data)
@@ -111,7 +113,9 @@ local function save(player)
 		if not ok then
 			warn("Could not save", player.Name, err)
 		end
+		return ok
 	end
+	return false
 end
 
 -- teams are saved in their own place, because all the friends share them
@@ -145,7 +149,7 @@ local crews -- filled in further down
 local function pack(d, player)
 	return {
 		styleXp = d.styleXp, crew = crews:public(player),
-		spins = d.spins, style = d.style, stored = d.stored, pity = d.pity, name = d.name, coins = d.coins, points = d.points,
+		style = d.style, stored = d.stored, pity = d.pity, name = d.name, coins = d.coins, points = d.points,
 		owned = d.owned, gear = d.gear, quests = d.quests, bestRace = d.bestRace, bestTarget = d.bestTarget, arcade = d.arcade,
 	}
 end
@@ -200,6 +204,62 @@ function learn(player, what)
 	end
 end
 
+-- ---------------------------------------------------------------- coins for Robux
+local isLimited
+-- Roblox calls this after somebody paid, and again later until we answer "granted".
+-- We only say that when the coins are saved, so paid coins can never get lost.
+MarketplaceService.ProcessReceipt = function(receipt)
+	local player = Players:GetPlayerByUserId(receipt.PlayerId)
+	local wait_ = 0
+	while player and player.Parent and not profiles[player] and wait_ < 15 do -- still loading
+		wait_ += task.wait(0.5)
+	end
+	local d = player and profiles[player]
+	if not d or not (d.canSave or RunService:IsStudio()) then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	local coins = Progress.receipt(Config, d, receipt.ProductId, receipt.PurchaseId)
+	if not coins then
+		warn("This product is not in Config.COIN_PACKS:", receipt.ProductId)
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	if coins > 0 then
+		toast(player, `THANK YOU! +{coins} coins`, "Coins")
+		sendProfile(player)
+	end
+	if d.canSave and not save(player) then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	return Enum.ProductPurchaseDecision.PurchaseGranted
+end
+-- In some countries nobody may use Robux for random things. Then that player cannot buy coins,
+-- but can still earn coins and spin. If Roblox does not answer we say no, to be safe.
+local limited = setmetatable({}, { __mode = "k" })
+function isLimited(player)
+	if limited[player] == nil then
+		local ok, policy = pcall(PolicyService.GetPolicyInfoForPlayerAsync, PolicyService, player)
+		if not ok or type(policy) ~= "table" then
+			return true
+		end
+		limited[player] = policy.ArePaidRandomItemsRestricted ~= false
+	end
+	return limited[player]
+end
+local function buyCoins(player, i)
+	local d, pack = profiles[player], type(i) == "number" and Config.COIN_PACKS[i]
+	if not d or not pack or pack.id == 0 then
+		return
+	elseif not (d.canSave or RunService:IsStudio()) then -- never take money when we cannot save what you get
+		toast(player, "The shop is closed right now. Try again later!", "Bad")
+		return
+	end
+	if isLimited(player) then
+		toast(player, "Coins cannot be bought in your country. You can still earn them!", "Bad")
+		return
+	end
+	MarketplaceService:PromptProductPurchase(player, pack.id)
+end
+
 -- the rank over your head in the town, and in the list of players
 local function showRank(player)
 	local d = profiles[player]
@@ -252,7 +312,7 @@ local function reward(player, coins, points, text, kind)
 end
 
 local function load(player)
-	local data = { spins = Config.START_SPINS, style = "Flash", pity = 0, goals = 0, wins = 0, day = 0, canSave = false }
+	local data = { coins = Config.START_COINS, style = "Flash", pity = 0, goals = 0, wins = 0, day = 0, canSave = false }
 	if store then
 		local ok, saved = pcall(store.GetAsync, store, "p" .. player.UserId)
 		data.canSave = ok -- if loading failed we never overwrite the old save
@@ -271,7 +331,7 @@ local function load(player)
 	local today = Progress.today(os.time())
 	if data.day ~= today then
 		if data.day ~= 0 then
-			data.spins += 1 -- daily gift
+			data.coins = (tonumber(data.coins) or 0) + Config.DAILY_COINS -- daily gift
 		end
 		data.day = today
 	end
@@ -447,9 +507,21 @@ Remotes.Menu.OnServerInvoke = function(player, what, value, id)
 		busy[player] = nil
 	end)
 	local dance = nil
-	if what == "Spin" and d.spins > 0 then
-		d.spins -= 1
-		d.style = Spins.roll(Config, d, math.random)
+	local back = nil
+	if what == "Spin" and d.coins >= Config.SPIN_PRICE then
+		if #d.receipts > 0 and isLimited(player) then
+			toast(player, "Spins with bought coins are not allowed in your country", "Bad")
+			return nil
+		elseif d.coins < Config.SPIN_PRICE then -- asking Roblox can take a moment
+			return nil
+		end
+		d.coins -= Config.SPIN_PRICE
+		local style = Spins.roll(Config, d, math.random)
+		if style == d.style or style == d.stored then
+			back = Config.SAME_STYLE
+			d.coins += back
+		end
+		d.style = style
 		dance = Progress.luckyDance(Config, d, math.random)
 	elseif what == "Swap" then
 		d.style, d.stored = d.stored or "Flash", d.style
@@ -458,7 +530,7 @@ Remotes.Menu.OnServerInvoke = function(player, what, value, id)
 	end
 	showLevel(player)
 	local answer = pack(d, player)
-	answer.dance = dance
+	answer.dance, answer.back = dance, back
 	return answer
 end
 
@@ -786,6 +858,8 @@ end)
 Remotes.Action.OnServerEvent:Connect(function(player, what, ax, az)
 	if what == "Ready" then
 		sendProfile(player)
+	elseif what == "BuyCoins" then
+		buyCoins(player, ax)
 	elseif what == "Play" then
 		enter(player, 0)
 	elseif what == "Leave" then
@@ -1133,7 +1207,7 @@ while true do
 		say("IT'S A TIE!", "Back to the lobby...")
 	else
 		local winner = if score[1] > score[2] then 1 else 2
-		say(sideName(winner) .. (if sideIds[winner] then " WIN!" else " WINS!"), "Winners get +1 spin")
+		say(sideName(winner) .. (if sideIds[winner] then " WIN!" else " WINS!"), `Winners get +{Config.COINS.win} coins`)
 	end
 	for id, e in sim.ents do
 		local player = owners[id]
@@ -1157,7 +1231,6 @@ while true do
 			local player = owners[id]
 			if player and e.team == winner and profiles[player] then
 				profiles[player].wins += 1
-				profiles[player].spins += 1
 				player.leaderstats.Wins.Value += 1
 				sendProfile(player)
 			end

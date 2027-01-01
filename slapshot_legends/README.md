@@ -15,7 +15,9 @@ Et Roblox-spill: 3 mot 3 ishockey med superkrefter, og en vinterby som lobby.
 
 **Etter et mål:** scoreren feirer, og så vises målet en gang til i sakte film.
 
-**Mynter, rank og oppdrag:** du får mynter og poeng for mål, pasninger og seire. Mynter brukes i **GEAR** (køller, hjelmer, drakter, puckspor og feiringer). Poeng gir rank fra Bronze til Legend, og den vises over hodet ditt. **QUESTS** gir tre nye oppdrag hver dag. En spin har også 10 % sjanse for en ny feiring. Ingenting koster Robux.
+**Mynter, rank og oppdrag:** du får mynter og poeng for mål, pasninger og seire. Mynter brukes i **GEAR** (køller, hjelmer, drakter, puckspor og feiringer). Poeng gir rank fra Bronze til Legend, og den vises over hodet ditt. **QUESTS** gir tre nye oppdrag hver dag. En spin har også 10 % sjanse for en ny feiring. 
+
+**Mynter for Robux:** lag fire «Developer Products» på create.roblox.com (spillet ditt > Monetization > Developer Products) og skriv ID-numrene i `Config.COIN_PACKS`. Til da står det COMING SOON. Mynter kjøper utstyr og spins. En spin koster 50 mynter (`Config.SPIN_PRICE`), og du får 25 tilbake hvis du allerede har stilen. Spins er tilfeldige, så Roblox krever at alle sjansene vises (det gjør de), og i noen land kan man ikke kjøpe mynter til dette. Spillet spør Roblox om det selv. Husk å svare ja på spørsmålet om «paid random items» når du fyller ut skjemaet om spillet på create.roblox.com.
 
 **Stilnivåer:** hver stil har sitt eget nivå, 1 til 10. Du får XP når du bruker superkraften, scorer, sentrer og spiller kamper. Hvert nivå gjør kraften 5 % større og lengre og ventetiden 2 % kortere. Fra nivå 4 lyser det under spilleren, på nivå 10 i gull. Du beholder nivået selv om du spinner bort stilen.
 

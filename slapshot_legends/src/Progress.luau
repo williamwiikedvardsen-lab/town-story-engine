@@ -86,12 +86,23 @@ function Progress.fix(config, d, today, random)
 	for _, k in { "coins", "points", "arcade", "bestTarget" } do
 		number(k)
 	end
+	if tonumber(d.spins) and d.spins > 0 then -- old saves had free spins: you get coins for them
+		d.coins += math.floor(d.spins) * config.SPIN_PRICE
+	end
+	d.spins = nil
 	local xp = {}
 	for id in config.STYLES do
 		local n = type(d.styleXp) == "table" and tonumber(d.styleXp[id]) or 0
 		xp[id] = if n > 0 then math.floor(n) else nil -- also throws away broken numbers
 	end
 	d.styleXp = xp
+	local receipts = {}
+	for _, r in if type(d.receipts) == "table" then d.receipts else {} do
+		if type(r) == "string" then
+			table.insert(receipts, r)
+		end
+	end
+	d.receipts = receipts
 	d.crew = if type(d.crew) == "string" then d.crew else nil
 	d.bestRace = tonumber(d.bestRace) -- nil = never raced
 	d.owned = if type(d.owned) == "table" then d.owned else {}
@@ -132,8 +143,26 @@ function Progress.claim(config, d, i)
 	end
 	q.got = true
 	d.coins += rule.coins
-	d.spins += rule.spins
 	return true
+end
+
+-- Somebody paid Robux. Gives the coins once for every receipt, also when Roblox sends the same receipt again.
+-- Returns the coins that were given now (0 = had them already), or nil if we do not know this product.
+function Progress.receipt(config, d, productId, receiptId)
+	for _, pack in config.COIN_PACKS do
+		if pack.id ~= 0 and pack.id == productId then
+			if table.find(d.receipts, receiptId) then
+				return 0
+			end
+			table.insert(d.receipts, receiptId)
+			if #d.receipts > 60 then
+				table.remove(d.receipts, 1)
+			end
+			d.coins += pack.coins
+			return pack.coins
+		end
+	end
+	return nil
 end
 
 function Progress.buy(config, d, kind, id)
@@ -153,11 +182,8 @@ function Progress.wear(config, d, kind, id)
 	d.gear[kind] = id
 	return true
 end
--- a celebration you do not have yet, or nil
-function Progress.luckyDance(config, d, random)
-	if random() * 100 >= config.DANCE_CHANCE then
-		return nil
-	end
+-- the celebrations you do not have yet
+function Progress.freeDances(config, d)
 	local free = {}
 	for _, kind in config.GEAR do
 		for _, item in if kind.id == "Dance" then kind.items else {} do
@@ -166,6 +192,14 @@ function Progress.luckyDance(config, d, random)
 			end
 		end
 	end
+	return free
+end
+-- a celebration you do not have yet, or nil
+function Progress.luckyDance(config, d, random)
+	if random() * 100 >= config.DANCE_CHANCE then
+		return nil
+	end
+	local free = Progress.freeDances(config, d)
 	local id = free[math.floor(random() * #free) + 1]
 	if id then
 		d.owned["Dance:" .. id] = true
