@@ -34,6 +34,15 @@ Config.SAVE_SPEED = 200 -- goalies cannot stop a faster puck
 Config.GOALIE_SPEED = 7 -- lower = more goals
 Config.GOALIE_REACH = 2.4
 
+-- Your own sounds: upload the files in the sounds folder to Roblox and write the ID numbers here.
+-- 0 = use a simple built-in sound.
+Config.SOUNDS = {
+	shot = 0,
+	check = 0,
+	goal = 0,
+	reveal = 0,
+}
+
 -- Spins
 Config.START_SPINS = 10
 Config.PITY = 50 -- a Legendary or better is guaranteed by this spin

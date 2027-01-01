@@ -48,10 +48,19 @@ end
 -- ---------------------------------------------------------------- sounds and effects
 local function sound(id, volume, pitch)
 	local s = Instance.new("Sound")
-	s.SoundId, s.Volume, s.PlaybackSpeed = "rbxasset://sounds/" .. id, volume, pitch or 1
+	s.SoundId, s.Volume, s.PlaybackSpeed = if id:find("://") then id else "rbxasset://sounds/" .. id, volume, pitch or 1
 	s.Parent = workspace
 	s:Play()
-	Debris:AddItem(s, 3)
+	Debris:AddItem(s, 6)
+end
+-- plays your own sound from Config.SOUNDS; returns false if there is none yet
+local function own(name, volume, pitch)
+	local id = Config.SOUNDS[name]
+	if not id or id == 0 then
+		return false
+	end
+	sound("rbxassetid://" .. id, volume, pitch)
+	return true
 end
 
 local function ball(at, color, from, to, seconds, material)
@@ -130,7 +139,9 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, model)
 			cheer()
 		end
 	elseif name == "Shot" or name == "OneTimer" then
-		sound("swordslash.wav", 0.6, if name == "OneTimer" then 1.3 else 0.9)
+		if not own("shot", 0.7, if name == "OneTimer" then 1.15 else 1) then
+			sound("swordslash.wav", 0.6, if name == "OneTimer" then 1.3 else 0.9)
+		end
 		if extra then
 			ball(at + Vector3.yAxis * 2, Color3.fromRGB(255, 140, 30), 3, 16, 0.4)
 		end
@@ -142,6 +153,7 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, model)
 	elseif name == "Check" then
 		sound("swordlunge.wav", 0.4, 1)
 	elseif name == "Hit" then
+		own("check", 0.7)
 		ball(at + Vector3.yAxis * 3, Color3.new(1, 1, 1), 2, 9, 0.35)
 		if model == player.Character then
 			shake = 1
@@ -156,10 +168,13 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, model)
 			task.spawn(cheer)
 		end
 		local color = if team == 1 then HUD.RED else HUD.BLUE
+		local horn = own("goal", 0.8)
 		for i = 1, 8 do
 			task.delay(i * 0.15, function()
 				ball(at + Vector3.new(math.random(-12, 12), math.random(6, 22), math.random(-18, 18)), color, 1, 14, 0.7)
-				sound("electronicpingshort.wav", 0.5, 0.6 + i * 0.12)
+				if not horn then
+					sound("electronicpingshort.wav", 0.5, 0.6 + i * 0.12)
+				end
 			end)
 		end
 	elseif name == "Power" then
@@ -611,7 +626,9 @@ ui.spin.Activated:Connect(function()
 		local s = Config.STYLES[result.style]
 		ui.headline.Text = string.upper(Config.RARITIES[s.rarity].name) .. "!"
 		ui.headline.TextColor3 = if s.rarity == 1 then HUD.CREAM else POWER_COLORS[result.style]
-		sound("unsheath.wav", 0.6, 1)
+		if not own("reveal", 0.8) then
+			sound("unsheath.wav", 0.6, 1)
+		end
 		if s.rarity >= 4 then
 			for i = 1, 5 do
 				sound("electronicpingshort.wav", 0.4, 0.8 + i * 0.2)
