@@ -21,6 +21,7 @@ local Progress = require(Shared:WaitForChild("Progress"))
 local Spins = require(Shared:WaitForChild("Spins"))
 local Logos = require(Shared:WaitForChild("Logos"))
 local Podium = require(Shared:WaitForChild("Podium"))
+local Training = require(Shared:WaitForChild("Training"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local State = ReplicatedStorage:WaitForChild("State")
 local camera = workspace.CurrentCamera
@@ -46,9 +47,19 @@ resize()
 local function myDir()
 	return if player:GetAttribute("Team") == 2 then -1 else 1
 end
-local function playing()
+local training = { on = false } -- the training hall, filled in further down
+local function inMatch()
 	return player:GetAttribute("InMatch") == true
 end
+local function playing() -- on the ice, in a match or in the training hall
+	return inMatch() or training.on
+end
+local function live()
+	return training.on or State:GetAttribute("Live") == true
+end
+-- the training hall is a smaller rink in another place: every picture is moved by base
+local rules = Config
+local base = Vector3.zero
 -- ---------------------------------------------------------------- sounds and effects
 local function sound(id, volume, pitch)
 	local s = Instance.new("Sound")
@@ -142,7 +153,7 @@ end
 Rinks.ends = { stands[-1], stands[1] }
 local function showRink()
 	hideStands(0)
-	Rinks.show(if playing() then State:GetAttribute("Rink") else "Stadium")
+	Rinks.show(if inMatch() then State:GetAttribute("Rink") else "Stadium")
 end
 player:GetAttributeChangedSignal("InMatch"):Connect(showRink)
 State:GetAttributeChangedSignal("Rink"):Connect(showRink)
@@ -210,7 +221,7 @@ local function speak(words, big, test)
 	end
 	ui.voiceInfo.Text = ""
 	-- too late: something newer was said, or the play is over
-	if lineNumber ~= mine or not voiceOn or (not test and not playing()) or os.clock() - asked > (if big then 9 else 5) then
+	if lineNumber ~= mine or not voiceOn or (not test and not inMatch()) or os.clock() - asked > (if big then 9 else 5) then
 		t:Destroy()
 		return
 	end
@@ -228,7 +239,7 @@ ui.voice.Activated:Connect(function()
 	end
 end)
 player:GetAttributeChangedSignal("InMatch"):Connect(function()
-	if not playing() then
+	if not inMatch() then
 		lineNumber += 1
 		ui.caption.Text = ""
 		ui.captionBack.Visible = false
@@ -237,6 +248,10 @@ player:GetAttributeChangedSignal("InMatch"):Connect(function()
 end)
 
 local notice = 0
+local star = nil -- the one who scored: the camera goes there
+local machine, lastTrail = nil, nil
+local skaters = {} -- slot number -> skater
+local mySlot = 0
 local full, fullText = 0, "" -- the team you picked has no room
 local refresh
 local checkReady, flickReady = 0, 0
@@ -247,7 +262,7 @@ local onGoal -- filled in further down
 local animate
 local MOVES = { Shot = "Shot", OneTimer = "Shot", Pass = "Pass", Check = "Check", Flick = "Flick" }
 local WHITE, ICE = Color3.new(1, 1, 1), Color3.fromRGB(215, 240, 255)
-Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, slot)
+local function effect(name, at, extra, team, slot, here) -- here = it comes from the training hall
 	if name == "Say" then
 		task.spawn(speak, at, extra)
 		return
@@ -268,6 +283,9 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, slot)
 		menus.invite(at)
 		return
 	end
+	if training.on and not here then
+		return -- a match somewhere else
+	end
 	if MOVES[name] and animate then
 		animate(slot, if extra == "Lift" then "Lift" else MOVES[name], true)
 	end
@@ -277,8 +295,7 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, slot)
 	if not playing() then
 		return
 	end
-	local mine = slot ~= nil and slot > 0 and workspace.Roster:FindFirstChild(tostring(slot)) ~= nil
-		and workspace.Roster[tostring(slot)]:GetAttribute("UserId") == player.UserId
+	local mine = slot ~= nil and slot > 0 and slot == mySlot
 	if name == "Shot" or name == "OneTimer" then
 		if extra == "Lift" then
 			sound("swordslash.wav", 0.4, 1.35)
@@ -336,7 +353,7 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, slot)
 		end
 	elseif name == "Power" then
 		sound("unsheath.wav", 0.5, 1)
-		local card = workspace.Roster:FindFirstChild(tostring(slot))
+		local card = skaters[slot] and skaters[slot].card
 		local level = card and card:GetAttribute("Level") or 1
 		local k = Sim.strength(Config, level)
 		local size = (if extra == "TimeKeeper" then 40 elseif extra == "Cyclone" then 24 else 9) * k
@@ -359,15 +376,14 @@ Remotes.Fx.OnClientEvent:Connect(function(name, at, extra, team, slot)
 			end
 		end
 	end
-end)
+end
+Remotes.Fx.OnClientEvent:Connect(effect)
 
 -- ---------------------------------------------------------------- the skaters you see
 -- Every skater on the ice is built and moved here, from the messages the server sends.
 local DELAY = 0.08 -- other skaters are shown this much later, so they move smoothly
-local skaters = {} -- slot number -> skater
 local snaps = {} -- the last messages from the server
 local viewTime, heardAt = nil, 0
-local mySlot = 0
 local newest = nil -- the very last message
 local tape, tapeMoves = {}, {} -- the last seconds, for the replay
 local replay = nil -- what we show while a goal is played again
@@ -413,7 +429,7 @@ local function buildSkater(card)
 		gear[g.id] = card:GetAttribute(g.id)
 	end
 	local parts, offsets, limbs, clear = {}, {}, {}, {}
-	for i, d in Look.parts(team, card:GetAttribute("Number"), goalie, card:GetAttribute("Skin"), gear, Logos.read(State:GetAttribute("Crew" .. team))) do
+	for i, d in Look.parts(team, card:GetAttribute("Number"), goalie, card:GetAttribute("Skin"), gear, if card:GetAttribute("Training") then nil else Logos.read(State:GetAttribute("Crew" .. team))) do
 		local p = Look.part(d)
 		p.Parent = model
 		parts[i], offsets[i], limbs[i], clear[i] = p, d.cf, Look.LIMB[d.limb], p.Transparency
@@ -477,7 +493,7 @@ end
 for side = 1, 2 do -- the team on this side changed: everybody gets new shirts
 	State:GetAttributeChangedSignal("Crew" .. side):Connect(function()
 		for slot, s in table.clone(skaters) do
-			if s.team == side then
+			if s.team == side and not s.card:GetAttribute("Training") then
 				local card = s.card
 				s.model:Destroy()
 				skaters[slot] = nil
@@ -563,7 +579,19 @@ local function listen(message)
 		end
 	end
 end
-Remotes.Snap.OnClientEvent:Connect(listen)
+Remotes.Snap.OnClientEvent:Connect(function(message)
+	if not training.on then
+		listen(message)
+	end
+end)
+-- what you do on the ice goes to the server, or to your own training hall
+local function send(what, x, z)
+	if training.on then
+		training.act(what, x, z)
+	else
+		Remotes.Action:FireServer(what, x, z)
+	end
+end
 
 local function iHaveIt()
 	return newest ~= nil and mySlot > 0 and newest.carrier == mySlot
@@ -581,7 +609,7 @@ local function flickNow()
 		skaters[mySlot].played = now
 		Rig.play(skaters[mySlot].state, "Flick")
 	end
-	Remotes.Action:FireServer("Check")
+	send("Check")
 end
 local function stepFlick(flags)
 	local f = myFlick
@@ -591,7 +619,7 @@ local function stepFlick(flags)
 	local t = os.clock() - f.at
 	local over = Config.FLICK_SNAP + Config.FLICK_AIR
 	local lost = newest.carrier ~= 0 and newest.carrier ~= mySlot
-	if flags.stunned or lost or (t > 0.4 and not f.heard) or t > over + 0.35 or (t > over and iHaveIt()) or not State:GetAttribute("Live") then
+	if flags.stunned or lost or (t > 0.4 and not f.heard) or t > over + 0.35 or (t > over and iHaveIt()) or not live() then
 		myFlick = nil
 	elseif t >= Config.FLICK_SNAP and not f.dashed then
 		f.dashed = true
@@ -606,14 +634,14 @@ local function skateMe(dt)
 		return
 	end
 	stepFlick(flags)
-	local live = State:GetAttribute("Live")
-	local top = if live then Sim.topSpeed(Config, {
+	local moving = live()
+	local top = if moving then Sim.topSpeed(Config, {
 		stunned = flags.stunned, charging = charging ~= nil and iHaveIt(), carrying = iHaveIt(), fast = flags.fast, phantom = flags.phantom, slow = flags.slow,
 	}) else 0
 	late = math.min(late + dt, 0.1)
 	while late >= 1 / 60 - 1e-4 do
 		late -= 1 / 60
-		if live then
+		if moving then
 			Sim.skate(Config, me, moveX, moveZ, top, faceTo, 1 / 60)
 		else
 			me.vx, me.vz = 0, 0
@@ -626,13 +654,13 @@ local function skateMe(dt)
 				end
 			end
 		end
-		Sim.solid(Config, me)
+		Sim.solid(rules, me)
 	end
 	local k = math.exp(-7 * dt)
 	-- anything that moved you more than your own speed is spread out over a moment
 	local jumpX, jumpZ = me.x - lastX - me.vx * dt, me.z - lastZ - me.vz * dt
 	lastX, lastZ = me.x, me.z
-	if not live or jumpX * jumpX + jumpZ * jumpZ > 400 then
+	if not moving or jumpX * jumpX + jumpZ * jumpZ > 400 then
 		offX, offZ = 0, 0 -- a new face-off: just go there
 	else
 		offX, offZ = offX - jumpX, offZ - jumpZ
@@ -647,7 +675,11 @@ local function skateMe(dt)
 		sendLate = 0
 		seq = (seq + 1) % 65536
 		history[seq] = { x = me.x, z = me.z, vx = me.vx, vz = me.vz }
-		Remotes.Input:FireServer(moveX, moveZ, faceTo, seq)
+		if training.on then
+			training.steer(moveX, moveZ, faceTo, seq)
+		else
+			Remotes.Input:FireServer(moveX, moveZ, faceTo, seq)
+		end
 	end
 end
 
@@ -676,6 +708,170 @@ aimLine.Material, aimLine.Color, aimLine.Transparency = Enum.Material.Neon, Colo
 aimLine.Size = Vector3.one
 aimLine.Parent = workspace
 
+-- ---------------------------------------------------------------- the training hall
+-- Walk onto the ice beside the town square and you have your hockey gear on. It all happens on your own device.
+local hall = workspace:WaitForChild("Training")
+local front = hall:WaitForChild("Front")
+local trainFolder = Instance.new("Folder") -- the cards of the skaters in there
+local HALL = Vector3.new(Config.TRAINING.x, 0, Config.TRAINING.z)
+local before, pushing, outAt = nil, 0, 0
+
+local function forget() -- the messages of the last place are no use here
+	table.clear(snaps)
+	table.clear(tape)
+	table.clear(tapeMoves)
+	table.clear(history)
+	newest, viewTime, myFlick, charging, star, replay = nil, nil, nil, nil, nil, nil
+	flickReady, checkReady, lastTrail = 0, 0, nil
+end
+training = Training.new({
+	config = Config, rules = Training.rules(Config), Sim = Sim, Net = Net, listen = listen,
+	event = function(name, d, sim)
+		local e = d.ent
+		local at = base + (if e and name ~= "Post" then Vector3.new(e.x, 0, e.z) else Vector3.new(sim.puck.x, sim.puck.y, sim.puck.z))
+		if name == "Power" and d.style == "Wall" then
+			local k = Sim.strength(Config, e.level)
+			local way = Vector3.new(math.cos(e.a), 0, math.sin(e.a))
+			local wall = Instance.new("Part")
+			wall.Name, wall.Anchored, wall.CanCollide, wall.Material = "IceWall", true, false, Enum.Material.Ice
+			wall.Color, wall.Transparency, wall.Size = Color3.fromRGB(150, 225, 255), 0.25, Vector3.new(16 * k, 8, 1)
+			wall.CFrame = CFrame.lookAt(at + way * 8 + Vector3.yAxis * 4, at + way * 20 + Vector3.yAxis * 4)
+			wall.Parent = workspace
+			task.delay(3 * k, wall.Destroy, wall)
+		elseif name == "Power" and d.style == "BlackHole" then
+			local h = sim.holes[#sim.holes]
+			at = base + Vector3.new(h.x, 0, h.z)
+		end
+		if name ~= "Take" and name ~= "Miss" then
+			effect(name, at, d.style or d.cannon or d.lift and "Lift", e and e.team, e and e.slot or 0, true)
+		end
+	end,
+	goal = function(n, at)
+		ui.trainGoals.Text = "GOALS " .. n
+		training.cheer = os.clock() + 1.2
+		refresh()
+		task.delay(1.25, refresh)
+		shake = 0.6
+		if not own("goal", 0.4) then
+			sound("electronicpingshort.wav", 0.25, 1.1)
+		end
+		for i = 1, 12 do
+			ball(base + at + Vector3.new(math.random(-40, 10) / 10, math.random(20, 90) / 10, math.random(-60, 60) / 10), if i % 3 == 0 then HUD.GOLD elseif i % 3 == 1 then HUD.RED else HUD.CREAM, 0.7, 0.3, 0.8)
+		end
+	end,
+})
+training.cheer = 0
+
+local function trainingCard(slot, info)
+	local card = Instance.new("Configuration")
+	card.Name = tostring(slot)
+	card:SetAttribute("Training", true)
+	for k, v in info do
+		card:SetAttribute(k, v)
+	end
+	card.Parent = trainFolder
+	buildSkater(card)
+end
+local function standIn(character, humanoid, root)
+	local data = profile
+	before = { character = character, humanoid = humanoid, root = root, speed = humanoid.WalkSpeed, height = humanoid.JumpHeight, power = humanoid.JumpPower }
+	humanoid.WalkSpeed, humanoid.JumpHeight, humanoid.JumpPower = 0, 0, 0
+	local style = player:GetAttribute("Style") or "Flash"
+	local level = if data then Progress.styleLevel(Config, data, style) else 1
+	forget()
+	rules, base = Training.rules(Config), HALL
+	local head = character:FindFirstChild("Head")
+	local info = { Name = data and data.name or player.DisplayName, Team = 1, Number = player.UserId % 98 + 2, Goalie = false, UserId = player.UserId, Style = style, Level = level, Rank = 0, Skin = if head and head:IsA("BasePart") then head.Color else nil }
+	for kind, id in data and data.gear or {} do
+		info[kind] = id
+	end
+	trainingCard(Training.ME, info)
+	for i = 1, 2 do
+		trainingCard(101 + i, { Name = Config.GOALIE_NAMES[i], Team = 2, Number = i, Goalie = true, UserId = 0, Level = 1, Rank = 0 })
+		trainingCard(103 + i, { Name = "Dummy", Team = 2, Number = 0, Goalie = false, UserId = 0, Level = 1, Rank = 0 })
+	end
+	me.x, me.z, me.vx, me.vz, me.a = -30, 0, 0, 0, 0
+	shown.a, offX, offZ, lastX, lastZ, pushing = 0, 0, 0, me.x, me.z, 0
+	puckAt = Vector3.new(-27, 0.25, 0.75)
+	front.Parent = nil
+	ui.trainGoals.Text = "GOALS 0"
+	ui.trainTip.Text = "Test your power! Lost the puck? Press E or PUCK."
+	training.start({ name = info.Name, style = style, level = level })
+	refresh()
+end
+function training.leave(quiet)
+	if not training.on then
+		return
+	end
+	training.stop()
+	outAt = os.clock()
+	for _, card in trainFolder:GetChildren() do
+		removeSkater(card)
+		card:Destroy()
+	end
+	mySlot = 0
+	for slot, s in skaters do -- a match may have started for you
+		if s.card:GetAttribute("UserId") == player.UserId then
+			mySlot = slot
+		end
+	end
+	forget()
+	rules, base = Config, Vector3.zero
+	front.Parent = hall
+	for _, p in before.character:GetDescendants() do
+		if p:IsA("BasePart") or p:IsA("Decal") then
+			p.LocalTransparencyModifier = 0
+		end
+	end
+	if before.humanoid.Parent and not quiet then
+		before.humanoid.WalkSpeed, before.humanoid.JumpHeight, before.humanoid.JumpPower = before.speed, before.height, before.power
+		before.root.AssemblyLinearVelocity = Vector3.zero
+		before.character:PivotTo(CFrame.lookAt(HALL + Vector3.new(-Config.TRAINING.rules.RINK_X - 12, 3, 0), Vector3.new(0, 3, HALL.Z)))
+	end
+	before = nil
+	refresh()
+end
+function training.frame(dt)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not training.on then
+		if root and humanoid and humanoid.Health > 0 and not inMatch() and not arcade.mode and not player:GetAttribute("Game") and os.clock() - outAt > 1 then
+			local at = root.CFrame.Position - HALL
+			local r = Config.TRAINING.rules
+			if math.abs(at.X) < r.RINK_X - 1 and math.abs(at.Z) < r.RINK_Z and at.Y > -5 and at.Y < 30 then
+				ui.menu.Visible = false
+				standIn(character, humanoid, root)
+			end
+		end
+		return
+	end
+	if inMatch() or character ~= before.character or not root or humanoid.Health <= 0 then
+		training.leave(true)
+		return
+	end
+	training.step(dt)
+	-- your own character glides along, so friends can see where you skate. You see the hockey player instead.
+	root.CFrame = CFrame.new(HALL + Vector3.new(shown.x, 3, shown.z)) * CFrame.Angles(0, -shown.a - math.pi / 2, 0)
+	root.AssemblyLinearVelocity = Vector3.zero
+	for _, p in character:GetDescendants() do
+		if p:IsA("BasePart") or p:IsA("Decal") then
+			p.LocalTransparencyModifier = 1
+		end
+	end
+	-- skate out through the door to leave
+	local r = Config.TRAINING.rules
+	local out = me.x < -r.RINK_X + Config.BODY_R + 0.4 and math.abs(me.z) < Config.TRAINING.door and moveX < -0.3
+	pushing = if out then pushing + dt else 0
+	if pushing > 0.15 then
+		training.leave()
+	end
+end
+player:GetAttributeChangedSignal("Style"):Connect(function()
+	local style = player:GetAttribute("Style") or "Flash"
+	training.style(style, if profile then Progress.styleLevel(Config, profile, style) else 1)
+end)
+
 -- ---------------------------------------------------------------- controls
 local usingMouse = true
 UserInputService.LastInputTypeChanged:Connect(function(t)
@@ -688,11 +884,11 @@ local function aim()
 	if usingMouse then
 		local m = UserInputService:GetMouseLocation()
 		local ray = camera:ViewportPointToRay(m.X, m.Y)
-		local from, way = ray.Origin, ray.Direction
+		local from, way = ray.Origin - base, ray.Direction
 		-- pointing at the goal itself?
 		if way.X * d > 0.01 then
-			local hit = from + way * ((d * Config.GOAL_X - from.X) / way.X)
-			if hit.Y > -0.5 and hit.Y < Config.GOAL_H + 2 and math.abs(hit.Z) < Config.GOAL_HALF + 3 then
+			local hit = from + way * ((d * rules.GOAL_X - from.X) / way.X)
+			if hit.Y > -0.5 and hit.Y < Config.GOAL_H + 2 and math.abs(hit.Z - Sim.mid(rules, hit.Z)) < Config.GOAL_HALF + 3 then
 				return hit.X - puckAt.X, hit.Z - puckAt.Z
 			end
 		end
@@ -703,14 +899,16 @@ local function aim()
 	end
 	-- touch and gamepad: shoot where you face, and help toward the goal
 	local fx, fz = math.cos(me.a), math.sin(me.a)
-	local goal = Vector3.new(d * Config.GOAL_X - me.x, 0, -me.z)
+	local front = d * rules.GOAL_X - me.x
+	local middle = Sim.mid(rules, me.z + (if math.abs(fx) < 0.1 then 0 else fz / fx * front)) -- the goal you look at
+	local goal = Vector3.new(front, 0, middle - me.z)
 	if goal.Magnitude > 1 and Vector3.new(fx, 0, fz):Dot(goal.Unit) > 0.7 then
 		local t = goal.X / (if math.abs(fx) < 0.1 then 0.1 * d else fx)
-		local z = math.clamp(me.z + fz * t, -5, 5)
+		local z = math.clamp(me.z + fz * t - middle, -5, 5)
 		if math.abs(z) < 2 then -- the corners are better than the goalie's tummy
-			z = if puckAt.Z > 0 then -4.5 else 4.5
+			z = if puckAt.Z > middle then -4.5 else 4.5
 		end
-		return d * Config.GOAL_X - puckAt.X, z - puckAt.Z
+		return d * rules.GOAL_X - puckAt.X, middle + z - puckAt.Z
 	end
 	return fx, fz
 end
@@ -721,7 +919,7 @@ end
 local function chargeStart()
 	if free() and not charging then
 		charging = os.clock()
-		Remotes.Action:FireServer("Charge")
+		send("Charge")
 	end
 end
 local function chargeEnd()
@@ -731,7 +929,7 @@ local function chargeEnd()
 		if iHaveIt() then
 			animate(mySlot, "Shot")
 		end
-		Remotes.Action:FireServer("Shoot", x, z)
+		send("Shoot", x, z)
 	end
 end
 local function lift()
@@ -741,7 +939,7 @@ local function lift()
 		if iHaveIt() then
 			animate(mySlot, "Lift")
 		end
-		Remotes.Action:FireServer("Lift", x, z)
+		send("Lift", x, z)
 	end
 end
 local function pass()
@@ -750,13 +948,13 @@ local function pass()
 		if iHaveIt() then
 			animate(mySlot, "Pass")
 		end
-		Remotes.Action:FireServer("Pass", x, z)
+		send("Pass", x, z)
 	end
 end
 local function act(what)
 	return function()
 		if free() then
-			Remotes.Action:FireServer(what)
+			send(what)
 		end
 	end
 end
@@ -852,11 +1050,10 @@ end)
 for i, name in { "BlueGoal", "RedGoal" } do -- red scores in the blue goal
 	lamps[i] = workspace:WaitForChild("Arena"):WaitForChild(name):WaitForChild("Lamp")
 end
-local star = nil -- the one who scored: the camera goes there
 local goalAt, goalSide = nil, 1
 function onGoal(team, slot, time)
 	goalAt, goalSide = time, if team == 1 then 1 else -1
-	if slot and slot > 0 then
+	if slot and slot > 0 and not training.on then
 		star = { slot = slot, at = os.clock() }
 	end
 	if os.clock() > cheering then
@@ -876,7 +1073,7 @@ end
 -- the goal once more, in slow motion
 local replayLook = Vector3.zero
 local function setReplay()
-	local on = State:GetAttribute("Replay") == true and playing() and goalAt ~= nil and #tape > 10
+	local on = State:GetAttribute("Replay") == true and inMatch() and goalAt ~= nil and #tape > 10
 	if on then
 		local t = math.max(goalAt - Config.REPLAY_BACK, tape[1].time)
 		local side = 1
@@ -907,14 +1104,13 @@ end
 local look = Vector3.zero
 local camSoft = 0
 local allParts, allFrames = {}, {}
-local machine, lastTrail = nil, nil
 
 local FLICK_BLUE = Color3.fromRGB(111, 208, 255)
 -- the moment of a flick: a sound and a thin ring on the ice
 local function snap(at)
 	sound("swordslash.wav", 0.4, 2)
 	local d = disc("FlickRing", 1.4, Color3.fromRGB(159, 224, 255), 0.35)
-	d.CFrame = CFrame.new(at.x + math.cos(at.a) * 2, 0.1, at.z + math.sin(at.a) * 2) * FLAT
+	d.CFrame = CFrame.new(base + Vector3.new(at.x + math.cos(at.a) * 2, 0.1, at.z + math.sin(at.a) * 2)) * FLAT
 	TweenService:Create(d, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.06, 6.5, 6.5), Transparency = 1 }):Play()
 	task.delay(0.35, d.Destroy, d)
 end
@@ -955,12 +1151,12 @@ local function drawSkaters(dt)
 	local target
 	local flick = if replay then nil else myFlick
 	if flick then
-		target = Vector3.new(Sim.flickSpot(Config, shown, os.clock() - flick.at))
+		target = Vector3.new(Sim.flickSpot(rules, shown, os.clock() - flick.at))
 		puckSpeed = 0
 	elseif haveIt then
 		local x, z = Sim.blade(shown, math.sin(newest.time * 7) * 0.3)
-		x, z = Sim.goalBox(Config, x, z, Config.PUCK_R)
-		x, z = Sim.boards(Config, x, z, Config.PUCK_R)
+		x, z = Sim.goalBox(rules, x, z, Config.PUCK_R)
+		x, z = Sim.boards(rules, x, z, Config.PUCK_R)
 		target = Vector3.new(x, 0.25, z)
 		puckSpeed = 0
 	else
@@ -971,10 +1167,10 @@ local function drawSkaters(dt)
 	puckAt = if far then target else puckAt:Lerp(target, 1 - math.exp(-45 * dt))
 	puckAt = Vector3.new(puckAt.X, math.max(puckAt.Y, 0.25), puckAt.Z)
 	local flying = puckAt.Y > 0.6
-	puck.CFrame = CFrame.new(puckAt) * (if flying then CFrame.Angles(0.35, os.clock() * 14, 0.2) else CFrame.identity) * FLAT
+	puck.CFrame = CFrame.new(base + puckAt) * (if flying then CFrame.Angles(0.35, os.clock() * 14, 0.2) else CFrame.identity) * FLAT
 	trail.Enabled = (puckSpeed > 45 or flying) and not far
 	fire.Enabled = puckSpeed > Config.BURN_SPEED
-	mark.CFrame = CFrame.new(puckAt.X, 0.09, puckAt.Z) * FLAT
+	mark.CFrame = CFrame.new(base + Vector3.new(puckAt.X, 0.09, puckAt.Z)) * FLAT
 	mark.Transparency = if (b or a).carrier > 0 then 0.8 else 0.5
 
 	-- everybody
@@ -1076,11 +1272,17 @@ local function drawSkaters(dt)
 		machine = nil
 	end
 	local cam = hero and podium.step(dt, allParts, allFrames)
+	if training.on then
+		for i, cf in allFrames do
+			allFrames[i] = cf + base
+		end
+	end
 	workspace:BulkMoveTo(allParts, allFrames, Enum.BulkMoveMode.FireCFrameChanged)
 	return cam
 end
 
 RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	training.frame(dt)
 	local on = playing() and mySlot > 0
 	if on then
 		skateMe(dt)
@@ -1089,7 +1291,7 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 	menus.step(dt)
 	arcade.step(dt)
 	ring.Transparency = if on and not replay and not stageCam then 0.45 else 1
-	ring.CFrame = CFrame.new(shown.x, 0.07, shown.z) * FLAT
+	ring.CFrame = CFrame.new(base + Vector3.new(shown.x, 0.07, shown.z)) * FLAT
 	local aiming = on and not replay and charging ~= nil and iHaveIt()
 	aimLine.Transparency = if aiming then 0.45 else 1
 	if aiming then
@@ -1098,6 +1300,7 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 		local from, long = Vector3.new(puckAt.X, 0.12, puckAt.Z), math.min(way.Magnitude, 75)
 		if long > 2 then
 			aimLine.Size = Vector3.new(0.3, 0.05, long)
+			from += base
 			aimLine.CFrame = CFrame.lookAt(from + way.Unit * (long / 2 + 1), from + way.Unit * (long + 2))
 		end
 	end
@@ -1123,9 +1326,9 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 	-- after a goal: fly to the one who scored
 	local hero = star and skaters[star.slot]
 	local since = if star then os.clock() - star.at else 0
-	local close = hero ~= nil and since > 0.9 and since < 4.5 and State:GetAttribute("Live")
+	local close = hero ~= nil and since > 0.9 and since < 4.5 and live()
 	camSoft += ((if close then 1 else 0) - camSoft) * (1 - math.exp(-5 * dt))
-	if not State:GetAttribute("Live") then
+	if not live() then
 		star, camSoft = nil, 0
 	elseif hero and camSoft > 0.01 then
 		local h = hero.at
@@ -1142,8 +1345,8 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 		replayLook = if replayLook == Vector3.zero then at else replayLook:Lerp(at, 1 - math.exp(-6 * dt))
 		cf = CFrame.lookAt(Vector3.new(goalSide * (Config.GOAL_X - 20), 13, replay.side * -33), replayLook)
 	end
-	camera.CFrame = cf
-	hideStands(cf.Position.X)
+	camera.CFrame = cf + base
+	hideStands(if training.on then 0 else cf.Position.X)
 
 	local c = if aiming then math.clamp((os.clock() - charging) / Config.CHARGE_TIME, 0, 1) else 0
 	ui.charge.Size = UDim2.fromScale(c, 1)
@@ -1155,10 +1358,10 @@ RunService:BindToRenderStep("SlapshotCamera", Enum.RenderPriority.Camera.Value +
 	local resting = os.clock() < (if mine then flickReady else checkReady)
 	ui.check.BackgroundTransparency = if resting then 0.5 else 0
 	ui.check.TextTransparency = if resting then 0.5 else 0
-	ui.pass.Text = if mine or newest == nil then "PASS" else "ASK"
+	ui.pass.Text = if mine or newest == nil then "PASS" elseif training.on then "PUCK" else "ASK"
 	ui.lift.BackgroundTransparency = if mine then 0 else 0.5
 	ui.lift.TextTransparency = if mine then 0 else 0.5
-	local wait = (player:GetAttribute("PowerReadyAt") or 0) - workspace:GetServerTimeNow()
+	local wait = if training.on then training.wait() else (player:GetAttribute("PowerReadyAt") or 0) - workspace:GetServerTimeNow()
 	ui.cool.Text = if wait > 0 then `{math.ceil(wait)}s` else "READY"
 	ui.cool.TextColor3 = if wait > 0 then HUD.RED else Color3.fromRGB(36, 140, 84)
 end)
@@ -1168,15 +1371,16 @@ function refresh()
 	local t = State:GetAttribute("Time") or 0
 	ui.red.Text, ui.blue.Text = tostring(State:GetAttribute("Red") or 0), tostring(State:GetAttribute("Blue") or 0)
 	ui.time.Text = string.format("%d:%02d", t // 60, t % 60)
-	local on = playing()
+	local on = inMatch()
 	local refused = not on and os.clock() < full
-	ui.message.Text = if on then State:GetAttribute("Message") or "" elseif refused then "TEAM FULL!" else ""
+	ui.message.Text = if on then State:GetAttribute("Message") or "" elseif training.on and os.clock() < training.cheer then "GOAL!" elseif refused then "TEAM FULL!" else ""
 	ui.sub.Text = if on then State:GetAttribute("Sub") or "" elseif refused then fullText else ""
 	local again = State:GetAttribute("Replay") == true or State:GetAttribute("Podium") ~= 0
 	for i, g in ui.match do
-		g.Visible = on and not (again and i < 4)
+		g.Visible = on and not (again and i < 4) or training.on and i > 1 and i < 5 -- no scoreboard in the training hall
 	end
-	local town = not on and not arcade.mode
+	ui.training.Visible = training.on
+	local town = not on and not training.on and not arcade.mode
 	ui.lobby.Visible, ui.nameGroup.Visible, ui.spinGroup.Visible = town, town, town
 	menus.visible(town)
 	if os.clock() > notice then
@@ -1205,7 +1409,7 @@ showSides()
 -- the player of the match
 local function showPodium()
 	local slot = State:GetAttribute("Podium") or 0
-	local on = slot > 0 and playing() and skaters[slot] ~= nil
+	local on = slot > 0 and inMatch() and skaters[slot] ~= nil
 	ui.podium.Visible = on
 	if on then
 		ui.podiumName.Text, ui.podiumInfo.Text = State:GetAttribute("PodiumName"), State:GetAttribute("PodiumInfo")
@@ -1226,6 +1430,10 @@ ui.play.Activated:Connect(function()
 	Remotes.Action:FireServer("Play")
 end)
 ui.leave.Activated:Connect(function()
+	if training.on then
+		training.leave()
+		return
+	end
 	Remotes.Action:FireServer("Leave")
 end)
 

@@ -91,8 +91,34 @@ function Sim.boards(c, x, z, r)
 	return x, z
 end
 
+-- The middle of the nearest goal. A match has one goal at each end, the training hall has a row of them at one end.
+function Sim.mid(c, z)
+	local best = 0
+	if c.GOALS then
+		best = c.GOALS[1]
+		for _, g in c.GOALS do
+			if abs(z - g) < abs(z - best) then
+				best = g
+			end
+		end
+	end
+	return best
+end
+
 -- The goals are solid boxes for everybody on the ice.
 function Sim.goalBox(c, x, z, r)
+	if c.GOALS then
+		if x < 0 then
+			return x, z
+		end
+		local m = Sim.mid(c, z)
+		local nx, nz
+		x, z, nx, nz = Sim.oneGoal(c, x, z - m, r)
+		return x, z + m, nx, nz
+	end
+	return Sim.oneGoal(c, x, z, r)
+end
+function Sim.oneGoal(c, x, z, r)
 	local s = if x > 0 then 1 else -1
 	local u = x * s
 	local x0, x1, h = c.GOAL_X - c.POST_R, c.GOAL_X + c.GOAL_DEPTH, c.GOAL_HALF + 0.3 + c.POST_R
@@ -301,8 +327,9 @@ function Sim:shoot(id, ax, az, charge, lift)
 	local v = if lift then c.LIFT_SPEED else (c.SHOT_MIN + (c.SHOT_MAX - c.SHOT_MIN) * charge) * self.heat * (if cannon then 0.9 + 0.4 * (e.blast or 1) else 1)
 	local up = if lift then 21 else 3 + charge * 7
 	local front, z = self:goalAim(e, ax, az)
-	if front and abs(z) < c.GOAL_HALF + c.AIM_HELP then
-		z = clamp(z, -c.GOAL_HALF + 1, c.GOAL_HALF - 1) + (if e.bot then e.miss or 0 else 0)
+	local m = Sim.mid(c, z or 0)
+	if front and abs(z - m) < c.GOAL_HALF + c.AIM_HELP then
+		z = m + clamp(z - m, -c.GOAL_HALF + 1, c.GOAL_HALF - 1) + (if e.bot then e.miss or 0 else 0)
 		e.miss = nil
 		ax, az = unit(front, z - p.z)
 		local t = sqrt(front * front + (z - p.z) ^ 2) / v
@@ -548,8 +575,10 @@ function Sim:movePuck(dt)
 			p.vy = 0
 		end
 	end
-	local s = if x > 0 then 1 else -1
+	local s = if x > 0 or c.GOALS then 1 else -1
 	local u, pu = x * s, px * s
+	local m = Sim.mid(c, z) -- from here on z is measured from the middle of the goal
+	z -= m
 	local gx, half, high, back = c.GOAL_X, c.GOAL_HALF + 0.3, c.GOAL_H, c.GOAL_X + c.GOAL_DEPTH
 
 	if p.inNet then -- caught in the net
@@ -564,7 +593,7 @@ function Sim:movePuck(dt)
 		if y > high - 0.5 then
 			y, p.vy = high - 0.5, 0
 		end
-		p.x, p.y, p.z = u * s, y, z
+		p.x, p.y, p.z = u * s, y, z + m
 		return nil
 	end
 
@@ -607,7 +636,7 @@ function Sim:movePuck(dt)
 	-- over the line?
 	if pu < gx and u >= gx then
 		if abs(z) < half and y < high then
-			p.x, p.y, p.z, p.inNet = x, y, z, true
+			p.x, p.y, p.z, p.inNet = x, y, z + m, true
 			if not self.dead then
 				return if s > 0 then 1 else 2
 			end
@@ -627,10 +656,11 @@ function Sim:movePuck(dt)
 		elseif pu >= back + R then
 			u, p.vx = back + R, p.vx * -0.3
 		else
-			z, p.vz = sign(pz) * (half + R), p.vz * -0.3
+			z, p.vz = sign(pz - m) * (half + R), p.vz * -0.3
 		end
 		x = u * s
 	end
+	z += m
 
 	for _, w in self.walls do
 		if p.lastTeam ~= w.team and y < 8 then
@@ -843,13 +873,13 @@ function Sim:stepPuck(dt)
 			elseif p.cannon and p.cannon ~= o.team and d < 4 and p.y < 5 then
 				local dx, dz = unit(p.vx, p.vz)
 				self:hit(o, dx, dz, 42, 1.2, p.lastHit)
-			elseif o.noPick <= t then
+			elseif o.noPick <= t or o.dummy then
 				local reach, _, _, ahead = Sim.gap(o, STICK, p.x, min(p.y, 0.3), p.z)
 				if ahead > -0.4 then -- or the skates, but never behind your back
 					reach = min(reach, d - 0.3)
 				end
 				local rising = p.flick ~= nil and t - p.began < c.FLICK_SNAP + c.FLICK_AIR * 0.5 -- a flick goes over the sticks
-				if p.y < 1.6 and not rising and ((p.to == o and reach < c.STICK_PASS) or (reach < (if p.to and p.to.team ~= o.team then c.STICK_STEAL else c.STICK_CATCH) and speed < c.CATCH_SPEED)) then
+				if p.y < 1.6 and not rising and not o.dummy and ((p.to == o and reach < c.STICK_PASS) or (reach < (if p.to and p.to.team ~= o.team then c.STICK_STEAL else c.STICK_CATCH) and speed < c.CATCH_SPEED)) then
 					if not bestD or reach < bestD then
 						best, bestD = o, reach
 					end
@@ -883,12 +913,13 @@ function Sim:thinkGoalie(e)
 	local home = -dir * (c.GOAL_X - 2.6)
 	-- stand on the line between the puck and the middle of the goal
 	local out = max(6, abs(p.x + dir * c.GOAL_X))
-	local z = clamp(p.z / out * 4.5, -4.3, 4.3)
+	local gz = e.gz or 0 -- the middle of its goal
+	local z = gz + clamp((p.z - gz) / out * 4.5, -4.3, 4.3)
 	if p.shotBy and p.shotBy.team ~= e.team and p.vx * dir < -20 then
 		if e.react and t > e.react then
 			local left = (home - p.x) / p.vx
-			if left > 0 and left < 1.5 then
-				z = clamp(p.z + p.vz * left, -5.4, 5.4) + (e.guess or 0)
+			if left > 0 and left < 1.5 and abs(p.z + p.vz * left - gz) < (if e.gz then 9 else 99) then -- not a shot at the goal next to it
+				z = gz + clamp(p.z + p.vz * left - gz, -5.4, 5.4) + (e.guess or 0)
 				local y = p.y + p.vy * left - c.GRAVITY * left * left / 2
 				if left < 0.45 then
 					if y < 1.9 then
@@ -1328,7 +1359,7 @@ function Sim:step(dt)
 	for _, e in self.list do
 		if e.goalie then -- goalies stay in front of their goal
 			local s = -dirOf(e.team)
-			e.x, e.z = s * clamp(e.x * s, c.GOAL_X - 6, c.GOAL_X - 2), clamp(e.z, -5.5, 5.5)
+			e.x, e.z = s * clamp(e.x * s, c.GOAL_X - 6, c.GOAL_X - 2), clamp(e.z - (e.gz or 0), -5.5, 5.5) + (e.gz or 0)
 		end
 		if e.lunge then
 			if e.lunge < t or e.stun > t then

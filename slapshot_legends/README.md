@@ -29,6 +29,8 @@ Et Roblox-spill: 3 mot 3 ishockey med superkrefter, og en vinterby som lobby.
 
 **Minispill i byen:** gå til en av bodene og trykk E. **TARGET SHOOT** (skyt på blinker i 30 sekunder) og **ICE RACE** (to runder på skøyter, opptil 8 venner).
 
+**Trening:** gå inn porten med **TRAINING** ved siden av byen. Fire mål på rad: to er tomme og to har keeper. Kraften din er klar igjen etter 3 sekunder. Trykk E (PUCK) for en ny puck, og gå ut døra eller trykk LEAVE. Ingen mynter her. Tallene står i `Config.TRAINING`.
+
 **Navn og kommentator:** du velger et navn når du blir med, og kommentatoren roper det. Roblox lager stemmen mens du spiller. Replikkene ligger i `src/Commentator.luau`, og stemmen velger du i `Config` (`VOICE`). Hører du ingenting, må spillet publiseres til Roblox først (File > Publish to Roblox).
 
 **Endre tall** (fart, sjanser, kamptid): `ReplicatedStorage > Shared > Config` i Studio, eller `src/Config.luau` her.

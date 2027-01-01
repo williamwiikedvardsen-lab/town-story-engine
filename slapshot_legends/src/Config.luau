@@ -70,6 +70,16 @@ Config.GOALIE_DIVE = 15 -- how fast it throws itself at a shot
 Config.GOALIE_SKILL = 0.55 -- how often the goalie reads a shot (0 = never, 1 = nearly always)
 Config.GOALIE_LATE = 0.3 -- seconds too late when it does not
 
+-- The training hall beside the town square
+Config.TRAINING = {
+	x = 142, z = 190, -- where the middle of its ice is
+	keepers = { 10, 30 }, -- the goals with a goalie (the places come from GOALS below)
+	dummies = { { 4, -13 }, { 4, 13 } },
+	power = 3, -- seconds between powers
+	door = 9, -- half the width of the door
+	rules = { RINK_X = 40, RINK_Z = 44, CORNER = 12, GOAL_X = 28, GOALS = { -30, -10, 10, 30 } },
+}
+
 -- Your own sounds: upload the files in the sounds folder to Roblox and write the ID numbers here.
 -- 0 = use a simple built-in sound.
 Config.SOUNDS = {

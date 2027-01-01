@@ -154,9 +154,10 @@ for i, a in pts do
 	end
 end
 -- goals: round posts and a real net
-for _, s in { -1, 1 } do
-	local g = new("Model", arena, { Name = s > 0 and "BlueGoal" or "RedGoal" })
-	local gx, h, d, H = Config.GOAL_X, Config.GOAL_HALF, Config.GOAL_DEPTH, Config.GOAL_H
+-- s = which way it looks, gx = where the goal line is, move = where the middle of the rink is
+local function goal(parent, name, s, gx, move)
+	local g = new("Model", parent, { Name = name })
+	local h, d, H = Config.GOAL_HALF, Config.GOAL_DEPTH, Config.GOAL_H
 	local function pipe(a, b, r, color, mat)
 		local len = (b - a).Magnitude
 		return part(g, "Pipe", V(len, r, r), CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0), color, mat, { Shape = Enum.PartType.Cylinder, CanCollide = r > 0.5 })
@@ -183,7 +184,13 @@ for _, s in { -1, 1 } do
 	new("SpecialMesh", lamp, { MeshType = Enum.MeshType.Sphere })
 	new("PointLight", lamp, { Name = "Glow", Color = rgb(255, 60, 40), Range = 14, Brightness = 2, Enabled = false })
 	pipe(V(s * (gx + d + 1.6), 0, 0), V(s * (gx + d + 1.6), H + 1.2, 0), 0.35, rgb(70, 84, 100), M.Metal)
+	if move then
+		for _, p in g:GetDescendants() do if p:IsA("BasePart") then p.CFrame = C(move) * p.CFrame end end
+	end
+	return g
 end
+goal(arena, "RedGoal", -1, Config.GOAL_X)
+goal(arena, "BlueGoal", 1, Config.GOAL_X)
 
 -- ------------------------------------------------ nature and building blocks
 local function tree(x, z, h, y, lit)
@@ -621,10 +628,115 @@ for _, t in { -1, 1 } do for i = 0, 3 do
 	disc(lobby, "FencePost", 0.9, 4, V(t * 15.6, 1.4, 112 + i * 9), DARKWOOD, M.Wood)
 	if i < 3 then part(lobby, "FenceRail", V(0.4, 0.6, 9), C(t * 15.6, 2.4, 116.5 + i * 9), WOOD, M.Wood) end
 end end
-for i = 0, 23 do -- invisible edge so nobody walks away
+for i = 1, 23 do -- invisible edge so nobody walks away. Number 0 is open: the way to the training hall
 	local a = i / 24 * 2 * math.pi
 	part(lobby, "Edge", V(24, 60, 1), C(math.cos(a) * 86, 28, LZ + math.sin(a) * 86) * CFrame.Angles(0, -a + math.pi / 2, 0), WHITE, nil, { Transparency = 1, CastShadow = false, CanQuery = false })
 end
+-- ------------------------------------------------ the training hall: walk in from the square, four goals in a row
+do
+	local T = Config.TRAINING
+	local X, Z, RX, RZ, K2 = T.x, T.z, T.rules.RINK_X, T.rules.RINK_Z, T.rules.CORNER
+	-- make room: no trees or snow heaps here
+	for _, place in { nature, lobby } do
+		for _, o in place:GetChildren() do
+			local p = o:IsA("BasePart") and o or o:IsA("Model") and o:FindFirstChildWhichIsA("BasePart")
+			if p and (o.Name == "Pine" or o.Name == "Mound" or o.Name == "Hill") then
+				local at, r = p.CFrame.Position, math.max(p.Size.X, p.Size.Z) / 2
+				if at.X > 70 and at.X < X + RX + 16 + r and math.abs(at.Z - Z) < (at.X > X - RX - 12 and RZ + 12 + r or 16 + r) then o:Destroy() end
+			end
+		end
+	end
+	local hall = new("Model", workspace, { Name = "Training" })
+	local function h(name, size, x, y, z, color, mat, extra) return part(hall, name, size, C(X + x, y, Z + z), color, mat, extra) end
+	-- floor and ice
+	h("HallFloor", V(2 * RX + 26, 1, 2 * RZ + 24), 3, -0.62, 0, rgb(150, 160, 182), M.Slate)
+	part(hall, "HallPath", V(50, 1, 20), C(70, -0.72, Z), rgb(160, 171, 183), M.Slate)
+	h("HallIce", V(2 * RX, 1, 2 * (RZ - K2)), 0, -0.5, 0, ICE, nil, { Reflectance = 0.08 })
+	h("HallIce", V(2 * (RX - K2), 1, 2 * RZ), 0, -0.501, 0, ICE, nil, { Reflectance = 0.08 })
+	for _, a in { -1, 1 } do for _, b in { -1, 1 } do
+		part(hall, "IceCorner", V(0.99, 2 * K2, 2 * K2), C(X + a * (RX - K2), -0.5, Z + b * (RZ - K2)) * UP, ICE, nil, { Shape = Enum.PartType.Cylinder, Reflectance = 0.08 })
+	end end
+	-- painted lines: a goal line, a blue line, a start ring, and a crease for every goal
+	local flat = { CanCollide = false, CastShadow = false, CanQuery = false }
+	h("Line", V(0.5, 0.04, 2 * RZ - 6), T.rules.GOAL_X, 0.02, 0, RED, nil, flat)
+	h("Line", V(1.4, 0.04, 2 * RZ - 0.4), -4, 0.02, 0, BLUE, nil, flat)
+	disc(hall, "Ring", 20, 0.04, V(X - 24, 0.015, Z), RED, nil, flat); disc(hall, "Ring", 18.8, 0.05, V(X - 24, 0.02, Z), ICE, nil, flat)
+	words(h("IceWords", V(15, 0.02, 6), -24, 0.06, 0, ICE, nil, { Transparency = 1, CanCollide = false, CastShadow = false, CanQuery = false }), F.Top, "TRAINING", RED)
+	for i, z in T.rules.GOALS do
+		local keeper = table.find(T.keepers, z) ~= nil
+		local color = keeper and RED or rgb(60, 160, 104)
+		local g = goal(hall, "Goal" .. i, 1, T.rules.GOAL_X, V(X, 0, Z + z))
+		for _, p in g:GetChildren() do if p.Name == "Lamp" or p.Color == rgb(70, 84, 100) then p:Destroy() end end -- the sign is there instead
+		part(hall, "Crease", V(6, 0.04, 14), C(X + T.rules.GOAL_X - 3, 0.01, Z + z), rgb(150, 205, 240), nil, flat)
+		-- a sign over every goal tells you if somebody is home
+		h("SignPost", V(0.7, 9, 0.7), T.rules.GOAL_X + 9, 4.5, z, STEEL, M.Metal, decor)
+		h("GoalSign", V(0.6, 3.6, 12), T.rules.GOAL_X + 8.6, 10.6, z, CREAM, nil, decor)
+		words(h("GoalSign", V(0.6, 2.9, 11.3), T.rules.GOAL_X + 8.4, 10.6, z, color, nil, decor), F.Left, keeper and "GOALIE" or "EMPTY", CREAM)
+	end
+	for _, at in T.dummies do disc(hall, "Spot", 5.4, 0.04, V(X + at[1], 0.03, Z + at[2]), GOLD, nil, flat); disc(hall, "Spot", 4.4, 0.05, V(X + at[1], 0.035, Z + at[2]), ICE, nil, flat) end
+	-- boards, with a door in the west
+	local function board(x, z, len, yaw)
+		local cf = C(X + x, 0, Z + z) * CFrame.Angles(0, yaw, 0)
+		part(hall, "Board", V(0.8, 3.6, len), cf * C(0, 1.8, 0), WHITE, nil, { CastShadow = false })
+		part(hall, "BoardKick", V(0.9, 0.7, len), cf * C(0, 0.35, 0), GOLD, nil, decor)
+		part(hall, "BoardCap", V(1.1, 0.4, len), cf * C(0, 3.7, 0), BLUE, nil, decor)
+		part(hall, "BoardStop", V(0.8, 30, len), cf * C(0, 15, 0), WHITE, nil, { Transparency = 1, CastShadow = false, CanQuery = false })
+	end
+	local DOOR = T.door
+	for _, t in { -1, 1 } do
+		board(0, t * (RZ + 0.4), 2 * (RX - K2), math.pi / 2)
+		local long = RZ - K2 - DOOR
+		board(-RX - 0.4, t * (DOOR + long / 2), long, 0)
+		for _, s in { -1, 1 } do for i = 0, 5 do
+			local a = (i + 0.5) / 6 * math.pi / 2
+			board(s * (RX - K2 + math.cos(a) * (K2 + 0.4)), t * (RZ - K2 + math.sin(a) * (K2 + 0.4)), 2 * K2 * math.sin(math.pi / 24) + 0.5, -a * s * t)
+		end end
+		-- the way in: fences and a gate with a sign
+		part(hall, "GateFence", V(28, 3, 0.8), C(88, 1.2, Z + t * 10), WOOD, M.WoodPlanks)
+		part(hall, "GateStop", V(32, 40, 0.8), C(88, 20, Z + t * 10.4), WHITE, nil, { Transparency = 1, CastShadow = false, CanQuery = false })
+		for i = 0, 2 do ball(hall, "GateLight", 1.5, V(78 + i * 10, 3.6, Z + t * 10), BULB, M.Neon) end
+	end
+	board(RX + 0.4, 0, 2 * (RZ - K2), 0)
+	-- banners and floodlights around the ice
+	for _, t in { -1, 1 } do
+		for i = 0, 3 do
+			local x = -30 + i * 19
+			h("BannerPole", V(0.5, 15, 0.5), x, 7, t * (RZ + 5), STEEL, M.Metal, decor)
+			h("Banner", V(6, 8, 0.3), x, 10.4, t * (RZ + 4.8), i % 2 == 0 and RED or BLUE, M.Fabric, decor)
+			ball(hall, "BannerPuck", 0, V(X + x, 10.6, Z + t * (RZ + 4.6)), CREAM, nil, V(3.8, 3.8, 0.4))
+		end
+		for _, x in { -RX - 2, RX + 2 } do
+			h("LightPole", V(1, 30, 1), x, 14, t * (RZ + 3), STEEL, M.Metal, decor)
+			local lamp = h("LightHead", V(2, 3.4, 7), x, 29.4, t * (RZ + 3), INK, nil, decor)
+			lamp.CFrame = CFrame.lookAt(lamp.CFrame.Position, V(X, 0, Z)) * CFrame.Angles(0, math.pi / 2, 0)
+			for i = -1, 1 do part(hall, "LightBulb", V(0.3, 2.4, 1.8), lamp.CFrame * C(1.1 * (lamp.CFrame:PointToObjectSpace(V(X, 0, Z)).X > 0 and 1 or -1), 0, i * 2.2), BULB, M.Neon, decor) end
+		end
+	end
+	-- the front is put away while you skate, so it never hides the picture
+	local front = new("Model", hall, { Name = "Front" })
+	for _, t in { -1, 1 } do
+		part(front, "GatePost", V(3, 17, 3), C(X - RX - 6, 7.5, Z + t * 10.5), WOOD, M.WoodPlanks)
+		part(front, "GateCap", V(4, 1, 4), C(X - RX - 6, 16.4, Z + t * 10.5), SNOW, M.Snow, decor)
+		part(front, "GateBand", V(3.3, 1.4, 3.3), C(X - RX - 6, 11, Z + t * 10.5), t < 0 and RED or BLUE, nil, decor)
+	end
+	part(front, "GateBeam", V(2, 6, 26), C(X - RX - 6, 20, Z), INK, nil, decor)
+	part(front, "GateSnow", V(3, 1, 27), C(X - RX - 6, 23.4, Z), SNOW, M.Snow, decor)
+	words(part(front, "GateSign", V(0.3, 5, 24), C(X - RX - 7.1, 20, Z), RED, nil, decor), F.Left, "TRAINING", CREAM)
+	for i = 0, 8 do ball(front, "GateBulb", 0.9, V(X - RX - 7.3, 16.6, Z - 10 + i * 2.5), BULB, M.Neon) end
+	-- signposts: one right in front of the spawn, one where the path begins
+	for _, at in { { 19, 208, math.pi }, { 56, 204, math.rad(100) } } do
+		local sp = C(at[1], 0, at[2]) * CFrame.Angles(0, at[3], 0)
+		part(lobby, "SignPole", V(0.8, 9, 0.8), sp * C(0, 4, 0), DARKWOOD, M.Wood, decor)
+		words(part(lobby, "TrainingSign", V(11, 3, 0.5), sp * C(0, 7.6, -0.5), GOLD, nil, decor), F.Front, "TRAINING  >", INK)
+	end
+	for _, p in hall:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.CanTouch = false
+			if p.Parent.Name:sub(1, 4) == "Goal" then p.CanCollide, p.CastShadow = false, false end
+		end
+	end
+end
+
 -- mini games: a booth on each side of the path
 for _, t in { -1, 1 } do
 	local cf = CFrame.lookAt(V(t * 31, 0, 131), V(t * 10, 0, LZ))
@@ -858,7 +970,7 @@ new("RemoteFunction", remotes, { Name = "Menu" })
 local state = new("Configuration", rs, { Name = "State" })
 for k, v in { Red = 0, Blue = 0, Time = Config.MATCH_SECONDS, Message = "", Sub = "", Waiting = 0, Phase = "Idle", Live = false, Replay = false, Rink = "Stadium", Crew1 = "", Crew2 = "", Podium = 0, PodiumName = "", PodiumInfo = "" } do state:SetAttribute(k, v) end
 local shared = new("Folder", rs, { Name = "Shared" })
-for _, n in { "Config", "Spins", "Progress", "Games", "Sim", "Rig", "Net", "Commentator", "Logos", "Crews", "CrewMenu", "CoinShop", "Podium", "HUD", "Look", "Menus", "Arcade", "Rinks" } do new("ModuleScript", shared, { Name = n, Source = fs.readFile(`src/{n}.luau`) }) end
+for _, n in { "Config", "Spins", "Progress", "Games", "Sim", "Rig", "Net", "Commentator", "Logos", "Crews", "CrewMenu", "CoinShop", "Podium", "HUD", "Look", "Menus", "Arcade", "Rinks", "Training" } do new("ModuleScript", shared, { Name = n, Source = fs.readFile(`src/{n}.luau`) }) end
 new("Script", S("ServerScriptService"), { Name = "Server", Source = fs.readFile("src/Server.server.luau") })
 new("LocalScript", new("StarterPlayerScripts", sp, { Name = "StarterPlayerScripts" }), { Name = "Client", Source = fs.readFile("src/Client.client.luau") })
 

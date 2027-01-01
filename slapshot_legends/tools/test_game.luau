@@ -303,6 +303,101 @@ if process.args[5] == "full" then -- three friends are on red: nobody else gets 
 	try(pads.Pad1); assert(me:GetAttribute("InMatch") and me:GetAttribute("Team") == 1 and #roster:GetChildren() == 8, "now there is room on red")
 	assert(next(errors) == nil); print("full teams ok"); process.exit(0)
 end
+if process.args[5] == "training" then -- walk in, shoot at all four goals, use every power, walk out
+	find("Close").Activated:Fire()
+	local cfg = env.require(powers.Config)
+	local T = cfg.TRAINING
+	local function wait_(t) for _ = 1, t * 30 do tick(1 / 30) end end
+	local had = tonumber(find("Coins").Text)
+	local function walk() me.Character:PivotTo(R.CFrame.new(T.x - T.rules.RINK_X + 3, 3, T.z)); wait_(0.1) end
+	local function skaters_() return workspace.SkaterModels:GetDescendants() end
+	local body = #skaters_()
+	walk()
+	assert(find("TrainingCard").Visible and find("PowerCard").Visible and find("Actions").Visible and not find("LobbyBar").Visible and not find("Score").Visible, "walking in starts the training")
+	assert(#skaters_() > body, "you, two goalies and two dummies")
+	assert(workspace.Training:FindFirstChild("Front") == nil)
+	picture("train0")
+	local function key_(k) uis.InputBegan:Fire(key(k), false); uis.InputEnded:Fire(key(k), false) end
+	local K = R.Enum.KeyCode
+	local function goals() return tonumber(string.match(find("TrainingCard"):GetDescendants() and (function() for _, o in find("TrainingCard"):GetDescendants() do if o:IsA("TextLabel") and string.sub(o.Text, 1, 6) == "GOALS " then return o.Text end end return "GOALS 0" end)(), "%d+")) end
+	local made = {}
+	for g, z in T.rules.GOALS do
+		made[g] = 0
+		for try = 1, 8 do
+			if find("Pass").Text == "PUCK" then key_(K.E); wait_(0.5) end
+			-- skate to the front of this goal
+			local there = false
+			for _ = 1, 200 do
+				local at = me.Character.HumanoidRootPart.CFrame.Position
+				local dx, dz = T.x + 8 - at.X, T.z + z - at.Z
+				if math.abs(dz) < 2 and math.abs(dx) < 4 then there = true; break end
+				local n = math.sqrt(dx * dx + dz * dz)
+				steer = function() return V3.new(dz / n, 0, -dx / n) end
+				tick(1 / 30)
+			end
+			steer = function() return V3.zero end
+			assert(there, "must get to goal " .. g .. " " .. tostring(me.Character.HumanoidRootPart.CFrame.Position))
+			aimAt = { T.x + T.rules.GOAL_X, T.z + z + (if try % 2 == 0 then 4.6 else -4.6) }
+			local n0 = goals()
+			uis.InputBegan:Fire(click, false); wait_(0.9); uis.InputEnded:Fire(click)
+			if g == 2 and try == 1 then wait_(0.2); picture("train1") end
+			wait_(1.4)
+			if goals() > n0 then made[g] += 1; if g == 4 then picture("train2") end end
+			wait_(1.4)
+		end
+	end
+	assert(goals() <= 32, "one puck is one goal")
+	print("goals of 8 tries at every goal:", table.concat(made, " "))
+	assert(made[1] >= 7 and made[2] >= 7, "an empty goal is easy")
+	assert(made[3] + made[4] < made[1] + made[2] and made[3] + made[4] > 0, "a goalie makes it harder, not impossible")
+	for _, id in cfg.STYLE_ORDER do
+		me:SetAttribute("Style", id)
+		for _ = 1, 150 do -- back to open ice, away from the goalies
+			local at = me.Character.HumanoidRootPart.CFrame.Position
+			local dx, dz = T.x - 12 - at.X, T.z - at.Z
+			local n = math.sqrt(dx * dx + dz * dz)
+			if n < 4 then break end
+			steer = function() return V3.new(dz / n, 0, -dx / n) end
+			tick(1 / 30)
+		end
+		steer = function() return V3.zero end
+		wait_(0.5)
+		if find("Pass").Text == "PUCK" then key_(K.E); wait_(0.5) end
+		assert(find("Pass").Text == "PASS", id .. ": E gives you a new puck. Puck from you: " .. tostring(workspace.Puck.CFrame.Position - me.Character.HumanoidRootPart.CFrame.Position))
+		if id == "Grappler" then steer = function() return V3.zero end; aimAt = { T.x - 12, T.z + 30 }; uis.InputBegan:Fire(click, false); wait_(0.1); uis.InputEnded:Fire(click); wait_(0.2) end
+		local cool
+		for _ = 1, 6 do key_(K.Q); wait_(0.1) end -- Grappler needs a loose puck
+		for _, o in find("PowerCard"):GetDescendants() do if o:IsA("TextLabel") and string.match(o.Text, "^%ds$") then cool = o.Text end end
+		assert(cool == "3s", id .. " must work and be ready again in 3 seconds: " .. tostring(cool))
+		if id == "BlackHole" or id == "Wall" then picture("train" .. id) end
+		wait_(3.2)
+	end
+	if find("Pass").Text == "PUCK" then key_(K.E); wait_(0.5) end
+	key_(K.F); wait_(0.3); picture("trainflick"); wait_(3)
+	assert(me:GetAttribute("InMatch") ~= true and tonumber(find("Coins").Text) == had, "no coins here")
+	-- out through the door
+	for _ = 1, 400 do
+		if not find("TrainingCard").Visible then break end
+		local at = me.Character.HumanoidRootPart.CFrame.Position
+		local dx, dz = T.x - T.rules.RINK_X - 6 - at.X, T.z - at.Z
+		if math.abs(dz) > 3 and dx < -6 then dx = 0 end
+		local n = math.sqrt(dx * dx + dz * dz)
+		steer = function() return V3.new(dz / n, 0, -dx / n) end
+		tick(1 / 30)
+	end
+	steer = function() return V3.zero end
+	assert(not find("TrainingCard").Visible and find("LobbyBar").Visible and me.Character.HumanoidRootPart.CFrame.Position.X < T.x - T.rules.RINK_X, "skate out of the door")
+	assert(workspace.Training.Front and cam.CameraType == R.Enum.CameraType.Custom)
+	wait_(1.5); assert(not find("TrainingCard").Visible)
+	-- in again, out with the button, in again, and then a real match
+	walk(); assert(find("TrainingCard").Visible); wait_(1); find("Leave").Activated:Fire(); wait_(1.5); assert(find("LobbyBar").Visible)
+	walk(); assert(find("TrainingCard").Visible)
+	game:GetService("ReplicatedStorage").Remotes.Action:FireServer("Play"); wait_(2)
+	assert(me:GetAttribute("InMatch") and not find("TrainingCard").Visible and find("Score").Visible, "a match stops the training")
+	assert(math.abs(cam.CFrame.Position.X) < 130 and math.abs(cam.CFrame.Position.Z) < 60, "the camera is at the big rink again")
+	for e in errors do print("ERROR", e) end
+	assert(next(errors) == nil); print("training ok"); process.exit(0)
+end
 if newPlayer then -- three free spins, and then it costs coins
 	local function money() return tonumber(find("Coins").Text) end
 	assert(money() == 250)

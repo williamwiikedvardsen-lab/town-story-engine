@@ -183,6 +183,15 @@ function HUD.build(gui, config, icons)
 
 	ui.match = { top, pow, act, out, cap }
 
+	-- the training hall: how many goals you have, and a tip
+	local tr = group("TrainingCard", 0.5, 0, 0, 30, 620, 150)
+	tr.Visible = false
+	ui.training = tr
+	local sheet0 = outline(round(box(tr, 110, 0, 400, 84, INK), 16), GOLD, 5)
+	text(sheet0, "TRAINING", 20, 0, 220, 84, 46, GOLD, nil, "Left")
+	ui.trainGoals = text(sheet0, "GOALS 0", 200, 0, 182, 84, 40, CREAM, nil, "Right")
+	ui.trainTip = inkText(text(tr, "", 0, 96, 620, 40, 28, CREAM, BODY), 4)
+
 	-- the replay after a goal
 	ui.bars = {}
 	for i = 0, 1 do

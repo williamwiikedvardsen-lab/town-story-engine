@@ -817,6 +817,10 @@ local function join(player)
 		character:WaitForChild("HumanoidRootPart", 10)
 		character:WaitForChild("Humanoid", 10)
 		task.wait(0.3)
+		local shield = character:FindFirstChildOfClass("ForceField")
+		if shield then -- no spawn shield in this game
+			shield:Destroy()
+		end
 		if player:GetAttribute("InMatch") and player.Character == character then
 			park(player)
 		end
