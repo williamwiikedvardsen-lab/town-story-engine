@@ -22,6 +22,7 @@ local Bay = require(script.Parent.Bay)
 local River = require(script.Parent.River)
 local Flock = require(script.Parent.Flock)
 local Ending = require(script.Parent.Ending)
+local Lobby = require(script.Parent.Lobby)
 local Pictures = require(script.Parent.Pictures)
 
 local me = Players.LocalPlayer
@@ -38,7 +39,16 @@ end)
 if not shown then -- without the picture the game still works
 	warn("Soggy's Splash Park: no title picture: " .. tostring(why))
 end
-local meshes, problem = Meshes.load(models, Screen.loading)
+while not workspace:GetAttribute("Place") do
+	task.wait()
+end
+if workspace:GetAttribute("Place") == "Lobby" then
+	Lobby.run()
+	began = os.clock()
+end
+local meshes, problem = Meshes.load(models, Screen.loading, function(data)
+	return not data:GetAttribute("Lobby")
+end)
 local park = Instance.new("Folder")
 park.Name = "ParkLooks"
 for _, data in models:GetChildren() do
@@ -336,6 +346,8 @@ local function watch()
 	end
 	if back then
 		Screen.note(`you come back in {math.max(0, math.ceil(back - workspace:GetServerTimeNow()))}`)
+	elseif not workspace:GetAttribute("Night") then
+		Screen.note("waiting for the others...")
 	else
 		Screen.note("")
 	end
@@ -544,6 +556,11 @@ end
 task.wait(math.max(0, 4 - (os.clock() - began))) -- long enough to see the title
 Screen.open(2.2)
 shown = true
+if workspace:GetAttribute("Place") == "Park" then
+	Screen.home(function()
+		Remotes.Home:FireServer()
+	end)
+end
 task.wait(1.5)
 if Screen.keys() then
 	Screen.hint(Screen.keys(), 9)

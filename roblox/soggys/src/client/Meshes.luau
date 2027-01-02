@@ -111,9 +111,14 @@ function Meshes.build(data)
 	return part
 end
 
--- Builds every model. Returns name -> MeshPart, and the first problem if there was one.
-function Meshes.load(folder, progress)
-	local list, out, problem = folder:GetChildren(), {}, nil
+-- Builds every model that is wanted(data). Returns name -> MeshPart, and the first problem if there was one.
+function Meshes.load(folder, progress, wanted)
+	local list, out, problem = {}, {}, nil
+	for _, data in folder:GetChildren() do
+		if wanted(data) then
+			table.insert(list, data)
+		end
+	end
 	for i, data in list do
 		local ok, result = pcall(Meshes.build, data)
 		if ok then

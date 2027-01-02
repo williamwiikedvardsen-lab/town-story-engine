@@ -64,6 +64,8 @@ local function level(t, seed, bad)
 	return 0.94 + 0.06 * math.sin(t * 47 + seed)
 end
 
+Mood.level = level
+
 -- Lights that belong to a later hour stay dark, and come on stuttering when it strikes.
 local function awake(hour, seed, t)
 	local late = Mood.hour - hour

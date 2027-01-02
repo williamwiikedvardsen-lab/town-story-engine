@@ -83,6 +83,8 @@ for class, names in {
 	Player = { "CharacterAdded" },
 	ProximityPrompt = { "Triggered" },
 	RemoteEvent = { "OnServerEvent", "OnClientEvent" },
+	TextButton = { "Activated" },
+	TeleportService = { "TeleportInitFailed" },
 	Instance = { "Destroying" },
 } do
 	for _, name in names do
@@ -114,7 +116,7 @@ end)
 method("Terrain", "FillBlock", function(_, at, size, material) fake.water = { at = at, size = size, material = material } end)
 method("Model", "PivotTo", function(model, at) model:FindFirstChild("HumanoidRootPart").CFrame = at end)
 local input = game:GetService("UserInputService")
-input.TouchEnabled, input.MouseEnabled, input.KeyboardEnabled = false, true, true
+input.TouchEnabled, input.MouseEnabled, input.KeyboardEnabled, input.GamepadEnabled = false, true, true, false
 method("HttpService", "JSONDecode", function(_, text) return serde.decode("json", text) end)
 method("Lighting", "GetSunDirection", function(lighting) return Vector3.new(1, (lighting.ClockTime - 6) * 0.26, 0.2).Unit end)
 fake.saved = {} -- what the game saves for its players
@@ -267,7 +269,44 @@ method("AssetService", "CreateEditableImage", function(_, options)
 		table.insert(fake.pictures, { size = size, pixels = pixels })
 	end }
 end)
+-- Normally the tests play in the park's own server. fake.where = "lobby" or "studio" changes that (before fake.server()).
+fake.where = "park"
+method("RunService", "IsStudio", function() return fake.where == "studio" end)
+method("RunService", "UnbindFromRenderStep", function(_, name) fake.bound[name] = nil end)
+method("HttpService", "GenerateGUID", function() return "guid" .. fake.now end)
+fake.friends = {} -- "1 2" = true
+local function areFriends(player, id)
+	fakeTask.wait(0.3)
+	return fake.friends[player.UserId .. " " .. id] == true or fake.friends[id .. " " .. player.UserId] == true
+end
+method("Player", "IsFriendsWithAsync", areFriends)
+method("Player", "IsFriendsWith", areFriends)
+fake.join_ = {} -- what a player brings along from the lobby
+method("Player", "GetJoinData", function(player) return fake.join_[player] or {} end)
+local travel = {}
+method("TeleportOptions", "SetTeleportData", function(o, data) travel[o] = data end)
+fake.trips = {} -- everybody who traveled: { players, id, data }
+method("TeleportService", "TeleportAsync", function(_, place, group, options)
+	fakeTask.wait(0.5)
+	assert(#group > 0, "nobody to send")
+	table.insert(fake.trips, { players = group, id = options and options.ReservedServerId, data = options and travel[options], place = place })
+	if fake.broken == "error" then
+		error("no server")
+	end
+	delay(1, function()
+		for _, player in group do
+			if fake.broken == "later" then
+				fake.fire(game:GetService("TeleportService"), "TeleportInitFailed", player)
+			else
+				fake.leave(player)
+				player.Parent = nil
+			end
+		end
+	end)
+end)
+
 local bound, actions = {}, {}
+fake.bound = bound
 fake.actions = actions
 method("RunService", "BindToRenderStep", function(_, name, _, f) bound[name] = f end)
 method("ContextActionService", "BindAction", function(_, name, f) actions[name] = f end)
@@ -391,9 +430,13 @@ for _, place in { "ServerScriptService", "ReplicatedStorage", "StarterPlayer" } 
 end
 local serverRun, clientRun = env.runner(globals), env.runner(globals)
 function fake.server()
+	game.PrivateServerId, game.PrivateServerOwnerId, game.PlaceId = if fake.where == "park" then "abc" else "", 0, 7
 	spawn(function() serverRun(game:GetService("ServerScriptService"):FindFirstChild("Main")) end)
 end
 function fake.client()
+	if not workspace:GetAttribute("Place") then -- without a server: the park
+		workspace:SetAttribute("Place", "Park")
+	end
 	spawn(function() clientRun(game:GetService("StarterPlayer"):FindFirstChild("StarterPlayerScripts"):FindFirstChild("Main")) end)
 end
 function fake.module(name) -- the same copy the server uses
@@ -408,9 +451,9 @@ function fake.place(player, at, facing)
 	local root = player.Character:FindFirstChild("HumanoidRootPart")
 	root.CFrame = if facing and facing.Magnitude > 0.01 then CFrame.lookAlong(at, facing.Unit) else CFrame.new(at) * root.CFrame.Rotation
 end
-function fake.join(name, id)
+function fake.join(name, id, quiet) -- quiet: you tell the game yourself that they are here
 	local player = roblox.Instance.new("Player")
-	player.Name, player.UserId = name, id
+	player.Name, player.DisplayName, player.UserId = name, name, id
 	player.CameraMinZoomDistance, player.CameraMaxZoomDistance = 0.5, 9
 	roblox.Instance.new("PlayerGui").Parent = player
 	player.Parent = players
@@ -419,7 +462,7 @@ function fake.join(name, id)
 	model.Name = name
 	for _, limb in { "HumanoidRootPart", "Head", "UpperTorso" } do
 		local part = roblox.Instance.new("Part")
-		part.Name, part.CFrame = limb, CFrame.new(-77, 3.2, 0) * CFrame.Angles(0, math.rad(-90), 0)
+		part.Name, part.CFrame = limb, CFrame.new(if fake.where == "park" then -77 else -164, 3.2, (id - 1) * 3) * CFrame.Angles(0, math.rad(-90), 0)
 		part.AssemblyLinearVelocity, part.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
 		part.Parent = model
 	end
@@ -428,11 +471,14 @@ function fake.join(name, id)
 	humanoid.Parent = model
 	model.Parent = workspace
 	player.Character = model
-	fake.fire(players, "PlayerAdded", player)
+	if not quiet then
+		fake.fire(players, "PlayerAdded", player)
+	end
 	return player
 end
 
 local ground = { FilterType = Enum.RaycastFilterType.Include, FilterDescendantsInstances = { workspace.Solids.Wall } }
+local lot = { FilterType = Enum.RaycastFilterType.Include, FilterDescendantsInstances = { workspace.Lobby.Solids } }
 local function fall(player, dt)
 	local root = player.Character:FindFirstChild("HumanoidRootPart")
 	local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
@@ -445,6 +491,7 @@ local function fall(player, dt)
 	end
 	local v = root.AssemblyLinearVelocity - Vector3.new(0, 196.2 * dt, 0)
 	local at = root.CFrame.Position
+	local ground = if at.X < -96 and fake.where ~= "park" then lot else ground
 	local floor = workspace:Raycast(at, Vector3.new(0, math.min(-3.3, -3 + v.Y * dt), 0), ground)
 	if floor and v.Y <= 0 then
 		at = Vector3.new(at.X, floor.Position.Y + 3, at.Z)

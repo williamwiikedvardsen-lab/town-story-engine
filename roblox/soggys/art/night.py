@@ -1,7 +1,7 @@
 """Draws the finished park at night from a few places, using the same models the game uses.
 
 Run:  python art/night.py <picture folder> [view ...]
-  or, to draw real moments saved by `lune run tests/pictures`:  python art/night.py <picture folder> shots.json [moment ...]  (river.json for the penguins)
+  or, to draw real moments saved by `lune run tests/pictures`:  python art/night.py <picture folder> shots.json [moment ...]  (river.json for the penguins, lobby.json for the lobby)
 """
 import base64
 import json
@@ -16,6 +16,7 @@ import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
 import draw  # noqa: E402
+import park  # noqa: E402
 from kit import Mesh, rot  # noqa: E402
 
 VIEWS = {  # eye, looking at, width of view, flashlight, where Soggy is, his turn
@@ -55,7 +56,7 @@ FAR = 900  # the ending is this high up in the sky, where nobody can see it
 def park_parts(models, layout, grate=0, door=0, still=True):
     mid = (layout["gate"][0] + layout["gate"][1]) / 2
     for name, m in models.items():
-        if "who" in m or m.get("held") or (not still and (m.get("moves") or m.get("floats"))):
+        if "who" in m or m.get("held") or m.get("lobby") or (not still and (m.get("moves") or m.get("floats"))):
             continue
         if m.get("ending"):
             draw.place(name, unpack(m), m["material"], None, (0, FAR, 0))
@@ -129,21 +130,89 @@ def frame(c):
     return np.array(c[3:]).reshape(3, 3), np.array(c[:3])
 
 
-def player(c, sit):
+def player(c, sit, shirt=(70, 86, 120), name="me"):
     """A plain stand-in for your avatar (in the game it is your own)."""
     r, at = frame(c)
     m = Mesh()
-    shirt, skin, jeans = (70, 86, 120), (222, 178, 140), (44, 46, 60)
+    skin, jeans = (222, 178, 140), (44, 46, 60)
     m.egg((0, 1.6, 0), (0.62, 0.62, 0.62), skin)
     m.box((2, 2, 1), (0, 0, 0), shirt, bevel=0.15)
     m.box((0.95, 2, 0.95), (-1.5, 0, 0), shirt, bevel=0.15)
-    if sit:
+    if sit or name != "me":
         m.box((0.95, 2, 0.95), (1.5, 0, 0), shirt, bevel=0.15)
     else:
         m.box((0.95, 0.95, 2), (1.5, 0.5, -0.6), shirt, bevel=0.15)
     for x in (-0.5, 0.5):
         m.box((0.95, 0.95, 2) if sit else (0.95, 2, 0.95), (x, -1.3, -0.8) if sit else (x, -2, 0), jeans, bevel=0.15)
-    draw.place("me", m.arrays(), "SmoothPlastic", r, at)
+    draw.place(name, m.arrays(), "SmoothPlastic", r, at)
+
+
+def lot(s, models, layout, path):
+    """The lobby, with its signs, other players and what is on your screen."""
+    l = layout["lobby"]
+    for k, p in enumerate(s["parts"]):
+        r, at = frame(p["at"])
+        m = dict(models[p["name"]], center=[0, 0, 0], size=p["size"])
+        draw.place(p["name"] + str(k), unpack(m, p["tint"]), m["material"], r, at)
+    for k, t in enumerate(s["signs"]):
+        r, at = frame(t["at"])
+        m = Mesh().text(t["text"], park.FONT, t["big"] * 1.1, 0.02, (0, 0, 0), t["color"], rot(0, 180, 0), smooth=1)
+        v, f, c = m.arrays()
+        wide = v[:, 0].max() - v[:, 0].min()
+        v = v * min(1, t["wide"] / max(wide, 0.01)) + [0, t["y"], -0.02]
+        draw.place("sign" + str(k), (v, f, c), "SmoothPlastic", r, at)
+        glow = bpy.data.objects["sign" + str(k)].data
+        glow.materials.clear()
+        glow.materials.append(flat())
+    for k, c in enumerate(s["people"]):
+        player(c, False, ((70, 86, 120), (176, 70, 84), (88, 140, 86), (196, 150, 60))[k % 4], "me" if k == 0 else "friend%d" % k)
+    draw.light("SUN", (20, 60, 30), (120, 150, 210), 0.14, aim_at=(0, 0, 0))
+    for x, z, turn in l["lamps"]:
+        p = np.array([x, 14.6, z]) + rot(0, turn, 0) @ np.array([0, 0, -3.2])
+        draw.light("SPOT", p, (255, 196, 120), 16000, 0.5, p - [0, 10, 0], 120, 0.8)
+    for g in s["glows"]:
+        draw.light("POINT", g["at"], g["color"], 1200, 1)
+    for at, c, power in (((-102, 18, 0), (150, 240, 225), 3500), ((-106, 25, 0), (255, 120, 90), 2600), ((-174, 7, -5), (255, 200, 120), 1400), ((l["drinks"][0] - 4, 5, l["drinks"][1]), (190, 220, 240), 700), ((-154, 11, -27), (255, 214, 150), 1200)):
+        draw.light("POINT", at, c, power, 1)
+    draw.fog(0.0045, (150, 180, 200), (-230, -4, -90), (130, 70, 90))
+    r, eye = frame(s["camera"])
+    w, h = s["view"]
+    fov = np.degrees(2 * np.arctan(np.tan(np.radians(s["fov"]) / 2) * w / h))
+    big = 1 if "small" in sys.argv else 2
+    draw.shoot(path, eye, eye - r[:, 2] * 10, fov, (w * big, h * big), 12, (9, 14, 26), 0.5, 0.9, up=r[:, 1])
+    glass(path, s["screen"], big)
+
+
+def flat():
+    """Letters that shine a little by themselves, like the signs in the game."""
+    mat = bpy.data.materials.get("flat")
+    if mat is None:
+        mat = draw.material("SmoothPlastic").copy()
+        mat.name = "flat"
+        nt = mat.node_tree
+        b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        nt.links.new(next(n for n in nt.nodes if n.type == "VERTEX_COLOR").outputs[0], b.inputs["Emission Color"])
+        b.inputs["Emission Strength"].default_value = 0.8
+    return mat
+
+
+def glass(path, things, big):
+    """Draws buttons and words over the picture."""
+    from PIL import Image, ImageDraw, ImageFont
+    picture = Image.open(path).convert("RGBA")
+    for t in things:
+        x, y, w, h = (k * big for k in t["at"])
+        layer = Image.new("RGBA", picture.size)
+        d = ImageDraw.Draw(layer)
+        if t["back"][3] > 0.01:
+            d.rounded_rectangle((x, y, x + w, y + h), 11 * big if t["round"] else 0, tuple(int(255 * k) for k in t["back"]))
+        if t["text"] and t["ink"][3] > 0.01:
+            font = ImageFont.truetype(park.FONT, max(6, int(t["big"] * big)))
+            while d.textlength(t["text"], font) > w and font.size > 7:
+                font = ImageFont.truetype(park.FONT, font.size - 1)
+            d.text((x + w / 2, y + h / 2), t["text"], fill=tuple(int(255 * k) for k in t["ink"]), font=font, anchor="mm")
+        picture = Image.alpha_composite(picture, layer)
+    picture.convert("RGB").save(path)
 
 
 def main():
@@ -157,6 +226,10 @@ def main():
     for view in wanted:
         began = time.time()
         draw.start()
+        if shots and shots[view].get("lobby"):
+            lot(shots[view], models, layout, os.path.join(folder, "shot_" + view + ".png"))
+            print(view, round(time.time() - began, 1), "s")
+            continue
         park_parts(models, layout, still=not shots)
         scenery(layout, shots[view]["eyes"] if shots else 1, shots[view].get("tunnel", False) if shots else True)
         if shots:

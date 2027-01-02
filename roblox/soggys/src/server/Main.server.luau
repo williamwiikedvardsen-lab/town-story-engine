@@ -1,4 +1,5 @@
--- Looks after the night and the players: their flashlight, hiding, getting caught, finding a way out and coming back.
+-- Every server is either the lobby or the park of one group (see Travel). In Studio one server is both.
+-- This looks after the night and the players: their flashlight, hiding, getting caught, finding a way out and coming back.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,8 +13,10 @@ local Nav = require(Shared.Nav)
 local Hunter = require(script.Parent.Hunter)
 local Croc = require(script.Parent.Croc)
 local Flock = require(script.Parent.Flock)
+local Lobby = require(script.Parent.Lobby)
 local Night = require(script.Parent.Night)
 local Saves = require(script.Parent.Saves)
+local Travel = require(script.Parent.Travel)
 
 local solids = workspace:WaitForChild("Solids")
 -- player -> { hidden = cabin number, safe = until when nobody hurts them, away = caught or out of the park, turn = counts up
@@ -321,7 +324,32 @@ local function giveTorch(character)
 	end
 end
 
+-- The first one here starts the night, as soon as the rest of the group has arrived.
+local waiting = false
+local function gather(player)
+	if night.running or waiting then
+		return
+	end
+	local party, since = Travel.party(player), os.clock()
+	waiting = true
+	while os.clock() - since < Config.Lobby.Gather do
+		local here = 0
+		for _ in state do
+			here += 1
+		end
+		if here >= party or here == 0 then
+			break
+		end
+		task.wait(0.2)
+	end
+	waiting = false
+	if not night.running and next(state) then
+		night:start()
+	end
+end
+
 local function joined(player)
+	player:SetAttribute("InPark", true)
 	local s = { look = 0, lookAt = 0, safe = os.clock() + Config.SafeSeconds, turn = 0, away = false, whole = not night.running, save = { ways = {}, best = 0 } }
 	state[player] = s
 	local function ready(character)
@@ -336,11 +364,12 @@ local function joined(player)
 		end
 	end
 	player.CharacterAdded:Connect(ready)
-	if not night.running then
-		night:start() -- the first one here
-	end
 	if player.Character then
 		ready(player.Character)
+	end
+	gather(player)
+	if night.running and s.turn == 0 then -- the night had already begun
+		startAgain(player)
 	end
 	local old, saves = Saves.load(player)
 	for way in old.ways do
@@ -349,22 +378,65 @@ local function joined(player)
 	s.save.best, s.saves = math.max(s.save.best, old.best), saves
 end
 
-Players.PlayerAdded:Connect(joined)
+-- In the lobby a sign shows each player how far they came.
+local function visiting(player)
+	local save = Saves.load(player)
+	local found, all = 0, 0
+	for name in Config.Ways do
+		all += 1
+		found += if save.ways[name] then 1 else 0
+	end
+	player:SetAttribute("Best", save.best)
+	player:SetAttribute("Found", found)
+	player:SetAttribute("Ways", all)
+end
+
+local function everybody(f)
+	Players.PlayerAdded:Connect(f)
+	for _, player in Players:GetPlayers() do
+		task.spawn(f, player)
+	end
+end
+
+if Travel.inPark() then
+	workspace:SetAttribute("Place", "Park")
+	workspace.Start.Enabled = true
+	workspace.Lobby:Destroy()
+	everybody(joined)
+	Remotes.Home.OnServerEvent:Connect(Travel.home)
+else
+	workspace:SetAttribute("Place", "Lobby")
+	everybody(visiting)
+	Lobby.open(function(group)
+		if Travel.works() then
+			return Travel.go(group)
+		end
+		workspace.Start.Enabled = true
+		for _, player in group do
+			if player.Parent then
+				player.RespawnLocation = workspace.Start
+				task.spawn(joined, player)
+			end
+		end
+		return true
+	end)
+end
+
 Players.PlayerRemoving:Connect(function(player)
 	local s = state[player]
+	if not s then
+		return -- they only were in the lobby
+	end
 	state[player] = nil
 	if next(state) == nil then
 		night:stop()
 	elseif everyoneAway() then
 		night:start()
 	end
-	if s and s.saves then
+	if s.saves then
 		Saves.save(player, s.save)
 	end
 end)
-for _, player in Players:GetPlayers() do
-	task.spawn(joined, player)
-end
 
 RunService.Heartbeat:Connect(function(dt)
 	dt = math.min(dt, 0.1)

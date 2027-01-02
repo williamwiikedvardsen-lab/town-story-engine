@@ -1,6 +1,7 @@
 -- Saves real moments from the game (where the camera, Soggy and you are), so art/night.py can draw them.
 -- Run: lune run tests/pictures <folder>         (shots.json: Soggy, Chomps and the wave pool)
 --      lune run tests/pictures <folder> river   (river.json: the penguins)
+--      lune run tests/pictures <folder> lobby   (lobby.json: the lobby, on a phone screen)
 
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
@@ -9,6 +10,9 @@ local roblox = require("@lune/roblox")
 local Vector3, CFrame = roblox.Vector3, roblox.CFrame
 
 local folder, which = require("@lune/process").args[1], require("@lune/process").args[2]
+if which == "lobby" then
+	fake.where = "lobby"
+end
 local workspace = fake.game:GetService("Workspace")
 local soggy = workspace.Soggy
 local me = fake.join("Tester", 1)
@@ -48,6 +52,105 @@ local function save(name, hideMe)
 		beam = numbers(workspace.MyBeam.CFrame), torch = workspace.MyBeam:GetChildren()[1].Enabled, glow = workspace.MyBeam:GetChildren()[3].Enabled,
 		eyes = workspace.ParkLooks.CrocEyes.Color.R, creek = scene ~= nil, tunnel = which == "river",
 	}
+end
+
+-- ---------- the lobby ----------
+if which == "lobby" then
+	local players = { me, fake.join("LunaPlays", 2), fake.join("Max", 3), fake.join("Kiwi", 4) }
+	me.DisplayName = "You"
+	local camera, remotes = fake.camera, fake.game:GetService("ReplicatedStorage").Remotes
+	camera.ViewportSize = roblox.Vector2.new(844, 390) -- a phone, held sideways
+	fake.server()
+	fake.client()
+	fake.run(4)
+	local UP, pads = Vector3.new(0, 3.2, 0), Layout.lobby.pads
+
+	-- where everything on the screen is, in pixels
+	local function screen()
+		local out = {}
+		local function walk(thing, x, y, w, h, scale)
+			for _, child in thing:GetChildren() do
+				if child:IsA("GuiObject") and child.Visible then
+					local own = child:FindFirstChildOfClass("UIScale")
+					local k = scale * (if own then own.Scale else 1)
+					local size, at, anchor = child.Size, child.Position, child.AnchorPoint
+					local cw, ch = (size.X.Scale * w / k * k + size.X.Offset * k), (size.Y.Scale * h + size.Y.Offset * k)
+					local cx, cy = x + at.X.Scale * w + at.X.Offset * scale - anchor.X * cw, y + at.Y.Scale * h + at.Y.Offset * scale - anchor.Y * ch
+					local text = (child:IsA("TextLabel") or child:IsA("TextButton")) and child.Text or ""
+					local c, tc = child.BackgroundColor3, if text ~= "" then child.TextColor3 else child.BackgroundColor3
+					table.insert(out, {
+						at = { cx, cy, cw, ch }, back = { c.R, c.G, c.B, 1 - child.BackgroundTransparency }, text = text, round = child:FindFirstChildOfClass("UICorner") ~= nil,
+						ink = { tc.R, tc.G, tc.B, if text ~= "" then 1 - child.TextTransparency else 0 }, big = if text ~= "" then child.TextSize * k else 0, z = child.ZIndex,
+						typed = text ~= "" and string.find(child.FontFace.Family, "SpecialElite") ~= nil,
+					})
+					walk(child, cx, cy, cw, ch, k)
+				end
+			end
+		end
+		for _, name in { "Screen", "LobbyMenu" } do
+			local gui = me.PlayerGui:FindFirstChild(name)
+			if gui then -- (drawn in the order they were made, like in Roblox)
+				walk(gui, 0, 0, camera.ViewportSize.X, camera.ViewportSize.Y, 1)
+			end
+		end
+				return out
+	end
+	local function picture(name, hideMe)
+		local parts, signs, people = {}, {}, {}
+		for _, part in workspace.LobbyLooks:GetChildren() do
+			if part:IsA("MeshPart") then
+				table.insert(parts, { name = part.Name, at = numbers(part.CFrame), size = { part.Size.X, part.Size.Y, part.Size.Z }, clear = part.Transparency, tint = { part.Color.R * 255, part.Color.G * 255, part.Color.B * 255 } })
+			else
+				for _, label in part.SurfaceGui:GetChildren() do
+					if label.Text ~= "" then
+						local c = label.TextColor3
+						table.insert(signs, { at = numbers(part.CFrame), y = (0.5 - label.Position.Y.Scale) * part.Size.Y, big = label.TextSize / part.SurfaceGui.PixelsPerStud, text = label.Text, color = { c.R * 255, c.G * 255, c.B * 255 }, wide = part.Size.X * 0.94, typed = string.find(label.FontFace.Family, "SpecialElite") ~= nil })
+					end
+				end
+			end
+		end
+		for i, player in players do
+			if not (hideMe and i == 1) then
+				table.insert(people, numbers(player.Character.HumanoidRootPart.CFrame))
+			end
+		end
+		local glows = {}
+		for i, at in pads do
+			local c = workspace.Lobby.Pads["Pad" .. i].Light.Color
+			table.insert(glows, { at = { at.X, at.Y + 2, at.Z }, color = { c.R * 255, c.G * 255, c.B * 255 } })
+		end
+		shots[name] = { lobby = true, parts = parts, signs = signs, people = people, glows = glows, screen = screen(), view = { 844, 390 }, camera = numbers(camera.CFrame), fov = camera.FieldOfView,
+			eyes = 0, water = workspace.Lobby.Pads.Pad1.Jets.Water.Enabled and 1 or 0 }
+	end
+	local function say(player, ...)
+		fake.fire(remotes.Pad, "OnServerEvent", player, ...)
+	end
+	for i, at in { Vector3.new(-157, 3.2, 3), pads[4] + UP, pads[6] + UP + Vector3.new(-1, 0, 2), pads[6] + UP + Vector3.new(1, 0, -2) } do
+		fake.place(players[i], at, Vector3.xAxis)
+	end
+	fake.run(1)
+	say(players[3], "open", 4, false)
+	say(players[2], "open", 2, true)
+	me.CameraMinZoomDistance = 12
+	fake.run(9)
+	picture("lot")
+	fake.place(me, pads[5] + UP, Vector3.new(1, 0, 0.25))
+	fake.run(1)
+	for _, b in me.PlayerGui.LobbyMenu.Panel:GetDescendants() do
+		if b:IsA("TextButton") and (b.Text == "4" or b.Text == "FRIENDS ONLY") then
+			fake.fire(b, "Activated")
+		end
+	end
+	fake.run(0.5)
+	picture("menu")
+	say(me, "open", 4, false)
+	fake.place(players[3], pads[5] + UP + Vector3.new(2.5, 0, -2), Vector3.xAxis)
+	fake.place(players[4], pads[5] + UP + Vector3.new(1.5, 0, 3), Vector3.xAxis)
+	fake.run(6)
+	picture("group")
+	fs.writeFile(folder .. "/lobby.json", serde.encode("json", shots))
+	print("saved, errors: " .. #fake.errors)
+	return
 end
 
 -- Only the player's side runs; here we move Soggy's invisible part by hand.

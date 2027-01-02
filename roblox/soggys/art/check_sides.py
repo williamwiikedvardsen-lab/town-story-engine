@@ -57,7 +57,7 @@ for name, m in models.items():
         if facing[outside].mean() < 0.97 or (~facing[~outside]).mean() < 0.97:
             bad.append(name)
         continue
-    if name in ("WaveDeck", "Ripple", "Wave", "EndBank", "RiverFloor", "RiverWater", "Iceberg"):  # seen from above
+    if name in ("WaveDeck", "Ripple", "Wave", "EndBank", "RiverFloor", "RiverWater", "Iceberg", "Lot"):  # seen from above
         up = (push[:, 1] > 0)[np.abs(push[:, 1]) > 0.5 * np.linalg.norm(push, axis=1)].mean()
         print("%s: faces up %.0f%%" % (name, 100 * up))
         if up < 0.97:

@@ -60,6 +60,30 @@ for name, box in {
 end
 add("SpawnLocation", "Start", workspace, { Size = Vector3.new(14, 0.2, 8), CFrame = CFrame.new(-77, 0.1, 0) * CFrame.Angles(0, math.rad(-90), 0), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, Duration = 0, Neutral = true })
 
+workspace.Start.Enabled = false -- everybody begins in the lobby; the park's own server turns this on
+
+-- The lobby. Servers that only run the park throw all of this away.
+local lobby = add("Folder", "Lobby", workspace)
+local floors = add("Folder", "Solids", lobby)
+for _, s in layout.lobby.solids do
+	local part = ghost("Wall", floors, vector(s.size), CFrame.new(vector(s.at)) * CFrame.Angles(0, math.rad(s.turn), 0))
+	part.CanCollide, part.CanQuery = true, true
+end
+local start = layout.lobby.start
+add("SpawnLocation", "LobbyStart", lobby, { Size = Vector3.new(14, 0.2, 26), CFrame = CFrame.new(start[1], 0.1, start[2]) * CFrame.Angles(0, math.rad(-90), 0), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, Duration = 0, Neutral = true })
+local pads = add("Folder", "Pads", lobby)
+for i, p in layout.lobby.pads do
+	local pad = ghost("Pad" .. i, pads, Vector3.new(1, 1, 1), CFrame.new(p[1], 0.5, p[2]))
+	pad:SetAttribute("State", "Free")
+	add("PointLight", "Light", pad, { Range = 15, Brightness = 1.4, Color = Color3.fromRGB(120, 220, 255) })
+	local jets = ghost("Jets", pad, Vector3.new(layout.lobby.size * 2 - 1, 0.2, layout.lobby.size * 2 - 1), CFrame.new(p[1], 0.5, p[2]))
+	add("ParticleEmitter", "Water", jets, {
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Enabled = false, Rate = 130, Lifetime = NumberRange.new(0.5, 0.8), Speed = NumberRange.new(16, 21), SpreadAngle = roblox.Vector2.new(3, 3),
+		Shape = Enum.ParticleEmitterShape.Cylinder, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface, ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward, EmissionDirection = Enum.NormalId.Top,
+		Acceleration = Vector3.new(0, -55, 0), Size = NumberSequence.new(0.5, 0.9), Color = ColorSequence.new(Color3.fromRGB(190, 225, 235)), Transparency = NumberSequence.new(0.35, 1), LightInfluence = 0.8,
+	})
+end
+
 -- Soggy: only his place. The client draws the rest.
 local soggy = ghost("Soggy", workspace, Vector3.one, CFrame.new(-16, -2, 0) * CFrame.Angles(0, math.rad(90), 0))
 soggy:SetAttribute("State", "Statue")
@@ -89,15 +113,29 @@ end
 
 -- lights
 local lights = add("Folder", "Lights", workspace)
-for i, l in layout.lamps do
+local function lamp(i, l, parent, hour)
 	local at = CFrame.new(l[1], 0, l[2]) * CFrame.Angles(0, math.rad(l[3]), 0) * CFrame.new(0, 15, -3.2)
-	local post = ghost("Lamp" .. i, lights, Vector3.new(0.5, 0.5, 0.5), CFrame.new(at.Position))
+	local post = ghost("Lamp" .. i, parent, Vector3.new(0.5, 0.5, 0.5), CFrame.new(at.Position))
 	post:SetAttribute("Lamp", i)
-	post:SetAttribute("Hour", if l[2] < layout.gate[3] then 1 else 0) -- the lamps by the wave pool turn on at one o'clock
+	post:SetAttribute("Hour", hour)
 	add("SpotLight", "Light", post, { Face = Enum.NormalId.Bottom, Angle = 118, Range = 38, Brightness = 5, Color = Color3.fromRGB(255, 190, 112), Shadows = true })
 	local a = add("Attachment", "A", post, { CFrame = CFrame.new(0, -0.1, 0) })
 	local b = add("Attachment", "B", post, { CFrame = CFrame.new(0, -14, 0) })
 	add("Beam", "Cone", post, { Attachment0 = a, Attachment1 = b, Width0 = 1.8, Width1 = 17, FaceCamera = true, LightEmission = 1, LightInfluence = 0, Segments = 1, Color = ColorSequence.new(Color3.fromRGB(255, 196, 120)), Transparency = NumberSequence.new(0.84, 1) })
+end
+for i, l in layout.lamps do
+	lamp(i, l, lights, if l[2] < layout.gate[3] then 1 else 0) -- the lamps by the wave pool turn on at one o'clock
+end
+local outside = add("Folder", "Lights", lobby)
+for i, l in layout.lobby.lamps do
+	lamp(i, l, outside, 0)
+end
+for name, l in { -- where, how far, how bright, color
+	Sign = { Vector3.new(-102, 18, 0), 34, 2.2, { 150, 240, 225 } }, Head = { Vector3.new(-106, 25, 0), 26, 1.6, { 255, 120, 90 } }, Bus = { Vector3.new(-174, 7, -5), 24, 1.4, { 255, 200, 120 } },
+	Drinks = { Vector3.new(layout.lobby.drinks[1] - 4, 5, layout.lobby.drinks[2]), 16, 1.3, { 190, 220, 240 } }, Board = { Vector3.new(-154, 11, -27), 18, 1.5, { 255, 214, 150 } },
+} do
+	local spot = ghost(name, outside, Vector3.one, CFrame.new(l[1]))
+	add("PointLight", "Light", spot, { Range = l[2], Brightness = l[3], Color = Color3.fromRGB(l[4][1], l[4][2], l[4][3]) })
 end
 for name, s in { SignTop = { 31, { 80, 255, 225 }, 3.2 }, SignBottom = { 22, { 255, 80, 125 }, 2 } } do
 	local sign = ghost(name, lights, Vector3.one, CFrame.new(72, s[1], 31))
@@ -132,6 +170,8 @@ end
 mist("PoolMist", Vector3.new(74, 1, 46), Vector3.new(-4, -6.5, 0), 9, 13, 0.9)
 mist("DeckMist", Vector3.new(160, 1, 120), Vector3.new(-4, 1.5, -6), 9, 18, 0.94)
 mist("RiverMist", Vector3.new(86, 1, 60), Vector3.new(-26, 0.5, 98), 8, 11, 0.93)
+mist("LotMist", Vector3.new(80, 1, 100), Vector3.new(-140, 1.5, 0), 8, 16, 0.94)
+workspace.LotMist.Parent = lobby
 mist("BayMist", Vector3.new(80, 1, 76), Vector3.new(2, layout.wave.water + 1, -144), 9, 14, 0.91)
 local bubbles = ghost("Bubbles", workspace, Vector3.new(4, 0.2, 4), CFrame.new(0, -50, 0))
 add("ParticleEmitter", "Foam", bubbles, {
@@ -147,7 +187,7 @@ add("ParticleEmitter", "Drops", drops, {
 -- shared things
 local storage = game:GetService("ReplicatedStorage")
 local map = {}
-for _, key in { "path", "patrol", "cabins", "lamps", "joints", "places", "walk", "water", "pool", "tube", "top", "patrolWave", "gate", "wave", "river", "glows" } do
+for _, key in { "path", "patrol", "cabins", "lamps", "joints", "places", "walk", "water", "pool", "tube", "top", "patrolWave", "gate", "wave", "river", "glows", "lobby" } do
 	map[key] = layout[key]
 end
 local packed = serde.encode("json", map)
@@ -155,7 +195,7 @@ assert(#packed < 199000, "the map text is too long for one StringValue")
 add("StringValue", "Map", storage, { Value = packed })
 env.scripts("src/shared", add("Folder", "Shared", storage))
 local remotes = add("Folder", "Remotes", storage)
-for _, name in { "Torch", "Leave", "Look", "Caught", "Escaped" } do
+for _, name in { "Torch", "Leave", "Look", "Caught", "Escaped", "Pad", "Home" } do
 	add("RemoteEvent", name, remotes)
 end
 local folder = add("Folder", "Models", storage)
@@ -166,7 +206,7 @@ for name, m in models do
 	data:SetAttribute("Points", m.points)
 	data:SetAttribute("Triangles", m.triangles)
 	data:SetAttribute("Material", m.material)
-	for key, name in { joint = "Joint", who = "Who", copies = "Copies", held = "Held", moves = "Moves", floats = "Floats", ending = "Ending", clear = "Clear" } do
+	for key, name in { joint = "Joint", who = "Who", copies = "Copies", held = "Held", moves = "Moves", floats = "Floats", ending = "Ending", clear = "Clear", lobby = "Lobby" } do
 		if m[key] then
 			data:SetAttribute(name, m[key])
 		end

@@ -72,6 +72,40 @@ function Screen.open(seconds)
 	fade(small, seconds * 0.6, { TextTransparency = 1 })
 end
 
+-- The title picture again, for the next time something loads.
+function Screen.close()
+	cover.BackgroundTransparency, art.ImageTransparency, under.TextTransparency = 0, 0, 0
+	under.Position = UDim2.fromScale(0.5, 0.94)
+end
+
+-- A small button in the corner that brings you back to the lobby. You have to press it twice.
+function Screen.home(go)
+	local button = make("TextButton", gui, {
+		Position = UDim2.fromOffset(14, 66), Size = UDim2.fromOffset(92, 34), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.6, BorderSizePixel = 0,
+		Text = "lobby", TextSize = 15, TextColor3 = PAPER, TextTransparency = 0.35, FontFace = PLAIN,
+	})
+	make("UICorner", button, { CornerRadius = UDim.new(0, 8) })
+	local sure = false
+	button.Activated:Connect(function()
+		if sure then
+			if button.Text ~= "..." then
+				button.Text = "..."
+				go()
+				task.delay(15, function() -- still here? Then it did not work
+					sure, button.Text = false, "lobby"
+				end)
+			end
+			return
+		end
+		sure, button.Text = true, "sure?"
+		task.delay(3, function()
+			if button.Text == "sure?" then
+				sure, button.Text = false, "lobby"
+			end
+		end)
+	end)
+end
+
 -- Everything black, and nothing written on it.
 function Screen.black(seconds)
 	title.TextTransparency, under.TextTransparency, small.TextTransparency, art.ImageTransparency = 1, 1, 1, 1

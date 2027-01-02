@@ -64,6 +64,16 @@ function Layout.door(at, far)
 	return Vector3.new(door.mid, 0, door.z + far)
 end
 
+-- ---------- the lobby: the parking lot in front of the park ----------
+local l = map.lobby
+Layout.lobby = {
+	places = l.places, size = l.size, pads = {}, sign = l.sign, start = CFrame.new(l.start[1], 0, l.start[2]) * CFrame.Angles(0, math.rad(-90), 0),
+	board = CFrame.new(l.board[1], 0, l.board[2]) * CFrame.Angles(0, math.rad(l.board[3]), 0), head = { at = vector(l.head.at), scale = l.head.scale },
+}
+for i, p in l.pads do
+	Layout.lobby.pads[i] = Vector3.new(p[1], 0, p[2])
+end
+
 Layout.ending = Vector3.new(0, 901.3, 0) -- the creek outside the park, hidden high up in the sky
 
 function Layout.zone(at)

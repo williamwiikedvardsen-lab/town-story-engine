@@ -69,6 +69,16 @@ return {
 	-- The ways out of the park. Players have to find them by themselves, so the game never tells.
 	Ways = { Dawn = "you made it through the night", Drain = "down the drain" },
 
+	-- The pads in the lobby.
+	Lobby = {
+		Most = 5, -- players in one game
+		Wait = 30, -- seconds for others to join you...
+		Full = 4, -- ...but when the pad is full it goes this fast
+		Alone = 2,
+		Gather = 25, -- in the park: the night waits this long for the rest of the group
+		Walk = 16,
+	},
+
 	CatchSeconds = 1.9,
 	SafeSeconds = 8, -- after being caught, he leaves you alone for a moment
 

@@ -6,7 +6,10 @@ There are no tasks. The night is the game: it starts at midnight, and every hour
 If you get caught, the night starts over. With friends it only starts over when everybody is caught; until then you
 watch somebody else and come back after a while.
 
-Built so far: the big pool with **Soggy**, **Wave Bay** with **Chomps** (the gate opens by itself at 1 AM), and
+You begin in the lobby, the dark parking lot in front of the park. Step on a pad, choose how many players your game is
+for (1 to 5, or friends only), and the whole pad goes into a park of its own.
+
+Built so far: the lobby, the big pool with **Soggy**, **Wave Bay** with **Chomps** (the gate opens by itself at 1 AM), and
 **Penguin River** with **the Penguins** (the shutters roll up at 2 AM).
 
 ## Play it
@@ -14,6 +17,8 @@ Built so far: the big pool with **Soggy**, **Wave Bay** with **Chomps** (the gat
 1. Install **Roblox Studio** (free) from create.roblox.com and sign in.
 2. Open `SoggysSplashPark.rbxl` (double-click it).
 3. Press **F5** (or the blue Play button). The 3D models take a few seconds to load.
+4. Walk onto a pad and press **Play alone**. (In Studio the night then begins in the same place, because Studio can't
+   travel. In the real game every group gets its own copy of the park.)
 
 | key | what |
 |---|---|
@@ -26,6 +31,15 @@ Phones get buttons on the screen instead.
 
 If it says the models could not load: in Studio open **Game Settings > Security** and turn on
 **Allow Mesh / Image APIs**. You also need that switch when you publish the game.
+
+## How the lobby works
+
+- The first one on a pad chooses: 1, 2, 3, 4 or 5 players, and everyone or **friends only**.
+- Others step on the same pad to join. Too many players, or not a friend? Then the pad gently pushes you off.
+- It starts after 30 seconds, 4 seconds after the pad is full, or when the one who chose presses **Start now**.
+- Walk off the pad to leave. If the one who chose walks away, the next player on the pad may choose.
+- In the park, the night waits until the whole group has arrived.
+- The game must be **published** on Roblox for this. Then it works by itself, there is nothing to set up.
 
 ## How Soggy thinks
 
@@ -70,12 +84,14 @@ Easy numbers (speeds, how far he sees, sounds) are in `src/shared/Config.luau`.
 
 | path | what |
 |---|---|
-| `art/soggy.py`, `art/chomps.py`, `art/penguin.py`, `art/park.py`, `art/wave.py`, `art/river.py` | the 3D models, made with code (`art/kit.py` has the tools) |
+| `art/soggy.py`, `art/chomps.py`, `art/penguin.py`, `art/park.py`, `art/wave.py`, `art/river.py`, `art/lobby.py` | the 3D models, made with code (`art/kit.py` has the tools) |
 | `art/make_models.py` | makes `art/models.json` and `art/layout.json` (needs `pip install bpy numpy`) |
 | `art/thumbnail.png`, `art/icon.png` | the big picture and the small icon for the game's page on Roblox (made with ForgeGUI) |
 | `art/poster.py`, `art/pictures.py` | make the old posters and the title picture, and pack them for the game |
 | `art/check_sides.py` | makes sure no model is inside out |
 | `art/night.py` | draws pictures of the park, or of moments saved by `tests/pictures` |
+| `src/server/Lobby.luau`, `src/client/Lobby.luau` | the pads, and what you see in the lobby |
+| `src/server/Travel.luau` | brings a group to its own park, and back |
 | `src/server/Night.luau` | the clock: hours, waves and sunrise |
 | `src/server/Hunter.luau`, `src/server/Croc.luau`, `src/server/Flock.luau` | the brains of Soggy, Chomps and the Penguins |
 | `src/client/Duck.luau`, `src/client/Croc.luau`, `src/client/Flock.luau` | their animations (`Puppet.luau` moves the pieces) |
@@ -83,6 +99,6 @@ Easy numbers (speeds, how far he sees, sounds) are in `src/shared/Config.luau`.
 | `src/client/River.luau` | the shutters, the dark moments and the water in Penguin River |
 | `src/client/Ending.luau` | the little films when you get out |
 | `tools/build.luau` | packs everything into `SoggysSplashPark.rbxl` (`lune run tools/build`) |
-| `tests/` | plays the game in a pretend Roblox: `lune run tests/hunt`, `lune run tests/play you` (or `him`, `run`, `older`), `lune run tests/night clock` (or `swim`, `out`, `dawn`, `friends`), `lune run tests/penguins still` (or `walk`, `back`, `outside`, `scare`, `soggy`) |
+| `tests/` | plays the game in a pretend Roblox: `lune run tests/hunt`, `lune run tests/play you` (or `him`, `run`, `older`), `lune run tests/night clock` (or `swim`, `out`, `dawn`, `friends`), `lune run tests/penguins still` (or `walk`, `back`, `outside`, `scare`, `soggy`), `lune run tests/lobby pads` (or `friends`, `travel`, `arrive`, `screen`, `studio`) |
 
 `lune` is a free program that runs Roblox code outside Roblox: https://github.com/lune-org/lune

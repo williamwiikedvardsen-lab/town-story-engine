@@ -39,7 +39,12 @@ fake.server()
 fake.client()
 fake.run(9)
 if part == "you" then
-local data = fake.game:GetService("ReplicatedStorage").Models:GetChildren()
+local data = {}
+for _, model in fake.game:GetService("ReplicatedStorage").Models:GetChildren() do
+	if not model:GetAttribute("Lobby") then
+		table.insert(data, model)
+	end
+end
 local points = 0
 for _, mesh in fake.meshes do
 	points += #mesh.points
@@ -255,11 +260,14 @@ end
 end
 
 if part == "older" then
-	local points = 0
+	local points, park = 0, 0
+	for _, model in fake.game:GetService("ReplicatedStorage").Models:GetChildren() do
+		park += if model:GetAttribute("Lobby") then 0 else 1
+	end
 	for _, mesh in fake.meshes do
 		points += #mesh.points
 	end
-	check("all 3D models load in an older Roblox", #fake.meshes == #fake.game:GetService("ReplicatedStorage").Models:GetChildren(), #fake.meshes .. " models, " .. points .. " points")
+	check("all 3D models load in an older Roblox", #fake.meshes == park, #fake.meshes .. " models, " .. points .. " points")
 end
 
 print(if #fake.errors == 0 and good then "ALL GOOD" else "SOMETHING IS WRONG, errors: " .. #fake.errors)
