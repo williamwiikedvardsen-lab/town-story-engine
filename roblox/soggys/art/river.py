@@ -232,8 +232,8 @@ def portal():
     m = Mesh()
     m.box((half * 2 + 1.2, 4.6, 0.8), (0, y + 1.75, 0), weathered((34, 66, 104), SOOT, None, 1.1, 640), bevel=0.1, cell=1)
     models["RiverBoard"] = ("WoodPlanks", m, {"only_copies": True})
-    w = Mesh().text("PENGUIN", FONT, 2.0, 0.25, (0, y + 2.6, -0.5), (226, 226, 210), rot(0, 180, 0), offset=0.04, smooth=1)
-    w.text("RIVER", FONT, 2.0, 0.25, (0, y + 0.8, -0.5), (130, 206, 226), rot(0, 180, 0), offset=0.04, smooth=1)
+    w = Mesh().text("PENGUIN", FONT, 1.6, 0.25, (0, y + 2.45, -0.6), (226, 226, 210), rot(0, 180, 0), offset=0.04, smooth=1)
+    w.text("RIVER", FONT, 1.9, 0.25, (0, y + 0.75, -0.6), (130, 206, 226), rot(0, 180, 0), offset=0.04, smooth=1)
     models["RiverWords"] = ("SmoothPlastic", w, {"only_copies": True})
     top = y + 5.6
     p = Mesh()
