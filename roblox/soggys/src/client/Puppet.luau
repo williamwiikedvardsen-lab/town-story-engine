@@ -1,4 +1,4 @@
--- A mascot made of pieces that turn on joints. Used by Duck (Soggy) and Croc (Chomps).
+-- A mascot made of pieces that turn on joints. Used by Duck (Soggy), Croc (Chomps) and Flock (the penguins).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -10,7 +10,8 @@ Puppet.__index = Puppet
 local rad = math.rad
 
 -- who is the mascot's name. hear says how far away you can hear his sounds: { Step = 75 }
-function Puppet.new(who, meshes, hear)
+-- If there are many of them, each one has a number and gets copies of the pieces. without = { PieceName = true } leaves pieces out.
+function Puppet.new(who, meshes, hear, number, without)
 	local self = setmetatable({ joints = Layout.joints[who], order = {}, now = {}, pieces = {}, parts = {}, frames = {}, solved = {}, sounds = {} }, Puppet)
 	-- parents first
 	local placed, count = {}, 0
@@ -27,11 +28,14 @@ function Puppet.new(who, meshes, hear)
 		end
 	end
 	local folder = Instance.new("Folder")
-	folder.Name = who .. "Looks"
+	folder.Name = who .. (number or "") .. "Looks"
 	for _, data in ReplicatedStorage:WaitForChild("Models"):GetChildren() do
 		local mesh = meshes[data.Name]
-		if data:GetAttribute("Who") == who and mesh then
+		if data:GetAttribute("Who") == who and mesh and not (without and without[data.Name]) then
 			local joint = data:GetAttribute("Joint")
+			if number then
+				mesh = mesh:Clone()
+			end
 			mesh.Parent = folder
 			table.insert(self.pieces, { part = mesh, joint = joint, offset = CFrame.new(data:GetAttribute("Center") - self.joints[joint].at) })
 		end
@@ -49,6 +53,7 @@ function Puppet.new(who, meshes, hear)
 		self.sounds[name] = sound
 	end
 	folder.Parent = workspace
+	self.folder = folder
 	return self
 end
 

@@ -65,6 +65,17 @@ function Pose.Look(t, p, moving)
 	}
 end
 
+-- He is too tall for the tunnel, so he bends down and puts his face in the door.
+function Pose.Peek(t, _, _, since)
+	local down = math.min(1, since / 1.6)
+	down = down * down * (3 - 2 * down)
+	return {
+		Body = { -66 * down, 0, 4 * down, 0, -0.5 * down, 0.9 * down }, Head = { 62 * down, sin(t * 0.8) * 34 * down, (-38 + sin(t * 0.6) * 22) * down }, Jaw = { -12 * down - abs(shaky(t, 3, 4)) * 16, 0, 0 },
+		ArmL = { 78 * down, 0, -30 * down }, ArmR = { 74 * down, 0, 30 * down }, HandL = { 30 + sin(t * 2) * 8, 0, 0 }, HandR = { 30 + sin(t * 2.3) * 8, 0, 0 },
+		LegL = { 66 * down, 0, 0 }, LegR = { 66 * down, 0, 0 },
+	}
+end
+
 function Pose.Notice(t, _, _, since)
 	local open = math.min(1, since / 0.45)
 	return {
@@ -124,6 +135,11 @@ local function slap(fast)
 	end
 end
 
+-- Does he stand in front of the tunnel, looking in?
+local function atDoor()
+	return (Layout.door(shown.Position, -5) - shown.Position).Magnitude < 2.5 and shown.LookVector.Z > 0.8
+end
+
 -- Call every frame. `scare` puts him right in front of the camera instead of where the server says he is.
 function Duck.draw(dt, t, scare)
 	local state = root:GetAttribute("State") or "Statue"
@@ -146,7 +162,7 @@ function Duck.draw(dt, t, scare)
 	local moving = pace > 1
 	local kind = if scare then "Scare"
 		elseif state == "Patrol" then (if moving then "Walk" else "Stand")
-		elseif state == "Search" then "Look"
+		elseif state == "Search" then (if not moving and atDoor() then "Peek" else "Look")
 		elseif state == "Chase" then (if moving then "Chase" else "Notice")
 		else state
 	if kind ~= Duck.kind then

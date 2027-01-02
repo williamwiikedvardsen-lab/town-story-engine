@@ -41,10 +41,33 @@ Layout.wave = {
 	island = Vector3.new(w.island[1], w.water, w.island[2]), islandSize = w.island[3],
 	mouth = { x0 = w.mouth[1], x1 = w.mouth[2], z = w.mouth[3] }, ring = vector(w.ring),
 }
+
+-- ---------- Penguin River ----------
+local r = map.river
+local function standing(list)
+	local out = {}
+	for i, p in list do
+		out[i] = CFrame.new(p[1], 0, p[2]) * CFrame.Angles(0, math.rad(p[3]), 0)
+	end
+	return out
+end
+Layout.river = { doors = {}, high = r.doorHigh, statues = standing(r.statues), homes = standing(r.homes), patrol = vectors(r.patrol), water = r.water }
+for i, d in r.doors do
+	Layout.river.doors[i] = { x0 = d[1], x1 = d[2], z = d[3], mid = (d[1] + d[2]) / 2 }
+end
+Layout.glows = map.glows
+
+-- The spot in front of the closest tunnel door (far = -5) or behind it (far = 6).
+function Layout.door(at, far)
+	local a, b = Layout.river.doors[1], Layout.river.doors[2]
+	local door = if math.abs(at.X - a.mid) < math.abs(at.X - b.mid) then a else b
+	return Vector3.new(door.mid, 0, door.z + far)
+end
+
 Layout.ending = Vector3.new(0, 901.3, 0) -- the creek outside the park, hidden high up in the sky
 
 function Layout.zone(at)
-	return if at.Z < Layout.gate.z then "Wave" else "Park"
+	return if at.Z < Layout.gate.z then "Wave" elseif at.Z > Layout.river.doors[1].z then "Tunnel" else "Park"
 end
 
 -- Is this player in the water of the wave pool? (`at` is the middle of their body)

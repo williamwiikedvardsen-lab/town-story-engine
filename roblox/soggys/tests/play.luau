@@ -92,6 +92,10 @@ local function climb()
 	fake.run(90, trip.step, function() return trip.done or told("Caught") end)
 	return trip.done, fake.now - began
 end
+local senses = {}
+for _, sense in { "SeeDark", "SeeLight", "Feel", "Hear" } do -- Soggy leaves you alone until it is time to get caught
+	senses[sense], Config.Soggy[sense] = Config.Soggy[sense], 0
+end
 local up, took = climb()
 check("you can walk up the tower", up and fake.at(me).Y > 46, string.format("%.0f s", took))
 local function slide()
@@ -127,6 +131,9 @@ fake.place(me, Vector3.new(60, 47, -36)) -- up in the tower, where he does not s
 fake.run(90, nil, function() return state() == "Patrol" end)
 fake.run(0.2)
 check("Soggy is gone from the posters", fake.images[posters[1]] ~= before and fake.images[posters[8]] ~= before)
+for sense, far in senses do
+	Config.Soggy[sense] = far
+end
 if not told("Caught") then
 	fake.place(me, Nav.spots[Nav.nearest(soggy.CFrame.Position + soggy.CFrame.LookVector * 20)] + Vector3.new(0, 3, 0))
 end

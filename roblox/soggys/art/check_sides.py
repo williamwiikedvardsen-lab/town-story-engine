@@ -57,10 +57,23 @@ for name, m in models.items():
         if facing[outside].mean() < 0.97 or (~facing[~outside]).mean() < 0.97:
             bad.append(name)
         continue
-    if name in ("WaveDeck", "Ripple", "Wave", "EndBank"):  # seen from above
+    if name in ("WaveDeck", "Ripple", "Wave", "EndBank", "RiverFloor", "RiverWater", "Iceberg"):  # seen from above
         up = (push[:, 1] > 0)[np.abs(push[:, 1]) > 0.5 * np.linalg.norm(push, axis=1)].mean()
         print("%s: faces up %.0f%%" % (name, 100 * up))
         if up < 0.97:
+            bad.append(name)
+        continue
+    if name == "IglooDark":  # only its front is there
+        if (push[:, 2] > 0).any():
+            bad.append(name)
+        continue
+    if name == "RiverWalls":  # seen from inside the tunnel
+        floor = np.array(layout["walk"]).reshape(-1, 3)
+        floor = floor[floor[:, 2] > 60] + [0, 4, 0]
+        near = floor[np.argmin(((a[:, None] - floor[None]) ** 2).sum(2), 1)]
+        inward = ((near - a) * push).sum(1) > 0
+        print("%s: faces in %.0f%%" % (name, 100 * inward.mean()))
+        if inward.mean() < 0.93:
             bad.append(name)
         continue
     if name == "CrocThroat":  # seen from the inside
@@ -83,6 +96,22 @@ for name, m in models.items():
         elif name == "Deck" and (push[:, 1] < 0).any():
             bad.append(name)
         continue
+    if name == "Icicles":  # open at the top, where you can't see it
+        group = pieces(v, f)
+        middle = np.stack([a[group == g].mean(0) for g in group])
+        if (((a + b + c) / 3 - middle) * push)[:, [0, 2]].sum(1).mean() < 0:
+            bad.append(name)
+        continue
+    if name in ("PenguinFace", "PenguinJaw"):  # the hollow inside of the beak is a sheet of its own
+        red = (push[:, 1] < 0) if name == "PenguinFace" else (push[:, 1] > 0)
+        sheet = pieces(v, f)
+        hollow = [g for g in np.unique(sheet) if (sheet == g).sum() == 144]
+        assert len(hollow) >= 1
+        inner = min(hollow, key=lambda g: red[sheet == g].mean() < 0.5)
+        if red[sheet == inner].mean() < 0.9:
+            bad.append(name)
+        keep = sheet != inner
+        f, a, b, c = f[keep], a[keep], b[keep], c[keep]
     # closed shapes: turned inside out if their volume is below zero
     group = pieces(v, f)
     wrong = total = 0

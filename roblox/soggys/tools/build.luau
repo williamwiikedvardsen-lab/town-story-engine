@@ -45,11 +45,15 @@ for _, s in layout.solids do
 	local part = ghost(s.kind, kinds[s.kind], vector(s.size), CFrame.new(vector(s.at)) * CFrame.Angles(0, math.rad(s.turn[2]), 0) * CFrame.Angles(math.rad(s.turn[1]), 0, 0))
 	part.CanCollide, part.CanQuery = true, true
 end
--- two more that the game can switch off: the gate to the wave pool, and the grate in the crocodile's mouth
-local gate, mouth = layout.gate, layout.wave.mouth
+-- some more that the game can switch off: the gate to the wave pool, the grate in the crocodile's mouth, and the shutters of the tunnel
+local gate, mouth, doors = layout.gate, layout.wave.mouth, layout.river.doors
+local function shutter(door)
+	return { Vector3.new(door[2] - door[1], layout.river.doorHigh, 1), Vector3.new((door[1] + door[2]) / 2, layout.river.doorHigh / 2, door[3]) }
+end
 for name, box in {
 	GateSolid = { Vector3.new(gate[2] - gate[1], 11.5, 1), Vector3.new((gate[1] + gate[2]) / 2, 5.75, gate[3]) },
 	GrateSolid = { Vector3.new(mouth[2] - mouth[1], 20, 1), Vector3.new((mouth[1] + mouth[2]) / 2, -4, mouth[3] + 0.5) },
+	ShutterEast = shutter(doors[1]), ShutterWest = shutter(doors[2]),
 } do
 	local part = ghost(name, kinds.Wall, box[1], CFrame.new(box[2]))
 	part.CanCollide, part.CanQuery = true, true
@@ -67,6 +71,12 @@ chomps:SetAttribute("State", "Sleep")
 chomps:SetAttribute("Target", 0)
 local ring = ghost("RingSpot", workspace, Vector3.one, CFrame.new(vector(layout.wave.ring) + Vector3.new(0, 2.6, 1)))
 add("ProximityPrompt", "RingPrompt", ring, { ActionText = "Take", ObjectText = "", HoldDuration = 0.25, MaxActivationDistance = 8, RequiresLineOfSight = false, KeyboardKeyCode = Enum.KeyCode.E })
+
+-- The penguins
+local penguins = add("Folder", "Penguins", workspace)
+for i, home in layout.river.homes do
+	ghost("Penguin" .. i, penguins, Vector3.one, CFrame.new(home[1], 0, home[2]) * CFrame.Angles(0, math.rad(home[3]), 0))
+end
 
 -- cabins to hide in
 local hides = add("Folder", "Hides", workspace)
@@ -102,6 +112,13 @@ for name, l in {
 	add("PointLight", "Light", spot, { Range = l[2], Brightness = l[3], Color = Color3.fromRGB(255, 214, 150) })
 end
 
+for i, l in layout.glows do -- the old show lights in the tunnel
+	local spot = ghost("Glow" .. i, lights, Vector3.one, CFrame.new(vector(l.at) - Vector3.new(0, 0.6, 0)))
+	spot:SetAttribute("Hour", 2)
+	spot:SetAttribute("Tunnel", true)
+	add("PointLight", "Light", spot, { Range = l.range, Brightness = l.bright, Color = Color3.fromRGB(l.color[1], l.color[2], l.color[3]) })
+end
+
 -- low mist in the pool and drifting fog on the deck
 local function mist(name, size, at, rate, big, clear)
 	local part = ghost(name, workspace, size, CFrame.new(at))
@@ -114,6 +131,7 @@ local function mist(name, size, at, rate, big, clear)
 end
 mist("PoolMist", Vector3.new(74, 1, 46), Vector3.new(-4, -6.5, 0), 9, 13, 0.9)
 mist("DeckMist", Vector3.new(160, 1, 120), Vector3.new(-4, 1.5, -6), 9, 18, 0.94)
+mist("RiverMist", Vector3.new(86, 1, 60), Vector3.new(-26, 0.5, 98), 8, 11, 0.93)
 mist("BayMist", Vector3.new(80, 1, 76), Vector3.new(2, layout.wave.water + 1, -144), 9, 14, 0.91)
 local bubbles = ghost("Bubbles", workspace, Vector3.new(4, 0.2, 4), CFrame.new(0, -50, 0))
 add("ParticleEmitter", "Foam", bubbles, {
@@ -129,7 +147,7 @@ add("ParticleEmitter", "Drops", drops, {
 -- shared things
 local storage = game:GetService("ReplicatedStorage")
 local map = {}
-for _, key in { "path", "patrol", "cabins", "lamps", "joints", "places", "walk", "water", "pool", "tube", "top", "patrolWave", "gate", "wave" } do
+for _, key in { "path", "patrol", "cabins", "lamps", "joints", "places", "walk", "water", "pool", "tube", "top", "patrolWave", "gate", "wave", "river", "glows" } do
 	map[key] = layout[key]
 end
 local packed = serde.encode("json", map)
@@ -137,7 +155,7 @@ assert(#packed < 199000, "the map text is too long for one StringValue")
 add("StringValue", "Map", storage, { Value = packed })
 env.scripts("src/shared", add("Folder", "Shared", storage))
 local remotes = add("Folder", "Remotes", storage)
-for _, name in { "Torch", "Leave", "Caught", "Escaped" } do
+for _, name in { "Torch", "Leave", "Look", "Caught", "Escaped" } do
 	add("RemoteEvent", name, remotes)
 end
 local folder = add("Folder", "Models", storage)
@@ -148,7 +166,7 @@ for name, m in models do
 	data:SetAttribute("Points", m.points)
 	data:SetAttribute("Triangles", m.triangles)
 	data:SetAttribute("Material", m.material)
-	for key, name in { joint = "Joint", who = "Who", copies = "Copies", held = "Held", moves = "Moves", floats = "Floats", ending = "Ending" } do
+	for key, name in { joint = "Joint", who = "Who", copies = "Copies", held = "Held", moves = "Moves", floats = "Floats", ending = "Ending", clear = "Clear" } do
 		if m[key] then
 			data:SetAttribute(name, m[key])
 		end

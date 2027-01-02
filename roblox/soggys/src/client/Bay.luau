@@ -67,13 +67,14 @@ function Bay.start(all, parent)
 	end
 end
 
-local function ripple(at, size)
+local function ripple(at, size, height)
 	local r = rings[nextRing]
 	if r then
-		r.born, r.at, r.big = os.clock(), Vector3.new(at.X, pool.water + 0.08, at.Z), size
+		r.born, r.at, r.big = os.clock(), Vector3.new(at.X, (height or pool.water) + 0.08, at.Z), size
 	end
 	nextRing = nextRing % #rings + 1
 end
+Bay.ripple = ripple
 
 local function smooth(x)
 	x = math.clamp(x, 0, 1)

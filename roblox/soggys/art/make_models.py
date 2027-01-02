@@ -16,6 +16,8 @@ import numpy as np  # noqa: E402
 import chomps  # noqa: E402
 import draw  # noqa: E402
 import park  # noqa: E402
+import penguin  # noqa: E402
+import river  # noqa: E402
 import soggy  # noqa: E402
 import wave  # noqa: E402
 from kit import rot  # noqa: E402
@@ -60,7 +62,7 @@ def pack(v, f, c):
 def main():
     draw.start()
     models, places, solids = park.build()
-    mascots = {"Soggy": soggy.build(), "Chomps": chomps.build()}
+    mascots = {"Soggy": soggy.build(), "Chomps": chomps.build(), "Penguin": penguin.build()}
 
     objects, arrays = {}, {}
     for name, (mat, mesh, opts) in models.items():
@@ -99,6 +101,8 @@ def main():
             out[name].update(material=mat, **{k: True for k in ("held", "moves", "floats", "ending") if opts.get(k)})
             if opts.get("only_copies"):
                 out[name]["copies"] = True
+            if opts.get("clear"):
+                out[name]["clear"] = opts["clear"]  # how see-through it is
     with open(os.path.join(HERE, "models.json"), "w") as file:
         json.dump(out, file)
     layout = {
@@ -107,8 +111,10 @@ def main():
         "bounds": [park.WEST, park.EAST, park.NORTH, park.SOUTH],
         "gate": [*park.GATE, park.NORTH],
         "wave": {"x": [wave.X0, wave.X1], "z": [park.FAR, wave.BEACH], "deep": wave.DEEP, "bottom": wave.BOTTOM, "water": wave.WATER, "island": wave.ISLAND, "mouth": wave.MOUTH, "ring": wave.RING},
+        "river": {"doors": [[*d, park.SOUTH] for d in park.DOORS], "doorHigh": park.DOOR_HIGH, "statues": river.STATUES, "homes": river.HOMES, "patrol": river.PATROL, "water": river.WATER},
+        "glows": [{"at": list(l[:3]), "color": l[3], "range": l[4], "bright": l[5]} for l in river.LIGHTS],
         "walk": [n for spot in park.walkable((-76, 0, 0)) for n in spot],
-        "joints": {who: {k: {"parent": p, "at": list(at)} for k, (p, at) in m.JOINTS.items()} for who, m in (("Soggy", soggy), ("Chomps", chomps))},
+        "joints": {who: {k: {"parent": p, "at": list(at)} for k, (p, at) in m.JOINTS.items()} for who, m in (("Soggy", soggy), ("Chomps", chomps), ("Penguin", penguin))},
     }
     with open(os.path.join(HERE, "layout.json"), "w") as file:
         json.dump(layout, file, default=float)

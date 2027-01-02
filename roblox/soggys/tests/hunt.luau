@@ -19,19 +19,23 @@ local function feet() return soggy.CFrame.Position end
 
 -- paths
 Nav.gate(true)
+Nav.tunnel(true)
 local clock, longest, missing = os.clock(), 0, 0
 for i = 1, 60 do
 	local a, b = Nav.spots[(i * 977) % #Nav.spots + 1], Nav.spots[(i * 3331) % #Nav.spots + 1]
 	local from = os.clock()
-	local way = Nav.path(a, b)
+	local way = Nav.path(a, b, true)
 	longest = math.max(longest, os.clock() - from)
 	if #way == 0 or (way[#way] - b).Magnitude > 0.1 then
 		missing += 1
 	end
 end
-check("he can get from anywhere to anywhere", missing == 0, string.format("slowest path %.1f ms, average %.1f ms", longest * 1000, (os.clock() - clock) / 60 * 1000))
+check("everybody can get from anywhere to anywhere", missing == 0, string.format("slowest path %.1f ms, average %.1f ms", longest * 1000, (os.clock() - clock) / 60 * 1000))
 
+local hall = Layout.river.patrol[4]
+check("but Soggy does not fit into the tunnel", #Nav.path(Vector3.new(8, 0, 50), hall) == 0 and #Nav.path(Vector3.new(8, 0, 50), hall, true) > 0)
 Nav.gate(false)
+Nav.tunnel(false)
 
 -- the slide goes smoothly down, without jumps
 local jump, lowest = 0, math.huge

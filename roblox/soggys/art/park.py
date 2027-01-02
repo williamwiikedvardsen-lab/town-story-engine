@@ -15,6 +15,9 @@ WEST, EAST, NORTH, SOUTH = -92, 84, -76, 62
 POOL = (-46, 34, -26, 26)  # x0, x1, z0, z1
 WATER = -8.0
 FAR = -184  # how far north the wave pool goes
+DOORS = ((3.4, 12.6), (-66.6, -57.4))  # the two doors in the south wall, from x to x. They lead to Penguin River (art/river.py).
+DOOR_HIGH = 6.6  # too low for Soggy
+END = 146  # how far south Penguin River goes
 GATE = (-5, 9)  # the gate in the north wall, from x to x. It leads to the wave pool (art/wave.py).
 
 RUST, DARK_RUST = (122, 62, 34), (62, 36, 26)
@@ -161,9 +164,11 @@ def walls():
         return mix(c, MOSS, 0.7 * ramp(1.8 - v[:, 1] + fbm(v, 0.5, 3, 42), 0.6, 2))
 
     h = np.linspace(0, 13, 11)
-    xs, zs = np.linspace(WEST, EAST, 130), np.linspace(NORTH, SOUTH, 102)
-    v, f = grid(xs, h, lambda x, y: (x, y, SOUTH - 0.75))
-    m.add(v, f, paint)
+    zs = np.linspace(NORTH, SOUTH, 102)
+    (e0, e1), (w0, w1) = DOORS
+    for a, b, low in ((WEST, w0, 0), (w1, e0, 0), (e1, EAST, 0), (w0, w1, DOOR_HIGH), (e0, e1, DOOR_HIGH)):  # and the south wall has two doors
+        v, f = grid(np.linspace(a, b, max(3, int((b - a) / 1.4))), np.linspace(low, 13, 11 if low == 0 else 6), lambda x, y: (x, y, SOUTH - 0.75))
+        m.add(v, f, paint)
     for a, b, low in ((WEST, GATE[0], 0), (GATE[1], EAST, 0), (GATE[0], GATE[1], 11.5)):  # the north wall has a gate in it
         v, f = grid(np.linspace(a, b, max(3, int((b - a) / 1.4))), np.linspace(low, 13, 11 if low == 0 else 3), lambda x, y: (x, y, NORTH + 0.75))
         m.add(v, [q[::-1] for q in f], paint)
@@ -180,7 +185,8 @@ def walls():
     solid(WEST, GATE[0], 0, h, NORTH - 0.75, NORTH + 0.75)
     solid(GATE[1], EAST, 0, h, NORTH - 0.75, NORTH + 0.75)
     solid(GATE[0], GATE[1], 11.5, h, NORTH - 0.75, NORTH + 0.75)
-    solid(WEST, EAST, 0, h, SOUTH - 0.75, SOUTH + 3)
+    for a, b, low in ((WEST, w0, 0), (w1, e0, 0), (e1, EAST, 0), (w0, w1, DOOR_HIGH), (e0, e1, DOOR_HIGH)):
+        solid(a, b, low, h, SOUTH - 0.75, SOUTH + 1)
 
 
 # ---------- the big slide ----------
@@ -563,10 +569,12 @@ def props():
 LAMPS = [(-64, -24, 270), (-64, 24, 270), (-4, -33, 180), (-4, 33, 0), (42, 34, 20), (70, -36, 90),
          (-18, -86, 0), (-51, -124, 270), (54, -140, 90), (28, -88, 0)]  # the last four are by the wave pool
 CABINS = [(-44, 54.5, 0), (-34, 54.5, 0), (-24, 54.5, 0), (36, 54.5, 0), (46, 54.5, 0), (-28, -69, 180), (-18, -69, 180), (30, -69, 180),
-          (-58, -138, -90), (-58, -147, -90), (62, -108, 90), (62, -164, 90)]  # the last four are by the wave pool
+          (-58, -138, -90), (-58, -147, -90), (62, -108, 90), (62, -164, 90),  # these four are by the wave pool
+          (-31, 105.5, 180)]  # and this one is in the ice hall
 
 
 def build():
+    import river
     import wave
     pool()
     deck()
@@ -576,6 +584,7 @@ def build():
     signs()
     props()
     wave.build()
+    river.build()
     for x, z, turn in CABINS:
         places.append({"name": "Cabin", "at": [x, 0, z], "turn": turn})
         places.append({"name": "CabinDoor", "at": [x, 0, z], "turn": turn})
@@ -610,7 +619,7 @@ def columns(xs, zs, grow):
 
 def walkable(start, width=1.5, tall=7.5, step=1.9):
     """Every spot on a 2-stud grid where Soggy fits, as long as he can get there from the start."""
-    gx, gz = np.meshgrid(np.arange(WEST + 2, EAST, CELL, float), np.arange(FAR + 2, SOUTH, CELL, float), indexing="ij")
+    gx, gz = np.meshgrid(np.arange(WEST + 2, EAST, CELL, float), np.arange(FAR + 2, END, CELL, float), indexing="ij")
     xs, zs = gx.ravel(), gz.ravel()
     low, high = columns(xs, zs, 0)
     wide_low, wide_high = columns(xs, zs, width)
@@ -622,7 +631,8 @@ def walkable(start, width=1.5, tall=7.5, step=1.9):
             y = high[k, i]
             if zs[i] < NORTH and y < -6.2:
                 continue  # too deep for him in the wave pool
-            hit = (wide_high[:, i] > wide_low[:, i]) & (wide_low[:, i] < y + tall) & (wide_high[:, i] > y + step)
+            room = 5.9 if zs[i] > SOUTH - 4 else tall  # only penguins go into the tunnel
+            hit = (wide_high[:, i] > wide_low[:, i]) & (wide_low[:, i] < y + room) & (wide_high[:, i] > y + step)
             if not hit.any():
                 spots.setdefault((int(xs[i]), int(zs[i])), []).append(round(float(y), 2))
     for spot, ys in spots.items():  # where two floors overlap (stairs on a landing), only the top one counts

@@ -11,6 +11,7 @@ local Layout = require(Shared.Layout)
 local Nav = require(Shared.Nav)
 local Hunter = require(script.Parent.Hunter)
 local Croc = require(script.Parent.Croc)
+local Flock = require(script.Parent.Flock)
 local Night = require(script.Parent.Night)
 local Saves = require(script.Parent.Saves)
 
@@ -66,6 +67,7 @@ function world.people()
 				hidden = s.hidden and Layout.cabins[s.hidden],
 				torch = light and light.Enabled,
 				safe = os.clock() < s.safe,
+				look = if s.hidden or os.clock() - s.lookAt > 1 then 0 else s.look, -- which penguins they see
 			})
 		end
 	end
@@ -76,11 +78,16 @@ function world.clear(a, b)
 	return workspace:Raycast(a, b - a, look) == nil
 end
 
+-- The lights in the tunnel go out for a moment.
+function world.blink()
+	workspace:SetAttribute("Blink", workspace:GetServerTimeNow())
+end
+
 function world.blackout()
 	workspace:SetAttribute("Blackout", workspace:GetServerTimeNow())
 end
 
-local night, soggy, chomps
+local night, soggy, chomps, flock
 
 local function place(player, at)
 	local part = body(player)
@@ -179,6 +186,7 @@ end
 
 soggy = Hunter.new(workspace:WaitForChild("Soggy"), world, Random.new())
 chomps = Croc.new(workspace:WaitForChild("Chomps"), world, Random.new())
+flock = Flock.new(workspace:WaitForChild("Penguins"), world, Random.new())
 
 -- ---------- the night ----------
 local function solid(name, on)
@@ -190,9 +198,13 @@ night = Night.new({
 	midnight = function()
 		solid("GateSolid", true)
 		solid("GrateSolid", true)
+		solid("ShutterEast", true)
+		solid("ShutterWest", true)
 		Nav.gate(false)
+		Nav.tunnel(false)
 		soggy:reset()
 		chomps:reset()
+		flock:reset()
 		for player, s in state do
 			s.whole = true
 			startAgain(player)
@@ -203,6 +215,10 @@ night = Night.new({
 		if hour == 1 then
 			solid("GateSolid", false)
 			Nav.gate(true)
+		elseif hour == 2 then
+			solid("ShutterEast", false)
+			solid("ShutterWest", false)
+			Nav.tunnel(true)
 		end
 	end,
 	waves = function(on)
@@ -215,6 +231,7 @@ night = Night.new({
 		end
 		soggy:reset() -- in daylight he is only a statue
 		chomps:reset()
+		flock:reset()
 		task.delay(Config.Night.EndingSeconds + 0.5, function()
 			if night.running and night.over then
 				night:start() -- somebody joined just now, or was not here: the next night begins anyway
@@ -283,6 +300,14 @@ Remotes.Torch.OnServerEvent:Connect(function(player, on)
 	end
 end)
 
+-- Every player's computer tells which penguins are on the screen: 1 is the first, 2 the second, 4 the third... added together.
+Remotes.Look.OnServerEvent:Connect(function(player, look)
+	local s = state[player]
+	if s and type(look) == "number" and look >= 0 and look < 32 and look % 1 == 0 then
+		s.look, s.lookAt = look, os.clock()
+	end
+end)
+
 -- ---------- joining ----------
 local function giveTorch(character)
 	local humanoid = character:WaitForChild("Humanoid", 10)
@@ -297,7 +322,7 @@ local function giveTorch(character)
 end
 
 local function joined(player)
-	local s = { safe = os.clock() + Config.SafeSeconds, turn = 0, away = false, whole = not night.running, save = { ways = {}, best = 0 } }
+	local s = { look = 0, lookAt = 0, safe = os.clock() + Config.SafeSeconds, turn = 0, away = false, whole = not night.running, save = { ways = {}, best = 0 } }
 	state[player] = s
 	local function ready(character)
 		if state[player] == s then
@@ -347,6 +372,7 @@ RunService.Heartbeat:Connect(function(dt)
 	if night.running and not night.over then
 		soggy:update(dt)
 		chomps:update(dt)
+		flock:update(dt, night:time())
 		drain()
 	end
 end)

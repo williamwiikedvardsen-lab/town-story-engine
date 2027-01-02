@@ -20,7 +20,7 @@ local function sound(name, looped)
 	return s
 end
 
--- bulbs[i] belongs to lamp i. sign is the two glowing words.
+-- bulbs[i] belongs to lamp i. words: the glowing thing that belongs to another light, by the name of that light.
 function Mood.start(bulbs, words)
 	for i, post in workspace:WaitForChild("Lights"):GetChildren() do
 		local number, hour = post:GetAttribute("Lamp"), post:GetAttribute("Hour") or 0
@@ -29,13 +29,13 @@ function Mood.start(bulbs, words)
 			table.insert(lamps, { light = post.Light, cone = post.Cone, at = post.Position, bulb = bulb, warm = bulb and bulb.Color, seed = number * 13.7, tired = number % 3 == 2, power = post.Light.Brightness, hour = hour })
 		else
 			local mesh = words[post.Name]
-			table.insert(signs, { light = post.Light, mesh = mesh, color = mesh and mesh.Color, seed = #signs * 31.3, power = post.Light.Brightness, hour = hour })
+			table.insert(signs, { light = post.Light, mesh = mesh, color = mesh and mesh.Color, seed = #signs * 31.3, power = post.Light.Brightness, hour = hour, tunnel = post:GetAttribute("Tunnel") })
 		end
 	end
-	for _, name in { "Night", "Chase", "Rush", "Surf", "Free" } do
+	for _, name in { "Night", "Chase", "Rush", "Surf", "Cave", "Free" } do
 		sound(name, true)
 	end
-	for _, name in { "Scream", "Splash", "Click", "Thud", "Bell" } do
+	for _, name in { "Scream", "Splash", "Click", "Thud", "Bell", "Wade", "Rattle" } do
 		sound(name, false)
 	end
 	sounds.Night.Volume = Config.Sounds.Night[2]
@@ -75,7 +75,7 @@ end
 
 local OFF = Color3.fromRGB(34, 32, 30)
 
--- threat (0 to 1) is how close something else than Soggy is. loud = { Rush = 0, Surf = 0, Free = 0 } (0 to 1).
+-- threat (0 to 1) is how close something else than Soggy is. loud = { Rush = 0, Surf = 0, Cave = 0, Free = 0 } (0 to 1).
 function Mood.update(dt, t, duckAt, hereAt, chased, threat, loud)
 	local out = workspace:GetAttribute("Blackout")
 	local since = out and workspace:GetServerTimeNow() - out
@@ -102,7 +102,10 @@ function Mood.update(dt, t, duckAt, hereAt, chased, threat, loud)
 		end
 	end
 	for i, sign in signs do
-		local x = level(t, sign.seed, sign.mesh ~= nil and i == 2) * power * awake(sign.hour, sign.seed, t)
+		local x = level(t, sign.seed, sign.mesh ~= nil and i % 3 == 2) * power * awake(sign.hour, sign.seed, t)
+		if sign.tunnel and Mood.tunnelDark then
+			x = 0
+		end
 		sign.light.Brightness = sign.power * x
 		if sign.mesh then
 			sign.mesh.Color = OFF:Lerp(sign.color, x)

@@ -7,7 +7,7 @@ return {
 		EndingSeconds = 12,
 	},
 
-	Player = { Walk = 12, Run = 22, Swim = 9, SwimFast = 12, RunSeconds = 5, RestSeconds = 7 },
+	Player = { Walk = 12, Run = 22, Swim = 9, SwimFast = 12, Wade = 0.7, RunSeconds = 5, RestSeconds = 7 },
 
 	Soggy = {
 		Walk = 7.5,
@@ -43,6 +43,26 @@ return {
 		Rest = 3.5, -- seconds after a miss
 	},
 
+	-- Five of them. They only move while nobody looks at them.
+	Penguins = {
+		WakeHour = 2,
+		Out = { 2.5, 3, 3.5, 4, 4.5 }, -- the time from which each of them also leaves the tunnel
+		Walk = 15,
+		PerHour = 0.8,
+		Near = 15, -- this close they start to sneak...
+		Creep = 6, -- ...this fast...
+		Follow = 0.4, -- ...plus this much for every stud per second you walk
+		Brave = 6, -- if nobody looks for some seconds, they get braver: up to this much faster
+		Notice = 60,
+		Most = 2, -- so many come for one player at two o'clock, and one more every hour. The others only watch.
+		Watch = 17,
+		Reach = 3.3,
+		Pause = 0.4, -- after you look away they wait this long...
+		Hesitate = 0.5, -- ...or up to this much longer
+		BlinkEvery = { 13, 21 }, -- seconds until the lights in the tunnel go out for a moment
+		BlinkSeconds = 0.7,
+	},
+
 	-- The wave machine, halfway through every hour (from one o'clock). Nobody can feel anything in these waves.
 	Waves = { At = 0.5, Seconds = 26, Every = 3.6, Speed = 17, Push = 9, Warning = 4 },
 
@@ -64,6 +84,9 @@ return {
 		Thud = { "rbxasset://sounds/bass.wav", 0.6 },
 		Bell = { "rbxasset://sounds/electronicpingshort.wav", 1 }, -- played very slowly it sounds like a big old bell
 		Surf = { "rbxassetid://76350635489391", 0.7 },
+		Cave = { "rbxassetid://9125351901", 0.5 },
+		Wade = { "rbxasset://sounds/impact_water.mp3", 0.16 },
+		Rattle = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.8 },
 		Free = { "rbxassetid://99445078556609", 0.7 },
 	},
 }

@@ -91,7 +91,7 @@ end
 -- Cuts to black and says who got you, and what time it was.
 function Screen.caught(who, now, best)
 	cover.BackgroundTransparency, art.ImageTransparency = 0, 1
-	tell(if who == "Drain" then "THE DRAIN GOT YOU" else string.upper(who) .. " GOT YOU", "at " .. now, if best then "your best: " .. best else "")
+	tell((if who == "Drain" or who == "Penguins" then "THE " else "") .. string.upper(who) .. " GOT YOU", "at " .. now, if best then "your best: " .. best else "")
 end
 
 function Screen.escaped(how, found, all, new)

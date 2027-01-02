@@ -1,5 +1,5 @@
 --!native
--- Finds the way for Soggy. Uses a grid of spots he fits in, made together with the map.
+-- Finds the way for Soggy and the penguins. Uses a grid of spots they fit in, made together with the map.
 
 local Layout = require(script.Parent.Layout)
 
@@ -60,6 +60,19 @@ function Nav.gate(open)
 	shut = not open
 end
 
+-- The doors of the tunnel: too low for Soggy, and closed for everybody until two o'clock.
+local low, closed = {}, true
+for spot, p in spots do
+	for _, door in Layout.river.doors do
+		if math.abs(p.Z - door.z) < 3 and p.X > door.x0 - 1 and p.X < door.x1 + 1 then
+			low[spot] = true
+		end
+	end
+end
+function Nav.tunnel(open)
+	closed = not open
+end
+
 -- The closest spot to a place. Being on the wrong floor counts a lot.
 function Nav.nearest(at)
 	local cx, cz = math.round(at.X / CELL) * CELL, math.round(at.Z / CELL) * CELL
@@ -106,13 +119,14 @@ function Nav.straight(a, b)
 	return true
 end
 
--- The way from one place to another, as a list of points. Uses A*, which always tries the most promising spot first.
-function Nav.path(from, to)
+-- The way from one place to another, as a list of points. small = fits through the low doors. Uses A*, which always tries the most promising spot first.
+function Nav.path(from, to, small)
 	local start, goal = Nav.nearest(from), Nav.nearest(to)
 	if not start or not goal then
 		return {}
 	end
 	local target = spots[goal]
+	local narrow = closed or not small
 	local heap, size = { start }, 1
 	local score, cost, came, done = { [start] = 0 }, { [start] = 0 }, {}, {}
 	while size > 0 do
@@ -142,7 +156,7 @@ function Nav.path(from, to)
 			done[now] = true
 			for _, link in links[now] do
 				local other, more = link[1], cost[now] + link[2]
-				if not done[other] and not (shut and doorway[other]) and more < (cost[other] or math.huge) then
+				if not done[other] and not (shut and doorway[other]) and not (narrow and low[other]) and more < (cost[other] or math.huge) then
 					cost[other], came[other] = more, now
 					score[other] = more + (spots[other] - target).Magnitude * 1.25 -- a bit greedy, which is much faster
 					size += 1

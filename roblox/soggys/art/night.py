@@ -1,7 +1,7 @@
 """Draws the finished park at night from a few places, using the same models the game uses.
 
 Run:  python art/night.py <picture folder> [view ...]
-  or, to draw real moments saved by `lune run tests/pictures`:  python art/night.py <picture folder> shots.json [moment ...]
+  or, to draw real moments saved by `lune run tests/pictures`:  python art/night.py <picture folder> shots.json [moment ...]  (river.json for the penguins)
 """
 import base64
 import json
@@ -36,13 +36,15 @@ VIEWS = {  # eye, looking at, width of view, flashlight, where Soggy is, his tur
 }
 
 
-def unpack(m):
+def unpack(m, tint=None):
     raw = base64.b64decode(m["data"])
     n, t = m["points"], m["triangles"]
     size, center = np.array(m["size"]), np.array(m["center"])
     v = np.frombuffer(raw[:n * 6], "<u2").reshape(n, 3) / 65535.0 * size + center - size / 2
     c = np.frombuffer(raw[n * 6:n * 9], np.uint8).reshape(n, 3)
     f = np.frombuffer(raw[n * 9:], "<u2").reshape(t, 3).astype(int)
+    if tint:  # the color of the part, on top of the painted colors
+        c = c * np.array(tint) / 255
     return v, f, c
 
 
@@ -72,12 +74,13 @@ def park_parts(models, layout, grate=0, door=0, still=True):
             continue
         elif m.get("copies"):
             for k, p in enumerate(q for q in layout["places"] if q["name"] == name):
-                draw.place(name + str(k), unpack(m), m["material"], rot(0, p["turn"], 0), p["at"])
+                tint = layout["glows"][k]["color"] if name == "IceLamp" else None
+                draw.place(name + str(k), unpack(m, tint), m["material"], rot(0, p["turn"], 0), p["at"])
         else:
-            draw.place(name, unpack(m), m["material"])
+            draw.place(name, unpack(m), see_through(m["material"], m.get("clear", 0)))
 
 
-def scenery(layout, eyes=1):
+def scenery(layout, eyes=1, tunnel=True):
     # shallow green water
     w = layout["wave"]
     mat = bpy.data.materials.new("water")
@@ -100,6 +103,8 @@ def scenery(layout, eyes=1):
     for x in (-6.4, 10.4):
         draw.light("POINT", (x, 22, w["z"][0] + 12), (255, 190, 60), 2600 * eyes, 3)
     draw.light("POINT", (layout["wave"]["ring"][0], 6.0, layout["wave"]["ring"][2] + 2), (255, 210, 140), 900, 0.4)
+    for g in layout["glows"] if tunnel else ():
+        draw.light("POINT", np.array(g["at"]) - [0, 0.8, 0], g["color"], 900 * g["bright"], 0.5)
     draw.fog(0.0045, (150, 180, 200), (-130, -14, -214), (130, 70, 100))
 
 
@@ -153,19 +158,19 @@ def main():
         began = time.time()
         draw.start()
         park_parts(models, layout, still=not shots)
-        scenery(layout, shots[view]["eyes"] if shots else 1)
+        scenery(layout, shots[view]["eyes"] if shots else 1, shots[view].get("tunnel", False) if shots else True)
         if shots:
             s = shots[view]
             for k, p in enumerate(s["parts"]):
                 r, at = frame(p["at"])
                 name = p["name"]
                 m = dict(models[name], center=[0, 0, 0], size=p["size"])
-                draw.place(name + str(k), unpack(m), see_through(m["material"], p["clear"]), r, at)
+                draw.place(name + str(k), unpack(m, p.get("tint")), see_through(m["material"], p["clear"]), r, at)
             if s["show"]:
                 player(s["me"], s["sit"])
             if s["torch"]:
                 r, at = frame(s["beam"])
-                torch(at, at - r[:, 2] * 20, 15000 if view in ("scare", "bite") else 26000)
+                torch(at, at - r[:, 2] * 20, 9000 if view in ("peck", "behind") else 15000 if view in ("scare", "bite") else 26000)
             if s["glow"]:
                 draw.light("POINT", frame(s["beam"])[1], (190, 225, 215), 1400, 0.4)
             r, eye = frame(s["camera"])

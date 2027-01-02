@@ -1,5 +1,6 @@
 -- Saves real moments from the game (where the camera, Soggy and you are), so art/night.py can draw them.
--- Run: lune run tests/pictures <folder>
+-- Run: lune run tests/pictures <folder>         (shots.json: Soggy, Chomps and the wave pool)
+--      lune run tests/pictures <folder> river   (river.json: the penguins)
 
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
@@ -7,7 +8,7 @@ local fake = require("./fake")
 local roblox = require("@lune/roblox")
 local Vector3, CFrame = roblox.Vector3, roblox.CFrame
 
-local folder = require("@lune/process").args[1]
+local folder, which = require("@lune/process").args[1], require("@lune/process").args[2]
 local workspace = fake.game:GetService("Workspace")
 local soggy = workspace.Soggy
 local me = fake.join("Tester", 1)
@@ -25,10 +26,14 @@ local function save(name, hideMe)
 		local data = models:FindFirstChild(part.Name)
 		if data and part.Transparency < 0.97 and (data:GetAttribute("Who") or data:GetAttribute("Moves") or data:GetAttribute("Floats")) then
 			local size = part.Size
-			table.insert(parts, { name = part.Name, at = numbers(part.CFrame), size = { size.X, size.Y, size.Z }, clear = part.Transparency })
+			table.insert(parts, { name = part.Name, at = numbers(part.CFrame), size = { size.X, size.Y, size.Z }, clear = part.Transparency, tint = { part.Color.R * 255, part.Color.G * 255, part.Color.B * 255 } })
 		end
 	end
-	for _, folder in { "SoggyLooks", "ChompsLooks", "ParkLooks", "EndingScene" } do
+	local folders = { "SoggyLooks", "ChompsLooks", "ParkLooks", "EndingScene" }
+	for i = 1, 5 + #Layout.river.statues do
+		table.insert(folders, "Penguin" .. (if i > 5 then i + 5 else i) .. "Looks")
+	end
+	for _, folder in folders do
 		if workspace:FindFirstChild(folder) then
 			for _, part in workspace[folder]:GetChildren() do
 				if part:IsA("BasePart") then
@@ -41,7 +46,7 @@ local function save(name, hideMe)
 	shots[name] = {
 		parts = parts, camera = numbers(fake.camera.CFrame), fov = fake.camera.FieldOfView, me = numbers(if scene then scene.You.HumanoidRootPart.CFrame else root.CFrame), sit = humanoid.Sit, show = not hideMe,
 		beam = numbers(workspace.MyBeam.CFrame), torch = workspace.MyBeam:GetChildren()[1].Enabled, glow = workspace.MyBeam:GetChildren()[3].Enabled,
-		eyes = workspace.ParkLooks.CrocEyes.Color.R, creek = scene ~= nil,
+		eyes = workspace.ParkLooks.CrocEyes.Color.R, creek = scene ~= nil, tunnel = which == "river",
 	}
 end
 
@@ -61,6 +66,77 @@ fake.fps = 30
 local function stand(at, facing)
 	fake.place(me, at, facing)
 	fake.run(0.5)
+end
+
+-- ---------- Penguin River ----------
+if which == "river" then
+	local HOUR, river = fake.module("Config").Night.HourSeconds, Layout.river
+	local penguins = workspace.Penguins
+	workspace:SetAttribute("Night", workspace:GetServerTimeNow() - 2.1 * HOUR)
+	fake.client()
+	fake.run(9)
+	local UP = Vector3.new(0, 3, 0)
+	local function put(i, at, toward) -- one penguin, looking at something
+		penguins["Penguin" .. i].CFrame = CFrame.lookAlong(at, Vector3.new(toward.X - at.X, 0, toward.Z - at.Z).Unit)
+	end
+	local door = Vector3.new(river.doors[1].mid, 0, river.doors[1].z)
+	soggy.CFrame = CFrame.new(-60, 0, -40)
+	stand(door + Vector3.new(6, 3, -17), Vector3.new(-0.36, 0.2, 1))
+	save("river")
+
+	-- the hall: 13 of them, and 5 are not made of plastic
+	local hall = river.patrol[5]
+	stand(Vector3.new(4, 3, 112), Vector3.new(-1, 0, 0.16))
+	save("parade", true)
+
+	-- you look back, and one of them is right there
+	local at = Vector3.new(-8, 3, 110)
+	local back = Vector3.new(1, 0, -0.1).Unit
+	fake.place(me, at, -back)
+	put(1, at - UP + back * 5.6 + Vector3.new(0, 0, 0.9), at)
+	put(2, at - UP + back * 13 + Vector3.new(0, 0, -4.5), at)
+	put(4, at - UP + back * 20 + Vector3.new(0, 0, 3), at)
+	fake.run(1)
+	fake.place(me, at, back)
+	fake.run(0.5)
+	save("behind", true)
+
+	-- Soggy does not fit in
+	fake.place(me, door + Vector3.new(0.5, 3, 15), -Vector3.zAxis)
+	act("Search", door + Vector3.new(0, 0, -5), Vector3.zAxis, 3.4, 0)
+	save("door", true)
+	soggy.CFrame = CFrame.new(-60, 0, -40)
+
+	-- from inside a cabin you see them walk
+	local number = #Layout.cabins
+	local cabin = Layout.cabins[number]
+	me:SetAttribute("Hidden", number)
+	fake.place(me, (cabin * CFrame.new(0, 3.3, 0.9)).Position)
+	root.Anchored = true
+	for i = 1, 45 do
+		for k = 1, 3 do
+			local side = (i / 30 - 1.5) * 6 + ({ 1.5, 7.5, -5 })[k]
+			local spot = cabin * CFrame.new(side, 0, ({ -9, -13, -17 })[k])
+			penguins["Penguin" .. k].CFrame = CFrame.lookAlong(spot.Position, cabin.RightVector)
+		end
+		fake.run(1 / 30)
+	end
+	save("cabin", true)
+	me:SetAttribute("Hidden", nil)
+	root.Anchored = false
+
+	-- too late
+	fake.place(me, at, -back)
+	for k = 1, 3 do
+		put(k, at - UP + back * (3 + k) + Vector3.new(0, 0, k * 2 - 4), at)
+	end
+	fake.run(0.5)
+	fake.fire(fake.game:GetService("ReplicatedStorage").Remotes.Caught, "OnClientEvent", "Penguins", 2.3, 2.3)
+	fake.run(0.6)
+	save("peck", true)
+	fs.writeFile(folder .. "/river.json", serde.encode("json", shots))
+	print("saved, errors: " .. #fake.errors)
+	return
 end
 
 fake.client()

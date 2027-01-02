@@ -80,8 +80,13 @@ function Hunter:looking()
 	return Vector3.new(-math.sin(self.heading), 0, -math.cos(self.heading))
 end
 
+-- He is too tall for the tunnel. If you go in there, he only comes to the door.
+local function reachable(at)
+	return if Layout.zone(at) == "Tunnel" then Layout.door(at, -5) else at
+end
+
 function Hunter:sees(person)
-	if person.hidden or person.safe or Ride.inside(person.at) then
+	if person.hidden or person.safe or Ride.inside(person.at) or Layout.zone(person.at) == "Tunnel" then
 		return false
 	end
 	local gap = person.at - self.at
@@ -134,6 +139,10 @@ end
 function Hunter:lookAround(at)
 	self:set("Search")
 	self.places = { at }
+	local door = Layout.door(at, -5)
+	if (door - at).Magnitude < 4 then
+		self.places[1] = { door, Layout.door(at, 6) } -- he bends down and looks into the tunnel
+	end
 	-- also check the closest cabin and somewhere nearby
 	local closest, gap = nil, 45
 	for _, cabin in Layout.cabins do
@@ -230,7 +239,7 @@ function act.Notice(self, dt)
 		local player = self.target
 		self:set("Chase", player)
 		self.seenAt = self.clock
-		self.seen = person and person.at or self.at
+		self.seen = person and reachable(person.at) or self.at
 	end
 end
 
@@ -259,7 +268,7 @@ function act.Chase(self, dt)
 	if sees then
 		self.seenAt, self.seen = self.clock, person.at
 	elseif self.clock - self.seenAt < 1.2 and not person.hidden then
-		self.seen = person.at -- he can guess where you went for a moment
+		self.seen = reachable(person.at) -- he can guess where you went for a moment
 	end
 
 	if Ride.inside(person.at) and (self.at - Ride.top).Magnitude < 16 then
@@ -326,7 +335,7 @@ function Hunter:update(dt)
 			if far < gap and self:sees(person) then
 				closest, gap = person, far
 			elseif person.moving > 16 and far < Config.Hear and not person.safe and not Ride.inside(person.at) and self.state == "Patrol" then
-				self:lookAround(person.at) -- he heard you running
+				self:lookAround(reachable(person.at)) -- he heard you running
 				self.root:SetAttribute("Heard", (self.root:GetAttribute("Heard") or 0) + 1)
 			end
 		end

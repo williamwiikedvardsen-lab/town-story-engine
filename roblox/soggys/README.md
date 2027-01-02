@@ -6,7 +6,8 @@ There are no tasks. The night is the game: it starts at midnight, and every hour
 If you get caught, the night starts over. With friends it only starts over when everybody is caught; until then you
 watch somebody else and come back after a while.
 
-Built so far: the big pool with **Soggy**, and **Wave Bay** with **Chomps** (the gate opens by itself at 1 AM).
+Built so far: the big pool with **Soggy**, **Wave Bay** with **Chomps** (the gate opens by itself at 1 AM), and
+**Penguin River** with **the Penguins** (the shutters roll up at 2 AM).
 
 ## Play it
 
@@ -41,6 +42,17 @@ If it says the models could not load: in Studio open **Game Settings > Security*
 - When you see bubbles, he is below you and jumps to where you are *going*. Turn around!
 - While the wave machine runs he feels nothing.
 
+## How the Penguins think (spoiler!)
+
+- In the ice tunnel stand 13 penguins. Eight are plastic. Five are not.
+- They never move while **anybody** looks at them. As soon as nobody does, they run. Look back often!
+- The longer nobody looks, the braver and faster they get. The closer they are, the worse they look when you turn around.
+- At first two come for you, and every hour one more.
+- Now and then the lights in the tunnel go out for a moment. Then they come closer.
+- Your eyes don't count while you hide. So from inside a cabin you can see how they really walk.
+- From 2:30 they also leave the tunnel, one after the other. They don't follow you into the wave pool.
+- Soggy is too tall for the tunnel. He bends down and looks in. That makes it a good place to run to... almost.
+
 ## The ways out (spoiler!)
 
 The game never tells players about these. It remembers which ones they found.
@@ -58,18 +70,19 @@ Easy numbers (speeds, how far he sees, sounds) are in `src/shared/Config.luau`.
 
 | path | what |
 |---|---|
-| `art/soggy.py`, `art/chomps.py`, `art/park.py`, `art/wave.py` | the 3D models, made with code (`art/kit.py` has the tools) |
+| `art/soggy.py`, `art/chomps.py`, `art/penguin.py`, `art/park.py`, `art/wave.py`, `art/river.py` | the 3D models, made with code (`art/kit.py` has the tools) |
 | `art/make_models.py` | makes `art/models.json` and `art/layout.json` (needs `pip install bpy numpy`) |
 | `art/thumbnail.png`, `art/icon.png` | the big picture and the small icon for the game's page on Roblox (made with ForgeGUI) |
 | `art/poster.py`, `art/pictures.py` | make the old posters and the title picture, and pack them for the game |
 | `art/check_sides.py` | makes sure no model is inside out |
 | `art/night.py` | draws pictures of the park, or of moments saved by `tests/pictures` |
 | `src/server/Night.luau` | the clock: hours, waves and sunrise |
-| `src/server/Hunter.luau`, `src/server/Croc.luau` | the brains of Soggy and Chomps |
-| `src/client/Duck.luau`, `src/client/Croc.luau` | their animations (`Puppet.luau` moves the pieces) |
+| `src/server/Hunter.luau`, `src/server/Croc.luau`, `src/server/Flock.luau` | the brains of Soggy, Chomps and the Penguins |
+| `src/client/Duck.luau`, `src/client/Croc.luau`, `src/client/Flock.luau` | their animations (`Puppet.luau` moves the pieces) |
 | `src/client/Bay.luau` | the gate, the clock on the wall, the waves and the swim rings |
+| `src/client/River.luau` | the shutters, the dark moments and the water in Penguin River |
 | `src/client/Ending.luau` | the little films when you get out |
 | `tools/build.luau` | packs everything into `SoggysSplashPark.rbxl` (`lune run tools/build`) |
-| `tests/` | plays the game in a pretend Roblox: `lune run tests/hunt`, `lune run tests/play you` (or `him`, `run`, `older`), `lune run tests/night clock` (or `swim`, `out`, `dawn`, `friends`) |
+| `tests/` | plays the game in a pretend Roblox: `lune run tests/hunt`, `lune run tests/play you` (or `him`, `run`, `older`), `lune run tests/night clock` (or `swim`, `out`, `dawn`, `friends`), `lune run tests/penguins still` (or `walk`, `back`, `outside`, `scare`, `soggy`) |
 
 `lune` is a free program that runs Roblox code outside Roblox: https://github.com/lune-org/lune

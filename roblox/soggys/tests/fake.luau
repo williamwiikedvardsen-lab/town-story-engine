@@ -7,7 +7,7 @@ local serde = require("@lune/serde")
 local env = require("../tools/env")
 local Vector3, Vector2, CFrame, Enum = roblox.Vector3, roblox.Vector2, roblox.CFrame, roblox.Enum
 
-local fake = { now = 0, fps = 60, errors = {}, played = {}, mouse = Vector2.new(640, 360) }
+local fake = { now = 0, ahead = 0, fps = 60, errors = {}, played = {}, mouse = Vector2.new(640, 360) }
 
 -- ---------- time ----------
 local waiting = {}
@@ -104,7 +104,7 @@ method("Instance", "GetAttributeChangedSignal", function(object, name)
 	watched[object][name] = { value = object:GetAttribute(name) }
 	return signal(object, "attribute " .. name)
 end)
-method("Workspace", "GetServerTimeNow", function() return 1000 + fake.now end)
+method("Workspace", "GetServerTimeNow", function() return 1000 + fake.now + fake.ahead end)
 method("Workspace", "BulkMoveTo", function(_, parts, frames, mode)
 	assert(#parts == #frames and mode, "BulkMoveTo needs one place for each part")
 	for i, part in parts do
@@ -141,6 +141,7 @@ local function box(part)
 	local b = boxes[part]
 	if not b then
 		b = { at = part.CFrame, half = part.Size / 2, far = part.Size.Magnitude / 2 }
+		b.x, b.y, b.z = b.at.X, b.at.Y, b.at.Z
 		boxes[part] = b
 	end
 	return b
@@ -151,10 +152,16 @@ method("Workspace", "Raycast", function(_, from, move, params)
 	local best, found = 1, nil
 	local length = move.Magnitude
 	local unit = if length > 0 then move / length else Vector3.yAxis
+	local to = from + move
+	local x0, x1, y0, y1, z0, z1 = math.min(from.X, to.X), math.max(from.X, to.X), math.min(from.Y, to.Y), math.max(from.Y, to.Y), math.min(from.Z, to.Z), math.max(from.Z, to.Z)
 	for _, folder in params.FilterDescendantsInstances do
 		lists[folder] = lists[folder] or folder:GetChildren()
 		for _, part in lists[folder] do
 			local b = box(part)
+			local r = b.far
+			if b.x + r < x0 or b.x - r > x1 or b.z + r < z0 or b.z - r > z1 or b.y + r < y0 or b.y - r > y1 then
+				continue -- nowhere near the ray
+			end
 			local center = b.at.Position
 			local t = math.clamp((center - from):Dot(unit), 0, length)
 			if (from + unit * t - center).Magnitude <= b.far then
@@ -277,7 +284,13 @@ local list = {}
 fake.players = list
 method("Players", "GetPlayers", function() return table.clone(list) end)
 fake.told = {}
-method("RemoteEvent", "FireServer", function(remote, ...) fake.fire(remote, "OnServerEvent", list[1], ...) end)
+fake.looked = {} -- which penguins the player's computer said it sees
+method("RemoteEvent", "FireServer", function(remote, ...)
+	if remote.Name == "Look" then
+		table.insert(fake.looked, (...))
+	end
+	fake.fire(remote, "OnServerEvent", list[1], ...)
+end)
 method("RemoteEvent", "FireClient", function(remote, player, ...)
 	table.insert(fake.told, { player, remote.Name, ... })
 	if player == list[1] then
@@ -398,6 +411,7 @@ end
 function fake.join(name, id)
 	local player = roblox.Instance.new("Player")
 	player.Name, player.UserId = name, id
+	player.CameraMinZoomDistance, player.CameraMaxZoomDistance = 0.5, 9
 	roblox.Instance.new("PlayerGui").Parent = player
 	player.Parent = players
 	table.insert(list, player)
@@ -522,7 +536,7 @@ function fake.run(seconds, each, stop)
 			local root = list[1].Character:FindFirstChild("HumanoidRootPart")
 			if camera.CameraType ~= Enum.CameraType.Scriptable then -- the normal Roblox camera: behind you
 				camera.Focus = CFrame.new(root.CFrame.Position + Vector3.new(0, 1.5, 0))
-				camera.CFrame = CFrame.lookAlong(camera.Focus.Position, root.CFrame.LookVector) * CFrame.Angles(-0.12, 0, 0) * CFrame.new(0, 0, 8)
+				camera.CFrame = CFrame.lookAlong(camera.Focus.Position, root.CFrame.LookVector) * CFrame.Angles(-0.12, 0, 0) * CFrame.new(0, 0, math.clamp(8, list[1].CameraMinZoomDistance, list[1].CameraMaxZoomDistance))
 			end
 			for _, f in bound do
 				spawn(f, dt)
@@ -541,9 +555,16 @@ function fake.run(seconds, each, stop)
 end
 
 -- Walks a player along the floor, at their real speed. Returns a function for fake.run's `each`, and whether they arrived.
-function fake.walker(player, to, speed)
+-- over = a place they visit on the way
+function fake.walker(player, to, speed, over)
 	local Nav = fake.module("Nav")
-	local way, i = Nav.path(fake.at(player) - Vector3.new(0, 3, 0), to), 1
+	local from, i = fake.at(player) - Vector3.new(0, 3, 0), 1
+	local way = Nav.path(from, over or to, true)
+	if over then
+		for _, point in Nav.path(over, to, true) do
+			table.insert(way, point)
+		end
+	end
 	local trip = { done = #way == 0, way = way }
 	function trip.step(dt)
 		local root = player.Character:FindFirstChild("HumanoidRootPart")

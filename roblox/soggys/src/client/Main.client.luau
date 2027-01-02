@@ -19,6 +19,8 @@ local Mood = require(script.Parent.Mood)
 local Duck = require(script.Parent.Duck)
 local Croc = require(script.Parent.Croc)
 local Bay = require(script.Parent.Bay)
+local River = require(script.Parent.River)
+local Flock = require(script.Parent.Flock)
 local Ending = require(script.Parent.Ending)
 local Pictures = require(script.Parent.Pictures)
 
@@ -41,6 +43,9 @@ local park = Instance.new("Folder")
 park.Name = "ParkLooks"
 for _, data in models:GetChildren() do
 	local mesh = meshes[data.Name]
+	if mesh and data:GetAttribute("Clear") then -- water
+		mesh.Transparency, mesh.Reflectance = data:GetAttribute("Clear"), 0.12
+	end
 	local special = false -- these are put in their places by other code
 	for _, name in { "Who", "Copies", "Held", "Moves", "Ending" } do
 		special = special or data:GetAttribute(name) ~= nil
@@ -50,7 +55,8 @@ for _, data in models:GetChildren() do
 		mesh.Parent = park
 	end
 end
-local bulbs = {}
+local bulbs, words = {}, { SignTop = meshes.SignTop, SignBottom = meshes.SignBottom }
+local glows = 0
 for _, place in Layout.places do
 	local mesh = meshes[place.name]
 	if mesh then
@@ -59,6 +65,11 @@ for _, place in Layout.places do
 		copy.Parent = park
 		if place.name == "LampBulb" then
 			table.insert(bulbs, copy)
+		elseif place.name == "IceLamp" then
+			glows += 1
+			local c = Layout.glows[glows].color
+			copy.Color = Color3.fromRGB(c[1], c[2], c[3])
+			words["Glow" .. glows] = copy
 		elseif models[place.name]:GetAttribute("Floats") then
 			table.insert(Bay.floats, { part = copy, at = Vector3.new(place.at[1], place.at[2], place.at[3]), turn = math.rad(place.turn), center = CFrame.new(models[place.name]:GetAttribute("Center")) })
 		end
@@ -73,7 +84,9 @@ Duck.start(meshes)
 Croc.start(meshes)
 Bay.start(meshes, park)
 Ending.start(meshes, park)
-Mood.start(bulbs, { SignTop = meshes.SignTop, SignBottom = meshes.SignBottom })
+River.start(meshes, park)
+Flock.start(meshes)
+Mood.start(bulbs, words)
 
 -- ---------- me ----------
 local function body()
@@ -165,7 +178,7 @@ local function breathe(dt, humanoid)
 	if Bay.wet then
 		humanoid.WalkSpeed = if running then speeds.SwimFast else speeds.Swim
 	else
-		humanoid.WalkSpeed = if running then speeds.Run else speeds.Walk
+		humanoid.WalkSpeed = (if running then speeds.Run else speeds.Walk) * (if River.wade then speeds.Wade else 1)
 	end
 	Screen.breath(breath)
 end
@@ -284,11 +297,11 @@ end
 Remotes.Caught.OnClientEvent:Connect(function(who, time, best)
 	local root = body()
 	local from = if hidden then Layout.cabins[hidden] * CFrame.new(0, 5, 1.6) elseif root then CFrame.new(root.Position + Vector3.new(0, 1.8, 0)) else workspace.CurrentCamera.CFrame
-	local at = if who == "Soggy" then Duck.at elseif who == "Chomps" then Croc.at else Layout.ending
+	local at = if who == "Soggy" then Duck.at elseif who == "Chomps" then Croc.at elseif who == "Penguins" then Flock.closest(from.Position) else Layout.ending
 	local to = Vector3.new(at.X - from.X, 0, at.Z - from.Z)
 	local eye = if who == "Drain" then workspace.CurrentCamera.CFrame.Rotation + from.Position else CFrame.lookAlong(from.Position, if to.Magnitude > 0.1 then to.Unit else Vector3.zAxis)
 	scare = { who = who, since = os.clock(), eye = eye }
-	Mood.play(if who == "Drain" then "Splash" else "Scream", if who == "Chomps" then 0.72 elseif who == "Drain" then 0.5 else 1)
+	Mood.play(if who == "Drain" then "Splash" else "Scream", if who == "Chomps" then 0.72 elseif who == "Drain" then 0.5 elseif who == "Penguins" then 1.45 else 1)
 	task.wait(Config.CatchSeconds - 0.55)
 	Screen.caught(who, Bay.words(time), if best > 0 then Bay.words(best) else nil)
 	task.wait(0.9)
@@ -355,6 +368,22 @@ local function strike()
 	Screen.clock(if midnight and shown and not Ending.on then Bay.words(Bay.time) else "")
 end
 
+-- When the penguins are close, the camera slides into your own eyes. Now you can't see what is behind you.
+local own, calmAt, zoom = false, 0, 9
+local function closeUp(dt, t, want)
+	if want then
+		calmAt = t + 3
+	end
+	own = want or (own and t < calmAt)
+	local goal = if own then 0.5 else 9
+	if math.abs(zoom - goal) > 0.01 then
+		zoom += (goal - zoom) * (1 - math.exp(-(if own then 5 else 2.5) * dt))
+		zoom = if math.abs(zoom - goal) < 0.05 then goal else zoom
+		me.CameraMaxZoomDistance = zoom
+		me.CameraMinZoomDistance = if own or zoom == goal then 0.5 else zoom -- pulls you back out, and then lets go
+	end
+end
+
 local function along(s, down)
 	if s < 0 then
 		local at, ahead = Ride.at(0)
@@ -371,7 +400,7 @@ RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, functi
 	local safe = scare ~= nil or me:GetAttribute("Away") == true
 	local hunted = workspace.Chomps:GetAttribute("Target") == me.UserId and not safe
 	local chased = root ~= nil and ((workspace.Soggy:GetAttribute("Target") == me.UserId and not safe) or (hunted and Croc.danger == true))
-	local scareFrame, biteFrame
+	local scareFrame, biteFrame, peckFrame
 
 	local held = scare or hidden or ride or Ending.view
 	if held and free then
@@ -396,6 +425,8 @@ RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, functi
 		if scare.who == "Chomps" then -- his mouth closes around you
 			local bite = math.clamp((t - scare.since - 0.95) / 0.12, 0, 1)
 			biteFrame = scare.eye * CFrame.new(0, 2.2, -34 + 18 * (1 - (1 - x) ^ 3) + 7 * bite) * CFrame.Angles(0, math.pi, 0)
+		elseif scare.who == "Penguins" then
+			peckFrame = scare.eye * CFrame.new(0, -4.55, -9 + 4.7 * (1 - (1 - x) ^ 3)) * CFrame.Angles(0, math.pi, 0)
 		else
 			scareFrame = scare.eye * CFrame.new(0, -7.5, -14 + 7.4 * (1 - (1 - x) ^ 3)) * CFrame.Angles(0, math.pi, 0)
 		end
@@ -438,6 +469,10 @@ RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, functi
 	Bay.update(dt, t, root)
 	strike()
 	local friend = watch()
+	River.update(t, root, if root and not friend and not Ending.view then root.Position else camera.CFrame.Position)
+	closeUp(dt, t, Bay.hour >= Config.Penguins.WakeHour and not safe and not hidden and (River.inside or Flock.near < 36))
+	-- hiding, caught or in the dark: then your eyes don't count
+	Flock.draw(dt, t, Bay.hour >= Config.Penguins.WakeHour, root ~= nil and not safe and not hidden and not Ending.view and not (River.dark and River.inside), peckFrame and { frame = peckFrame, since = scare.since })
 	if not postersEmpty and Duck.state ~= "Statue" and Mood.power == 0 then
 		postersEmpty = true
 		Pictures.soggy(false)
@@ -453,8 +488,11 @@ RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, functi
 	if Croc.up and Bay.wet and not safe then
 		threat = math.clamp(1 - (Croc.at - here).Magnitude / 50, 0, 1) * (if hunted then 1 else 0.7)
 	end
+	if Bay.hour >= Config.Penguins.WakeHour and not safe and not hidden then -- your heart knows when one is right behind you
+		threat = math.max(threat, math.clamp(1.1 - Flock.behind / 24, 0, 1))
+	end
 	local surf = Bay.waves * math.clamp(1 - (camera.CFrame.Position - Vector3.new(2, 0, -150)).Magnitude / 150, 0, 1)
-	Mood.update(dt, t, Duck.at, here, chased, threat, { Rush = if ride then 1 else Ending.rush or 0, Surf = surf, Free = if Ending.free then 1 else 0 })
+	Mood.update(dt, t, Duck.at, here, chased, threat, { Rush = if ride then 1 else Ending.rush or 0, Surf = surf, Cave = if River.inside then 1 else 0, Free = if Ending.free then 1 else 0 })
 
 	-- the ground trembles when he runs close to you
 	if not scare and Duck.state == "Chase" and Duck.pace > 8 then
@@ -488,6 +526,9 @@ RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, functi
 	local power = if close and math.noise(t * 17, 5, 0.1) > 0.12 then 0.2 else 1
 	strong.Enabled = ((torchOn and not hidden) or scare ~= nil) and not friend and not Ending.on
 	wide.Enabled = strong.Enabled
+	if River.dark and River.inside then
+		power = 0
+	end
 	strong.Brightness, wide.Brightness = 7 * power, 1.1 * power
 	if scare then
 		beam.CFrame = scare.eye * CFrame.new(0.6, -0.7, 2.5)
