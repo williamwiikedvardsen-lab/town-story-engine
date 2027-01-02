@@ -41,7 +41,7 @@ function River.update(t, root, at)
 	end
 
 	River.inside = Layout.zone(at) == "Tunnel" and at.Y < 40
-	SoundService.AmbientReverb = if River.inside then Enum.ReverbType.Cave else Enum.ReverbType.NoReverb
+	SoundService.AmbientReverb = if River.inside then Enum.ReverbType.Cave elseif Layout.zone(at) == "Under" then Enum.ReverbType.StoneCorridor else Enum.ReverbType.NoReverb
 
 	-- the lights go out for a moment
 	local blink = workspace:GetAttribute("Blink")

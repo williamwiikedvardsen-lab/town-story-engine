@@ -1,6 +1,7 @@
 -- Saves real moments from the game (where the camera, Soggy and you are), so art/night.py can draw them.
 -- Run: lune run tests/pictures <folder>         (shots.json: Soggy, Chomps and the wave pool)
 --      lune run tests/pictures <folder> river   (river.json: the penguins)
+--      lune run tests/pictures <folder> under   (under.json: the staff basement, the Lifeguard and the two endings)
 --      lune run tests/pictures <folder> lobby   (lobby.json: the lobby, on a phone screen)
 
 local fs = require("@lune/fs")
@@ -26,31 +27,34 @@ end
 local models = fake.game:GetService("ReplicatedStorage").Models
 local function save(name, hideMe)
 	local parts = {}
-	local function add(part)
+	local function add(part, always)
 		local data = models:FindFirstChild(part.Name)
-		if data and part.Transparency < 0.97 and (data:GetAttribute("Who") or data:GetAttribute("Moves") or data:GetAttribute("Floats")) then
+		if data and part.Transparency < 0.97 and (always or data:GetAttribute("Who") or data:GetAttribute("Moves") or data:GetAttribute("Floats")) then
 			local size = part.Size
 			table.insert(parts, { name = part.Name, at = numbers(part.CFrame), size = { size.X, size.Y, size.Z }, clear = part.Transparency, tint = { part.Color.R * 255, part.Color.G * 255, part.Color.B * 255 } })
 		end
 	end
-	local folders = { "SoggyLooks", "ChompsLooks", "ParkLooks", "EndingScene" }
+	local folders = { "SoggyLooks", "ChompsLooks", "ParkLooks", "EndingScene", "GuardLooks" }
+	for i = 1, #Layout.cellar.costumes do
+		table.insert(folders, "Soggy" .. (200 + i) .. "Looks")
+	end
 	for i = 1, 5 + #Layout.river.statues do
 		table.insert(folders, "Penguin" .. (if i > 5 then i + 5 else i) .. "Looks")
 	end
 	for _, folder in folders do
 		if workspace:FindFirstChild(folder) then
-			for _, part in workspace[folder]:GetChildren() do
+			for _, part in if folder == "EndingScene" then workspace[folder]:GetDescendants() else workspace[folder]:GetChildren() do
 				if part:IsA("BasePart") then
-					add(part)
+					add(part, folder == "EndingScene")
 				end
 			end
 		end
 	end
 	local scene = workspace:FindFirstChild("EndingScene")
 	shots[name] = {
-		parts = parts, camera = numbers(fake.camera.CFrame), fov = fake.camera.FieldOfView, me = numbers(if scene then scene.You.HumanoidRootPart.CFrame else root.CFrame), sit = humanoid.Sit, show = not hideMe,
+		parts = parts, camera = numbers(fake.camera.CFrame), fov = fake.camera.FieldOfView, me = numbers(if scene and scene:FindFirstChild("You") then scene.You.HumanoidRootPart.CFrame else root.CFrame), sit = humanoid.Sit, show = not hideMe,
 		beam = numbers(workspace.MyBeam.CFrame), torch = workspace.MyBeam:GetChildren()[1].Enabled, glow = workspace.MyBeam:GetChildren()[3].Enabled,
-		eyes = workspace.ParkLooks.CrocEyes.Color.R, creek = scene ~= nil, tunnel = which == "river",
+		eyes = workspace.ParkLooks.CrocEyes.Color.R, creek = scene ~= nil, tunnel = which == "river", under = which == "under" and workspace.Lights.Cellar1.Light.Enabled, beacon = workspace.TruckSpot.Light.Enabled,
 	}
 end
 
@@ -238,6 +242,75 @@ if which == "river" then
 	fake.run(0.6)
 	save("peck", true)
 	fs.writeFile(folder .. "/river.json", serde.encode("json", shots))
+	print("saved, errors: " .. #fake.errors)
+	return
+end
+
+-- ---------- the staff basement ----------
+if which == "under" then
+	local HOUR, cellar = fake.module("Config").Night.HourSeconds, Layout.cellar
+	local guard, UP = workspace.Guard, Vector3.new(0, 3, 0)
+	soggy.CFrame = CFrame.new(-60, 0, -40)
+	workspace:SetAttribute("Night", workspace:GetServerTimeNow() - 3.0 * HOUR + 9 * 1)
+	fake.client()
+	fake.run(11)
+	-- what the Lifeguard does, by hand. He walks `pace` studs per second and ends at `at`.
+	local function he(what, at, toward, seconds, pace)
+		guard:SetAttribute("State", what)
+		guard:SetAttribute("Snores", false)
+		local way = Vector3.new(toward.X - at.X, 0, toward.Z - at.Z).Unit
+		for i = 1, math.ceil(seconds * 30) do
+			guard.CFrame = CFrame.lookAlong(at - way * (seconds - i / 30) * (pace or 0), way)
+			fake.run(1 / 30)
+		end
+	end
+	local function me_(at, toward)
+		fake.place(me, at + UP, Vector3.new(toward.X - at.X, toward.Y - at.Y - 3, toward.Z - at.Z))
+		fake.run(0.5)
+	end
+	me_(Vector3.new(39, 0, 27), Vector3.new(50, 5, 18.5))
+	save("hut")
+	me_(Vector3.new(47.5, cellar.floor, 38), Vector3.new(45.7, cellar.floor + 5, 52))
+	he("Sleep", cellar.chair.Position, (cellar.chair * CFrame.new(0, 0, -9)).Position, 1)
+	save("sleep", true)
+	me_(Vector3.new(47.5, 0, 19), Vector3.new(74, cellar.floor + 1, 19))
+	he("Listen", cellar.landing + Vector3.new(-1, 0, 0), Vector3.new(40, 0, 19), 2.2)
+	save("stairs", true)
+	me_(Vector3.new(53, cellar.floor, 27), Vector3.new(78, cellar.floor + 5, 27))
+	he("Hunt", Vector3.new(63, cellar.floor, 27.2), Vector3.new(50, 0, 27), 2.1, 11)
+	save("hunt", true)
+	me_(Vector3.new(55, cellar.floor, -19), Vector3.new(59, cellar.floor + 4, -32))
+	guard.CFrame = cellar.chair
+	fake.run(1)
+	save("costumes", true)
+	workspace:SetAttribute("Night", workspace:GetServerTimeNow() - (4.72 + 6 / HOUR) * HOUR)
+	me_(Vector3.new(60, 0, -16), Vector3.new(80, 6, -24))
+	for _ = 1, 60 do
+		if workspace.TruckSpot.Light.Enabled then
+			break
+		end
+		fake.run(1 / 30)
+	end
+	save("arms")
+	me_(Vector3.new(50, cellar.floor, 27), Vector3.new(78, cellar.floor + 5, 27))
+	guard.CFrame = CFrame.new(55, cellar.floor, 27)
+	fake.run(0.5)
+	guard:SetAttribute("State", "Catch")
+	fake.fire(fake.game:GetService("ReplicatedStorage").Remotes.Caught, "OnClientEvent", "Guard", 3.4, 3.4)
+	fake.run(0.6)
+	save("grab", true)
+	fake.run(8)
+	guard:SetAttribute("State", "Sleep")
+	fake.fire(fake.game:GetService("ReplicatedStorage").Remotes.Escaped, "OnClientEvent", "Truck", 2, 4, true)
+	fake.run(6.3)
+	save("truck")
+	fake.run(12)
+	fake.fire(fake.game:GetService("ReplicatedStorage").Remotes.Escaped, "OnClientEvent", "Staff", 3, 4, true)
+	fake.run(6)
+	save("bus1", true)
+	fake.run(5)
+	save("bus2", true)
+	fs.writeFile(folder .. "/under.json", serde.encode("json", shots))
 	print("saved, errors: " .. #fake.errors)
 	return
 end

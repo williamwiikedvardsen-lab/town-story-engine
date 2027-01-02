@@ -53,6 +53,7 @@ end
 for name, box in {
 	GateSolid = { Vector3.new(gate[2] - gate[1], 11.5, 1), Vector3.new((gate[1] + gate[2]) / 2, 5.75, gate[3]) },
 	GrateSolid = { Vector3.new(mouth[2] - mouth[1], 20, 1), Vector3.new((mouth[1] + mouth[2]) / 2, -4, mouth[3] + 0.5) },
+	HutSolid = { Vector3.new(0.6, 9.9, 8), Vector3.new(layout.cellar.door[1] + 0.2, 4.95, layout.cellar.door[2]) },
 	ShutterEast = shutter(doors[1]), ShutterWest = shutter(doors[2]),
 } do
 	local part = ghost(name, kinds.Wall, box[1], CFrame.new(box[2]))
@@ -101,6 +102,19 @@ local penguins = add("Folder", "Penguins", workspace)
 for i, home in layout.river.homes do
 	ghost("Penguin" .. i, penguins, Vector3.one, CFrame.new(home[1], 0, home[2]) * CFrame.Angles(0, math.rad(home[3]), 0))
 end
+
+-- The Lifeguard in his chair, the key, the staff exit and the dumpster
+local cellar = layout.cellar
+local guard = ghost("Guard", workspace, Vector3.one, CFrame.new(cellar.chair[1], cellar.floor, cellar.chair[2]) * CFrame.Angles(0, math.rad(cellar.chair[3]), 0))
+guard:SetAttribute("State", "Sleep")
+guard:SetAttribute("Target", 0)
+local function prompt(name, label, at, words, seconds, far)
+	add("ProximityPrompt", label, ghost(name, workspace, Vector3.one, CFrame.new(at)), { ActionText = words, ObjectText = "", HoldDuration = seconds, MaxActivationDistance = far, RequiresLineOfSight = false, KeyboardKeyCode = Enum.KeyCode.E })
+end
+prompt("KeySpot", "KeyPrompt", vector(cellar.key) - Vector3.new(0, 0, 0.8), "Take", 0.4, 8)
+prompt("ExitSpot", "ExitPrompt", Vector3.new(cellar.exit[1], cellar.floor + 4.5, cellar.exit[2] + 0.8), "Open", 3.5, 8)
+prompt("DumpSpot", "DumpPrompt", Vector3.new(cellar.dumpster[1] - 3.4, 4, cellar.dumpster[2]), "Climb in", 0.8, 9)
+workspace.DumpSpot.DumpPrompt.Enabled = false
 
 -- cabins to hide in
 local hides = add("Folder", "Hides", workspace)
@@ -157,6 +171,24 @@ for i, l in layout.glows do -- the old show lights in the tunnel
 	add("PointLight", "Light", spot, { Range = l.range, Brightness = l.bright, Color = Color3.fromRGB(l.color[1], l.color[2], l.color[3]) })
 end
 
+for i, l in cellar.lights do
+	local spot = ghost("Cellar" .. i, lights, Vector3.one, CFrame.new(vector(l.at) - Vector3.new(0, 0.6, 0)))
+	spot:SetAttribute("Hour", 3)
+	spot:SetAttribute("Under", true)
+	add("PointLight", "Light", spot, { Range = l.range, Brightness = l.bright, Color = Color3.fromRGB(l.color[1], l.color[2], l.color[3]), Shadows = true, Enabled = false })
+end
+for name, l in {
+	HutLamp = { Vector3.new(cellar.door[1] - 1.6, 11, cellar.door[2]), 18, 1.6, { 255, 84, 60 }, 3 },
+	ExitGlow = { Vector3.new(cellar.exit[1], cellar.floor + 9.6, cellar.exit[2] + 1.6), 13, 1.2, { 110, 255, 150 }, 3 },
+} do
+	local spot = ghost(name, lights, Vector3.one, CFrame.new(l[1]))
+	spot:SetAttribute("Hour", l[5])
+	spot:SetAttribute("Under", name == "ExitGlow" or nil)
+	add("PointLight", "Light", spot, { Range = l[2], Brightness = l[3], Color = Color3.fromRGB(l[4][1], l[4][2], l[4][3]) })
+end
+local beacon = ghost("TruckSpot", workspace, Vector3.one, CFrame.new(82, 19, cellar.dumpster[2]))
+add("PointLight", "Light", beacon, { Range = 50, Brightness = 3, Color = Color3.fromRGB(255, 150, 40), Enabled = false })
+
 -- low mist in the pool and drifting fog on the deck
 local function mist(name, size, at, rate, big, clear)
 	local part = ghost(name, workspace, size, CFrame.new(at))
@@ -187,7 +219,7 @@ add("ParticleEmitter", "Drops", drops, {
 -- shared things
 local storage = game:GetService("ReplicatedStorage")
 local map = {}
-for _, key in { "path", "patrol", "cabins", "lamps", "joints", "places", "walk", "water", "pool", "tube", "top", "patrolWave", "gate", "wave", "river", "glows", "lobby" } do
+for _, key in { "path", "patrol", "cabins", "lamps", "joints", "places", "walk", "water", "pool", "tube", "top", "patrolWave", "gate", "wave", "river", "glows", "lobby", "cellar" } do
 	map[key] = layout[key]
 end
 local packed = serde.encode("json", map)

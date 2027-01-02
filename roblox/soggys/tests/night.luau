@@ -208,7 +208,7 @@ if part == "out" then
 	local scene = workspace:FindFirstChild("EndingScene")
 	check("you float away on the creek", scene ~= nil and scene:FindFirstChild("You") ~= nil and scene:FindFirstChild("SwimRing") ~= nil and fake.camera.CFrame.Position.Y > 800)
 	check("the sun is up", fake.game:GetService("Lighting").ClockTime > 6)
-	check("it says how you got out", says("YOU GOT OUT") and says("down the drain") and says("1 of 2"))
+	check("it says how you got out", says("YOU GOT OUT") and says("down the drain") and says("1 of 4"))
 	fake.run(9)
 	check("then it is night again and you are at the gate", workspace:FindFirstChild("EndingScene") == nil and fake.game:GetService("Lighting").ClockTime < 1 and time() < 0.15 and not root.Anchored and fake.at(me).X < -65 and fake.camera.CameraType == Enum.CameraType.Custom)
 	check("your ring is gone", me:GetAttribute("Ring") == nil)

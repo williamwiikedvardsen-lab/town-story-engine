@@ -142,7 +142,7 @@ function Flock.draw(dt, t, awake, watching, scare)
 			folder.Parent = if want then workspace else nil
 		end
 	end
-	Flock.near, Flock.behind = math.huge, math.huge
+	Flock.near, Flock.behind, Flock.coming = math.huge, math.huge, false
 	local closest = {}
 	for i, bird in birds do
 		local goal = bird.root.CFrame
@@ -174,6 +174,7 @@ function Flock.draw(dt, t, awake, watching, scare)
 				local moved = (bird.shown.Position - before).Magnitude / dt
 				bird.pace += (moved - bird.pace) * (1 - math.exp(-8 * dt))
 				if bird.pace > 1.5 then
+					Flock.coming = Flock.coming or (awake and far < 42)
 					bird.posedAt = nil
 					bird.puppet:ease(waddle(t, bird.seed), 1 - math.exp(-14 * dt))
 					if t > bird.nextStep and far < 60 then -- little plastic feet

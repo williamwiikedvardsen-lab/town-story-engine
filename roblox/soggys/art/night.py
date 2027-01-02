@@ -1,7 +1,7 @@
 """Draws the finished park at night from a few places, using the same models the game uses.
 
 Run:  python art/night.py <picture folder> [view ...]
-  or, to draw real moments saved by `lune run tests/pictures`:  python art/night.py <picture folder> shots.json [moment ...]  (river.json for the penguins, lobby.json for the lobby)
+  or, to draw real moments saved by `lune run tests/pictures`:  python art/night.py <picture folder> shots.json [moment ...]  (river.json for the penguins, under.json for the staff basement, lobby.json for the lobby)
 """
 import base64
 import json
@@ -75,13 +75,13 @@ def park_parts(models, layout, grate=0, door=0, still=True):
             continue
         elif m.get("copies"):
             for k, p in enumerate(q for q in layout["places"] if q["name"] == name):
-                tint = layout["glows"][k]["color"] if name == "IceLamp" else None
+                tint = layout["glows"][k]["color"] if name == "IceLamp" else layout["cellar"]["lights"][k]["color"] if name == "CellarTube" else None
                 draw.place(name + str(k), unpack(m, tint), m["material"], rot(0, p["turn"], 0), p["at"])
         else:
             draw.place(name, unpack(m), see_through(m["material"], m.get("clear", 0)))
 
 
-def scenery(layout, eyes=1, tunnel=True):
+def scenery(layout, eyes=1, tunnel=True, under=False):
     # shallow green water
     w = layout["wave"]
     mat = bpy.data.materials.new("water")
@@ -106,7 +106,14 @@ def scenery(layout, eyes=1, tunnel=True):
     draw.light("POINT", (layout["wave"]["ring"][0], 6.0, layout["wave"]["ring"][2] + 2), (255, 210, 140), 900, 0.4)
     for g in layout["glows"] if tunnel else ():
         draw.light("POINT", np.array(g["at"]) - [0, 0.8, 0], g["color"], 900 * g["bright"], 0.5)
-    draw.fog(0.0045, (150, 180, 200), (-130, -14, -214), (130, 70, 100))
+    if under:
+        for l in layout["cellar"]["lights"]:
+            draw.light("POINT", np.array(l["at"]) - [0, 0.6, 0], l["color"], 900 * l["bright"], 0.6)
+        x, z = layout["cellar"]["door"]
+        draw.light("POINT", (x - 1.6, 11, z), (255, 84, 60), 1200, 0.3)
+        x, z = layout["cellar"]["exit"]
+        draw.light("POINT", (x, -5.4, z + 1.6), (110, 255, 150), 300, 0.5)
+    draw.fog(0.0045, (150, 180, 200), (-130, -16, -214), (130, 70, 100))
 
 
 def torch(eye, at, power=26000):
@@ -231,7 +238,9 @@ def main():
             print(view, round(time.time() - began, 1), "s")
             continue
         park_parts(models, layout, still=not shots)
-        scenery(layout, shots[view]["eyes"] if shots else 1, shots[view].get("tunnel", False) if shots else True)
+        scenery(layout, shots[view]["eyes"] if shots else 1, shots[view].get("tunnel", False) if shots else True, shots[view].get("under", False) if shots else False)
+        if shots and shots[view].get("beacon"):
+            draw.light("POINT", (82, 19, layout["cellar"]["dumpster"][1]), (255, 150, 40), 9000, 0.6)
         if shots:
             s = shots[view]
             for k, p in enumerate(s["parts"]):
@@ -243,7 +252,7 @@ def main():
                 player(s["me"], s["sit"])
             if s["torch"]:
                 r, at = frame(s["beam"])
-                torch(at, at - r[:, 2] * 20, 9000 if view in ("peck", "behind") else 15000 if view in ("scare", "bite") else 26000)
+                torch(at, at - r[:, 2] * 20, 9000 if view in ("peck", "behind", "grab") else 14000 if view in ("hunt", "stairs", "sleep", "costumes") else 15000 if view in ("scare", "bite") else 26000)
             if s["glow"]:
                 draw.light("POINT", frame(s["beam"])[1], (190, 225, 215), 1400, 0.4)
             r, eye = frame(s["camera"])
@@ -252,6 +261,11 @@ def main():
             sky, power, bright = (9, 14, 26), 0.5, 0.9
             if s["creek"]:  # the sun comes up
                 draw.light("SUN", (60, 940, -70), (255, 196, 130), 3.2, aim_at=(0, 900, 0))
+                if view[:3] in ("bus", "tru"):
+                    draw.light("SUN", (-50, 960, 60), (200, 196, 210), 1.2, aim_at=(0, 900, 0))
+                if view[:3] == "bus":
+                    x = layout["cellar"]["road"] + 30
+                    draw.light("POINT", (x, 946.6, -3), (255, 214, 160), 500, 0.3)
                 sky, power, bright = (236, 170, 130), 0.8, 0.2
             draw.shoot(os.path.join(folder, "shot_" + view + ".png"), eye, eye - r[:, 2] * 10, fov, SIZE, 12, sky, power, bright, up=r[:, 1])
         else:

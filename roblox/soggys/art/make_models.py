@@ -15,11 +15,13 @@ import numpy as np  # noqa: E402
 
 import chomps  # noqa: E402
 import draw  # noqa: E402
+import guard  # noqa: E402
 import lobby  # noqa: E402
 import park  # noqa: E402
 import penguin  # noqa: E402
 import river  # noqa: E402
 import soggy  # noqa: E402
+import under  # noqa: E402
 import wave  # noqa: E402
 from kit import rot  # noqa: E402
 
@@ -64,7 +66,7 @@ def main():
     draw.start()
     models, places, solids = park.build()
     lobby.build()
-    mascots = {"Soggy": soggy.build(), "Chomps": chomps.build(), "Penguin": penguin.build()}
+    mascots = {"Soggy": soggy.build(), "Chomps": chomps.build(), "Penguin": penguin.build(), "Guard": guard.build()}
 
     objects, arrays = {}, {}
     for name, (mat, mesh, opts) in models.items():
@@ -116,8 +118,9 @@ def main():
         "river": {"doors": [[*d, park.SOUTH] for d in park.DOORS], "doorHigh": park.DOOR_HIGH, "statues": river.STATUES, "homes": river.HOMES, "patrol": river.PATROL, "water": river.WATER},
         "glows": [{"at": list(l[:3]), "color": l[3], "range": l[4], "bright": l[5]} for l in river.LIGHTS],
         "lobby": {"places": lobby.places, "solids": lobby.solids, "start": lobby.START, "pads": lobby.PADS, "size": lobby.PAD, "lamps": lobby.LAMPS, "board": lobby.BOARD, "head": lobby.HEAD, "sign": lobby.SIGN, "drinks": lobby.VENDING},
+        "cellar": under.layout(),
         "walk": [n for spot in park.walkable((-76, 0, 0)) for n in spot],
-        "joints": {who: {k: {"parent": p, "at": list(at)} for k, (p, at) in m.JOINTS.items()} for who, m in (("Soggy", soggy), ("Chomps", chomps), ("Penguin", penguin))},
+        "joints": {who: {k: {"parent": p, "at": list(at)} for k, (p, at) in m.JOINTS.items()} for who, m in (("Soggy", soggy), ("Chomps", chomps), ("Penguin", penguin), ("Guard", guard))},
     }
     with open(os.path.join(HERE, "layout.json"), "w") as file:
         json.dump(layout, file, default=float)

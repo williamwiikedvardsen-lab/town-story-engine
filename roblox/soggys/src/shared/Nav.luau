@@ -73,6 +73,18 @@ function Nav.tunnel(open)
 	closed = not open
 end
 
+-- The door of the staff basement. Only the Lifeguard goes through it.
+local stairs, locked = {}, true
+for spot, p in spots do
+	local door = Layout.cellar.door
+	if p.X > door.X - 0.5 and p.X < door.X + 4 and math.abs(p.Z - door.Z) < 4 then
+		stairs[spot] = true
+	end
+end
+function Nav.cellar(open)
+	locked = not open
+end
+
 -- The closest spot to a place. Being on the wrong floor counts a lot.
 function Nav.nearest(at)
 	local cx, cz = math.round(at.X / CELL) * CELL, math.round(at.Z / CELL) * CELL
@@ -119,14 +131,15 @@ function Nav.straight(a, b)
 	return true
 end
 
--- The way from one place to another, as a list of points. small = fits through the low doors. Uses A*, which always tries the most promising spot first.
-function Nav.path(from, to, small)
+-- The way from one place to another, as a list of points. who = "small" fits through the low doors, "guard" may go into the basement, "player" can do both. Uses A*, which always tries the most promising spot first.
+function Nav.path(from, to, who)
 	local start, goal = Nav.nearest(from), Nav.nearest(to)
 	if not start or not goal then
 		return {}
 	end
 	local target = spots[goal]
-	local narrow = closed or not small
+	local narrow = closed or (who ~= "small" and who ~= "player")
+	local upstairs = locked or (who ~= "guard" and who ~= "player")
 	local heap, size = { start }, 1
 	local score, cost, came, done = { [start] = 0 }, { [start] = 0 }, {}, {}
 	while size > 0 do
@@ -156,7 +169,7 @@ function Nav.path(from, to, small)
 			done[now] = true
 			for _, link in links[now] do
 				local other, more = link[1], cost[now] + link[2]
-				if not done[other] and not (shut and doorway[other]) and not (narrow and low[other]) and more < (cost[other] or math.huge) then
+				if not done[other] and not (shut and doorway[other]) and not (narrow and low[other]) and not (upstairs and stairs[other]) and more < (cost[other] or math.huge) then
 					cost[other], came[other] = more, now
 					score[other] = more + (spots[other] - target).Magnitude * 1.25 -- a bit greedy, which is much faster
 					size += 1

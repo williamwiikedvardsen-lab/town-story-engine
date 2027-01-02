@@ -63,11 +63,37 @@ return {
 		BlinkSeconds = 0.7,
 	},
 
+	-- He can't see, but he hears you. Loud things can be heard from far away: steps are your speed times Walk or Run.
+	Guard = {
+		WakeHour = 3, -- the door of the staff basement opens
+		UpHour = 4, -- he comes up into the park
+		Walk = 1.9, -- walking: you can hear it from about 23 studs away...
+		Run = 3.3, -- ...and running from 73
+		Splash = 1.6, -- in a puddle it is this much louder
+		Jump = 38,
+		Click = 15, -- the switch of your flashlight
+		Still = 3, -- slower than this makes no noise
+		Ears = { Sleep = 0.8, Snore = 0.25, Wake = 1, Walk = 0.45, Listen = 1.15, Hunt = 0.5, Sweep = 0.3 }, -- how well he hears
+		Snore = { 7, 4 }, -- every 7 seconds he snores for 4
+		Grace = 0.7, -- and this long after it he still hears nothing
+		WakeSeconds = 1.6,
+		Listen = { 3, 5 }, -- so many seconds he stands still
+		Slow = 7,
+		Hunt = 11.5,
+		Fast = 16,
+		PerHour = 0.5,
+		Touch = 3.3,
+		Sweep = 6.4, -- how far his hook reaches
+	},
+
+	-- Once a night a garbage truck comes to the dumpster.
+	Truck = { At = 4.72, Seconds = 25, Arrive = 4 },
+
 	-- The wave machine, halfway through every hour (from one o'clock). Nobody can feel anything in these waves.
 	Waves = { At = 0.5, Seconds = 26, Every = 3.6, Speed = 17, Push = 9, Warning = 4 },
 
 	-- The ways out of the park. Players have to find them by themselves, so the game never tells.
-	Ways = { Dawn = "you made it through the night", Drain = "down the drain" },
+	Ways = { Dawn = "you made it through the night", Drain = "down the drain", Truck = "out with the garbage", Staff = "you took the staff bus" },
 
 	-- The pads in the lobby.
 	Lobby = {
@@ -85,7 +111,12 @@ return {
 	-- Free sounds from Roblox's own library and from its music partners.
 	Sounds = {
 		Night = { "rbxassetid://138890398994853", 0.45 },
-		Chase = { "rbxassetid://1846862303", 0.6 },
+		-- everybody has their own music when they hunt you: number of the song, how loud, how fast
+		ChaseSoggy = { "rbxassetid://1846862303", 0.6, 1.05 }, -- Horror Race
+		ChaseChomps = { "rbxassetid://1848090337", 0.6, 0.85 }, -- Intense Chase, a bit deeper
+		ChasePenguins = { "rbxassetid://119285499667468", 0.5, 1 }, -- Level Fun+. Happy party music, and it stops when you look at them
+		ChaseGuard = { "rbxassetid://9041745502", 0.65, 1 }, -- 80s Horror Throwback
+		Lobby = { "rbxassetid://1836009626", 0.35, 1 }, -- Halloween Horrors Waltz
 		Scream = { "rbxassetid://9043345732", 1.4 },
 		Splash = { "rbxasset://sounds/impact_water.mp3", 0.7 },
 		Step = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.5 },
@@ -97,6 +128,11 @@ return {
 		Cave = { "rbxassetid://9125351901", 0.5 },
 		Wade = { "rbxasset://sounds/impact_water.mp3", 0.16 },
 		Rattle = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.8 },
+		Scrape = { "rbxasset://sounds/unsheath.wav", 0.5 }, -- his hook on the floor
+		Swing = { "rbxasset://sounds/swordslash.wav", 0.7 },
+		Whistle = { "rbxasset://sounds/electronicpingshort.wav", 0.8 },
+		Snore = { "rbxasset://sounds/action_swim.mp3", 0.5 },
+		Pipes = { "rbxassetid://9112775175", 0.6 },
 		Free = { "rbxassetid://99445078556609", 0.7 },
 	},
 }

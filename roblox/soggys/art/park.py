@@ -126,7 +126,7 @@ def pool():
     solid(x0, x1, -12, -10, z0, z1)
     solid(x0, -30, -10, -3, z0, z1)
     ramp_solid((-30, -3, 0), (-4, -10, 0), z1 - z0, 2)
-    for a, b, c, d in ((WEST, x0, NORTH, SOUTH), (x1, EAST, NORTH, SOUTH), (x0, x1, NORTH, z0), (x0, x1, z1, SOUTH)):
+    for a, b, c, d in ((WEST, x0, NORTH, SOUTH), (x0, x1, NORTH, z0), (x0, x1, z1, SOUTH)):  # (under the east side is the staff basement, see art/under.py)
         solid(a, b, -12, 0, c, d)
 
 
@@ -140,7 +140,7 @@ def deck():
         c = mix(c, (44, 42, 42), 0.75 * ramp(fbm(v, 0.07, 3, 33), 0.52, 0.66))  # damp patches
         return c * (0.85 + 0.3 * noise(v, 1.1, 34))[:, None]
 
-    for a, b, c, d in ((WEST, x0 - 1.8, NORTH, SOUTH), (x1 + 1.8, EAST, NORTH, SOUTH), (x0 - 1.8, x1 + 1.8, NORTH, z0 - 1.8), (x0 - 1.8, x1 + 1.8, z1 + 1.8, SOUTH)):
+    for a, b, c, d in ((WEST, x0 - 1.8, NORTH, SOUTH), (x1 + 1.8, EAST, NORTH, 14), (x1 + 1.8, 50, 14, 24), (73.5, EAST, 14, 24), (x1 + 1.8, EAST, 24, SOUTH), (x0 - 1.8, x1 + 1.8, NORTH, z0 - 1.8), (x0 - 1.8, x1 + 1.8, z1 + 1.8, SOUTH)):
         v, f = grid(np.linspace(a, b, max(2, int((b - a) / 2.2))), np.linspace(c, d, max(2, int((d - c) / 2.2))), lambda x, z: (x, 0, z))
         m.add(v, f, paint)
     models["Deck"] = ("Concrete", m, {})
@@ -575,6 +575,7 @@ CABINS = [(-44, 54.5, 0), (-34, 54.5, 0), (-24, 54.5, 0), (36, 54.5, 0), (46, 54
 
 def build():
     import river
+    import under
     import wave
     pool()
     deck()
@@ -585,6 +586,7 @@ def build():
     props()
     wave.build()
     river.build()
+    under.build()
     for x, z, turn in CABINS:
         places.append({"name": "Cabin", "at": [x, 0, z], "turn": turn})
         places.append({"name": "CabinDoor", "at": [x, 0, z], "turn": turn})

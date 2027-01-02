@@ -102,12 +102,12 @@ end
 if part == "still" then
 	peace()
 	local home = spots()
-	check("the shutters are closed", wall.ShutterEast.CanCollide and wall.ShutterWest.CanCollide and #Nav.path(EAST, river.patrol[1], true) == 0)
+	check("the shutters are closed", wall.ShutterEast.CanCollide and wall.ShutterWest.CanCollide and #Nav.path(EAST, river.patrol[1], "player") == 0)
 	stash()
 	skip(1.99)
 	check("before two o'clock nobody moves", moved(home) == 0)
 	skip(2.02)
-	check("then the shutters open", not wall.ShutterEast.CanCollide and not wall.ShutterWest.CanCollide and #Nav.path(EAST, river.patrol[1], true) > 0)
+	check("then the shutters open", not wall.ShutterEast.CanCollide and not wall.ShutterWest.CanCollide and #Nav.path(EAST, river.patrol[1], "player") > 0)
 	unhide()
 	local hall = river.patrol[5]
 	fake.place(me, hall + UP)

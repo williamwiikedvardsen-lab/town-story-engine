@@ -64,6 +64,26 @@ function Layout.door(at, far)
 	return Vector3.new(door.mid, 0, door.z + far)
 end
 
+-- ---------- the staff basement ----------
+local c = map.cellar
+Layout.cellar = {
+	x0 = c.x[1], x1 = c.x[2], z0 = c.z[1], z1 = c.z[2], floor = c.floor, patrol = vectors(c.patrol), patrolUp = {}, puddles = {}, costumes = {}, lights = c.lights, road = c.road,
+	door = Vector3.new(c.door[1], 0, c.door[2]), landing = Vector3.new(c.stair[2] + 4, c.floor, (c.stair[3] + c.stair[4]) / 2), key = vector(c.key), exit = Vector3.new(c.exit[1], c.floor, c.exit[2]),
+	chair = CFrame.new(c.chair[1], c.floor, c.chair[2]) * CFrame.Angles(0, math.rad(c.chair[3]), 0), dumpster = Vector3.new(c.dumpster[1], 0, c.dumpster[2]),
+}
+for i, p in c.puddles do
+	Layout.cellar.puddles[i] = { at = Vector3.new(p[1], c.floor, p[2]), size = p[3] * 0.8 }
+end
+for i, p in c.costumes do
+	Layout.cellar.costumes[i] = CFrame.new(p[1], c.floor + 0.35, p[2]) * CFrame.Angles(0, math.rad(p[3]), 0)
+end
+for _, place in Layout.patrol do -- up in the park he walks around the pool
+	if place.Y == 0 then
+		table.insert(Layout.cellar.patrolUp, place)
+	end
+end
+Layout.hut = Layout.cellar.door - Vector3.new(6, 0, 0) -- in front of the door of the basement
+
 -- ---------- the lobby: the parking lot in front of the park ----------
 local l = map.lobby
 Layout.lobby = {
@@ -76,8 +96,10 @@ end
 
 Layout.ending = Vector3.new(0, 901.3, 0) -- the creek outside the park, hidden high up in the sky
 
+-- `at` is the middle of a body, so about 3 above the floor.
 function Layout.zone(at)
-	return if at.Z < Layout.gate.z then "Wave" elseif at.Z > Layout.river.doors[1].z then "Tunnel" else "Park"
+	local under = Layout.cellar
+	return if at.Y < -1 and at.X > under.x0 - 1 and at.Z > under.z0 - 2 and at.Z < under.z1 + 2 then "Under" elseif at.Z < Layout.gate.z then "Wave" elseif at.Z > Layout.river.doors[1].z then "Tunnel" else "Park"
 end
 
 -- Is this player in the water of the wave pool? (`at` is the middle of their body)

@@ -81,7 +81,7 @@ for class, names in {
 	RunService = { "Heartbeat", "RenderStepped", "PreSimulation" },
 	Players = { "PlayerAdded", "PlayerRemoving" },
 	Player = { "CharacterAdded" },
-	ProximityPrompt = { "Triggered" },
+	ProximityPrompt = { "Triggered", "PromptButtonHoldBegan" },
 	RemoteEvent = { "OnServerEvent", "OnClientEvent" },
 	TextButton = { "Activated" },
 	TeleportService = { "TeleportInitFailed" },
@@ -606,9 +606,9 @@ end
 function fake.walker(player, to, speed, over)
 	local Nav = fake.module("Nav")
 	local from, i = fake.at(player) - Vector3.new(0, 3, 0), 1
-	local way = Nav.path(from, over or to, true)
+	local way = Nav.path(from, over or to, "player")
 	if over then
-		for _, point in Nav.path(over, to, true) do
+		for _, point in Nav.path(over, to, "player") do
 			table.insert(way, point)
 		end
 	end

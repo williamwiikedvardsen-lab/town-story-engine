@@ -10,6 +10,7 @@ local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Config = require(Shared.Config)
 local Layout = require(Shared.Layout)
 local Nav = require(Shared.Nav)
+local Guard = require(script.Parent.Guard)
 local Hunter = require(script.Parent.Hunter)
 local Croc = require(script.Parent.Croc)
 local Flock = require(script.Parent.Flock)
@@ -67,6 +68,7 @@ function world.people()
 				at = part.Position,
 				going = Vector3.new(v.X, 0, v.Z),
 				moving = Vector3.new(v.X, 0, v.Z).Magnitude,
+				up = v.Y,
 				hidden = s.hidden and Layout.cabins[s.hidden],
 				torch = light and light.Enabled,
 				safe = os.clock() < s.safe,
@@ -90,7 +92,7 @@ function world.blackout()
 	workspace:SetAttribute("Blackout", workspace:GetServerTimeNow())
 end
 
-local night, soggy, chomps, flock
+local night, soggy, chomps, flock, guard
 
 local function place(player, at)
 	local part = body(player)
@@ -107,7 +109,7 @@ local function startAgain(player)
 	if s then
 		s.turn += 1
 		s.hidden, s.away, s.safe = nil, false, os.clock() + Config.SafeSeconds
-		for _, name in { "Hidden", "Away", "Back", "Ring" } do
+		for _, name in { "Hidden", "Away", "Back", "Ring", "Key" } do
 			player:SetAttribute(name, nil)
 		end
 		local part = place(player, Layout.start * CFrame.new(math.random(-6, 6), 3.2, 0))
@@ -190,6 +192,7 @@ end
 soggy = Hunter.new(workspace:WaitForChild("Soggy"), world, Random.new())
 chomps = Croc.new(workspace:WaitForChild("Chomps"), world, Random.new())
 flock = Flock.new(workspace:WaitForChild("Penguins"), world, Random.new())
+guard = Guard.new(workspace:WaitForChild("Guard"), world, Random.new())
 
 -- ---------- the night ----------
 local function solid(name, on)
@@ -203,11 +206,14 @@ night = Night.new({
 		solid("GrateSolid", true)
 		solid("ShutterEast", true)
 		solid("ShutterWest", true)
+		solid("HutSolid", true)
+		Nav.cellar(false)
 		Nav.gate(false)
 		Nav.tunnel(false)
 		soggy:reset()
 		chomps:reset()
 		flock:reset()
+		guard:reset()
 		for player, s in state do
 			s.whole = true
 			startAgain(player)
@@ -222,6 +228,9 @@ night = Night.new({
 			solid("ShutterEast", false)
 			solid("ShutterWest", false)
 			Nav.tunnel(true)
+		elseif hour == Config.Guard.WakeHour then
+			solid("HutSolid", false)
+			Nav.cellar(true)
 		end
 	end,
 	waves = function(on)
@@ -235,6 +244,7 @@ night = Night.new({
 		soggy:reset() -- in daylight he is only a statue
 		chomps:reset()
 		flock:reset()
+		guard:reset()
 		task.delay(Config.Night.EndingSeconds + 0.5, function()
 			if night.running and night.over then
 				night:start() -- somebody joined just now, or was not here: the next night begins anyway
@@ -264,6 +274,45 @@ workspace:WaitForChild("RingSpot").RingPrompt.Triggered:Connect(function(player)
 		player:SetAttribute("Ring", true)
 	end
 end)
+
+-- ---------- the staff basement ----------
+-- Everybody gets their own key, so friends don't have to fight about it.
+workspace:WaitForChild("KeySpot").KeyPrompt.Triggered:Connect(function(player)
+	local s = state[player]
+	if s and not s.away then
+		player:SetAttribute("Key", true)
+		guard:noise(Layout.cellar.key, 14, player)
+	end
+end)
+
+local exit = workspace:WaitForChild("ExitSpot").ExitPrompt
+exit.PromptButtonHoldBegan:Connect(function(player) -- the old lock makes a lot of noise
+	if state[player] then
+		guard:noise(Layout.cellar.exit, if player:GetAttribute("Key") then 95 else 40, player)
+	end
+end)
+exit.Triggered:Connect(function(player)
+	if player:GetAttribute("Key") then
+		world.escape(player, "Staff")
+	end
+end)
+
+-- The garbage truck beeps, and for a moment he can't hear much else. But he comes to find out what it is.
+local climb = workspace:WaitForChild("DumpSpot").DumpPrompt
+climb.Triggered:Connect(function(player)
+	if climb.Enabled then
+		world.escape(player, "Truck")
+	end
+end)
+local function truck(time)
+	local seconds = (time - Config.Truck.At) * Config.Night.HourSeconds
+	local here = seconds > 0 and seconds < Config.Truck.Seconds
+	if here and not guard.truck then
+		guard:noise(Layout.cellar.dumpster - Vector3.new(7, 0, 0), 1000)
+	end
+	guard.truck = here
+	climb.Enabled = here and seconds > Config.Truck.Arrive
+end
 
 -- ---------- hiding ----------
 local function leave(player)
@@ -300,6 +349,10 @@ Remotes.Torch.OnServerEvent:Connect(function(player, on)
 	local _, light = torch(player)
 	if light then
 		light.Enabled = on == true
+	end
+	local s, part = state[player], body(player)
+	if s and part and not s.away and not s.hidden and os.clock() > s.safe then
+		guard:noise(part.Position, Config.Guard.Click, player)
 	end
 end)
 
@@ -359,6 +412,7 @@ local function joined(player)
 				player:SetAttribute("Hidden", nil)
 			end
 			player:SetAttribute("Ring", nil)
+			player:SetAttribute("Key", nil)
 			s.safe = os.clock() + Config.SafeSeconds
 			giveTorch(character)
 		end
@@ -445,6 +499,8 @@ RunService.Heartbeat:Connect(function(dt)
 		soggy:update(dt)
 		chomps:update(dt)
 		flock:update(dt, night:time())
+		guard:update(dt, night:time())
+		truck(night:time())
 		drain()
 	end
 end)

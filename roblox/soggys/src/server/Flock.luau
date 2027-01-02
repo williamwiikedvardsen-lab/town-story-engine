@@ -54,7 +54,7 @@ function Flock:go(bird, to, speed, dt)
 		bird.replan = self.clock + 0.4 + self.random:NextNumber() * 0.3
 		if not bird.to or (bird.to - to).Magnitude > 2 or not bird.path[bird.step] then
 			bird.to = to
-			bird.path, bird.step = Nav.path(bird.at, to, true), 1
+			bird.path, bird.step = Nav.path(bird.at, to, "small"), 1
 		end
 	end
 	local left = speed * dt
@@ -88,7 +88,7 @@ end
 function Flock:choose(bird)
 	local best, found = Config.Notice, nil
 	for _, person in self.people do
-		if not person.hidden and not person.safe and not Ride.inside(person.at) and not Layout.wet(person.at) then
+		if not person.hidden and not person.safe and not Ride.inside(person.at) and not Layout.wet(person.at) and Layout.zone(person.at) ~= "Under" then
 			local far = (person.at - bird.at).Magnitude
 			local near = Layout.zone(person.at) == "Tunnel" or self:free(bird) or (person.at - Layout.door(person.at, -5)).Magnitude < 22
 			if far < best and near then

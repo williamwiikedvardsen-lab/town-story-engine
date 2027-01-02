@@ -80,13 +80,14 @@ function Hunter:looking()
 	return Vector3.new(-math.sin(self.heading), 0, -math.cos(self.heading))
 end
 
--- He is too tall for the tunnel. If you go in there, he only comes to the door.
+-- He is too tall for the tunnel, and he never goes into the basement. If you go in there, he only comes to the door.
 local function reachable(at)
-	return if Layout.zone(at) == "Tunnel" then Layout.door(at, -5) else at
+	local zone = Layout.zone(at)
+	return if zone == "Tunnel" then Layout.door(at, -5) elseif zone == "Under" then Layout.hut else at
 end
 
 function Hunter:sees(person)
-	if person.hidden or person.safe or Ride.inside(person.at) or Layout.zone(person.at) == "Tunnel" then
+	if person.hidden or person.safe or Ride.inside(person.at) or Layout.zone(person.at) == "Tunnel" or Layout.zone(person.at) == "Under" then
 		return false
 	end
 	local gap = person.at - self.at

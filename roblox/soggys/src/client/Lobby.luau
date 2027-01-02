@@ -276,6 +276,9 @@ local function step(dt)
 		piece.part.CFrame = head * piece.offset
 	end
 
+	-- the music gets quiet when you leave
+	sounds.Lobby.Volume += ((if Lobby.covered then 0 else Config.Sounds.Lobby[2]) - sounds.Lobby.Volume) * (1 - math.exp(-2 * dt))
+
 	local best, found = me:GetAttribute("Best"), me:GetAttribute("Found")
 	Lobby.record.Text = if best and best > 0 then `you:  best {Bay.words(best)}   ways out {found} of {me:GetAttribute("Ways")}` else "nobody has seen you here before"
 end
@@ -301,10 +304,11 @@ function Lobby.run()
 	end
 	build(meshes)
 	buildMenu()
-	for name, loop in { Night = true, Splash = false } do
-		sounds[name] = make("Sound", SoundService, { Name = "Lobby" .. name, SoundId = Config.Sounds[name][1], Volume = Config.Sounds[name][2] * 0.8, Looped = loop })
+	for name, loud in { Night = 0.5, Splash = 0.8, Lobby = 1 } do
+		sounds[name] = make("Sound", SoundService, { Name = "Lobby" .. name, SoundId = Config.Sounds[name][1], Volume = Config.Sounds[name][2] * loud, Looped = name ~= "Splash" })
 	end
 	sounds.Night:Play()
+	sounds.Lobby:Play() -- the music
 	me.CameraMaxZoomDistance = 15
 	RunService:BindToRenderStep("Lobby", Enum.RenderPriority.Camera.Value + 1, step)
 	Screen.open(1.8)

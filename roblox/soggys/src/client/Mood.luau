@@ -7,6 +7,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
 
 local Mood = { fear = 0, hour = 0, power = 1 }
 local lamps, signs, sounds = {}, {}, {}
+local HUNTERS = { "Soggy", "Chomps", "Penguins", "Guard" } -- each of them has their own music
 local color = Lighting:WaitForChild("Color")
 
 local function sound(name, looped)
@@ -32,14 +33,16 @@ function Mood.start(bulbs, words)
 			table.insert(signs, { light = post.Light, mesh = mesh, color = mesh and mesh.Color, seed = #signs * 31.3, power = post.Light.Brightness, hour = hour, tunnel = post:GetAttribute("Tunnel") })
 		end
 	end
-	for _, name in { "Night", "Chase", "Rush", "Surf", "Cave", "Free" } do
+	for _, name in { "Night", "Rush", "Surf", "Cave", "Free", "Pipes" } do
 		sound(name, true)
+	end
+	for _, who in HUNTERS do
+		sound("Chase" .. who, true).PlaybackSpeed = Config.Sounds["Chase" .. who][3]
 	end
 	for _, name in { "Scream", "Splash", "Click", "Thud", "Bell", "Wade", "Rattle" } do
 		sound(name, false)
 	end
 	sounds.Night.Volume = Config.Sounds.Night[2]
-	sounds.Chase.PlaybackSpeed = 1.05
 end
 
 function Mood.play(name, speed)
@@ -77,8 +80,9 @@ end
 
 local OFF = Color3.fromRGB(34, 32, 30)
 
--- threat (0 to 1) is how close something else than Soggy is. loud = { Rush = 0, Surf = 0, Cave = 0, Free = 0 } (0 to 1).
-function Mood.update(dt, t, duckAt, hereAt, chased, threat, loud)
+-- threat (0 to 1) is how close something else than Soggy is. loud = { Rush = 0, Surf = 0, Cave = 0, Free = 0, Pipes = 0 } (0 to 1).
+-- hunter is who comes for you right now ("Soggy", "Chomps", "Penguins", "Guard" or nil): that is whose music you hear.
+function Mood.update(dt, t, duckAt, hereAt, chased, threat, loud, hunter)
 	local out = workspace:GetAttribute("Blackout")
 	local since = out and workspace:GetServerTimeNow() - out
 	local power = 1
@@ -121,8 +125,16 @@ function Mood.update(dt, t, duckAt, hereAt, chased, threat, loud)
 	color.Contrast = 0.08 + 0.14 * Mood.fear
 	color.TintColor = Color3.new(1, 1 - 0.12 * Mood.fear, 1 - 0.14 * Mood.fear)
 
-	slide(sounds.Chase, if chased then Config.Sounds.Chase[2] else 0, if chased then 2.5 else 0.7, dt)
-	slide(sounds.Night, if loud.Free > 0 then 0 elseif chased then 0.1 else Config.Sounds.Night[2], 1, dt)
+	Mood.hunter = hunter
+	for _, who in HUNTERS do
+		local music, on = sounds["Chase" .. who], who == hunter
+		if on and music.Volume < 0.02 then
+			music.TimePosition = 0 -- always from the beginning
+		end
+		-- the party music of the penguins stops at once, like in musical statues
+		slide(music, if on then Config.Sounds["Chase" .. who][2] else 0, if who == "Penguins" then 12 elseif on then 2.5 else 0.7, dt)
+	end
+	slide(sounds.Night, if loud.Free > 0 then 0 elseif hunter then 0.1 else Config.Sounds.Night[2], 1, dt)
 	for name, much in loud do
 		slide(sounds[name], Config.Sounds[name][2] * much, if name == "Rush" then 5 else 1.5, dt)
 	end
