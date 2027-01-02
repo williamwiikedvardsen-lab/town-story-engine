@@ -1,4 +1,4 @@
--- Everything that moves by the wave pool: the gate, the clock, the grate, the waves, rings on the water and the swim rings.
+-- Everything that moves by the wave pool: the gate, the clock, the grate, the waves and rings on the water.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,7 +15,6 @@ local mid = (gate.x0 + gate.x1) / 2
 local Bay = { time = 0, hour = 0, waves = 0, floats = {} }
 
 local doors, hands, grate, hanging, eyes, eyeLights, crests = {}, {}, nil, nil, nil, {}, {}
-local worn = {} -- player -> their swim ring
 local rings, nextRing = {}, 1
 local meshes, folder
 local BRIGHT, DULL = Color3.fromRGB(255, 196, 54), Color3.fromRGB(46, 38, 20)
@@ -188,18 +187,6 @@ function Bay.update(dt, t, root)
 				ripple(body.Position, 2 + speed * 0.25)
 			end
 		end
-		-- the swim ring you wear
-		local has = player:GetAttribute("Ring") == true and body ~= nil
-		if has and not worn[player] then
-			worn[player] = copy("SwimRing")
-			Mood.play("Click", 0.6)
-		end
-		if worn[player] then
-			worn[player].part.Transparency = if has and not (player == me and Bay.hideMe) then 0 else 1
-			if has then
-				put(worn[player], body.CFrame * CFrame.new(0, -0.5, 0) * CFrame.Angles(0.06, 0, 0.05))
-			end
-		end
 	end
 	if hanging then
 		hanging.part.Transparency = if me:GetAttribute("Ring") then 1 else 0
@@ -222,12 +209,7 @@ function Bay.update(dt, t, root)
 	end
 end
 
--- Somebody left: put their ring away.
 Players.PlayerRemoving:Connect(function(player)
-	if worn[player] then
-		worn[player].part:Destroy()
-		worn[player] = nil
-	end
 	nextMine[player] = nil
 end)
 

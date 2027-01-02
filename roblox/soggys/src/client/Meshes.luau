@@ -111,8 +111,8 @@ function Meshes.build(data)
 	return part
 end
 
--- Builds every model that is wanted(data). Returns name -> MeshPart, and the first problem if there was one.
-function Meshes.load(folder, progress, wanted)
+-- Builds every model that is wanted(data), until stop() says it is not needed any more. Returns name -> MeshPart, and the first problem if there was one.
+function Meshes.load(folder, progress, wanted, stop)
 	local list, out, problem = {}, {}, nil
 	for _, data in folder:GetChildren() do
 		if wanted(data) then
@@ -120,6 +120,9 @@ function Meshes.load(folder, progress, wanted)
 		end
 	end
 	for i, data in list do
+		if stop and stop() then
+			break
+		end
 		local ok, result = pcall(Meshes.build, data)
 		if ok then
 			out[data.Name] = result

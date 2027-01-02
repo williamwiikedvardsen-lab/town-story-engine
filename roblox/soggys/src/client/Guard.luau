@@ -104,6 +104,7 @@ function Pose.Scare(t, _, since)
 	}
 end
 Pose.Catch = Pose.Scare
+Guard.Pose = Pose
 
 local root, puppet, scrape
 local shown, phase, swung, snored, whistled = nil, 0, 0, false, nil

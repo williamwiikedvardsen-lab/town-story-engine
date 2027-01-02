@@ -110,6 +110,7 @@ function Pose.Catch(t, _, _, since)
 	}
 end
 Pose.Scare = Pose.Catch
+Duck.Pose = Pose -- the costume from the gift shop walks like him, too
 
 local root, puppet
 local shown, phase, pace = nil, 0, 0

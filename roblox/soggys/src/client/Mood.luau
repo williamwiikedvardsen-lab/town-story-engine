@@ -39,7 +39,7 @@ function Mood.start(bulbs, words)
 	for _, who in HUNTERS do
 		sound("Chase" .. who, true).PlaybackSpeed = Config.Sounds["Chase" .. who][3]
 	end
-	for _, name in { "Scream", "Splash", "Click", "Thud", "Bell", "Wade", "Rattle" } do
+	for _, name in { "Scream", "Splash", "Click", "Thud", "Bell", "Wade", "Rattle", "Coin" } do
 		sound(name, false)
 	end
 	sounds.Night.Volume = Config.Sounds.Night[2]

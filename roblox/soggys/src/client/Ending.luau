@@ -10,8 +10,8 @@ local Layout = require(Shared.Layout)
 local Mood = require(script.Parent.Mood)
 local Puppet = require(script.Parent.Puppet)
 local Screen = require(script.Parent.Screen)
+local Wear = require(script.Parent.Wear)
 
-local me = Players.LocalPlayer
 local Ending = { on = false, free = false }
 local models = ReplicatedStorage:WaitForChild("Models")
 local meshes, scene
@@ -52,23 +52,21 @@ local function dark()
 	table.clear(night)
 end
 
--- A copy of you that only you can see.
-local function double()
-	local character = me.Character
-	if not character then
-		return nil
+-- You, in the film, with your costume. Returns a function that puts you somewhere.
+local function actor()
+	local twin, low = Wear.double()
+	if not twin then
+		return function() end
 	end
-	character.Archivable = true
-	local twin = character:Clone()
-	for _, thing in twin:GetChildren() do
-		if thing:IsA("LuaSourceContainer") or thing:IsA("Tool") then
-			thing:Destroy()
-		elseif thing.Name == "HumanoidRootPart" then
-			thing.Anchored = true
-		end
+	local costume, swim = Wear.mine()
+	Wear.ghost(twin, costume ~= nil)
+	twin.Parent = scene
+	local last = os.clock()
+	return function(frame, t, withRing)
+		twin:PivotTo(frame)
+		Wear.dress("film", frame, low, costume, if withRing then swim else nil, if withRing then "swim" else "stand", t, t - last, false, scene)
+		last = t
 	end
-	twin.Name = "You"
-	return twin
 end
 
 local films = {}
@@ -89,28 +87,14 @@ function films.Drain(camera, tell)
 	Ending.rush, Ending.free = 0, true
 	scene = Instance.new("Folder")
 	scene.Name = "EndingScene"
-	local twin = double()
-	if twin then
-		twin.Parent = scene
-	end
-	local ring = meshes.SwimRing and meshes.SwimRing:Clone()
-	local center = meshes.SwimRing and CFrame.new(models.SwimRing:GetAttribute("Center"))
-	if ring then
-		ring.Transparency = 0
-		ring.Parent = scene
-	end
+	local put = actor()
 	scene.Parent = workspace
 	local start = os.clock()
 	Ending.view = function(t)
 		local s = t - start
 		local z = 3 - 3.1 * s - 2.2 * (1 - math.exp(-s * 1.5))
 		local you = CFrame.new(Layout.ending + Vector3.new(math.sin(s * 0.5) * 1.4, -1.0 + math.sin(s * 2.1) * 0.12, z)) * CFrame.Angles(math.sin(s * 1.7) * 0.05, s * 0.3, math.cos(s * 1.4) * 0.05)
-		if twin then
-			twin:PivotTo(you * CFrame.new(0, 0.9, 0))
-		end
-		if ring then
-			ring.CFrame = you * CFrame.new(0, 0.1, 0) * center
-		end
+		put(you * CFrame.new(0, 0.6, 0), t, true)
 		local eye = Layout.ending + Vector3.new(7.5, 3.4 + s * 0.16, -33)
 		return CFrame.lookAt(eye, Layout.ending + Vector3.new(0, 1.4, z * 0.8)), 46
 	end
@@ -179,18 +163,13 @@ function films.Truck(_, tell)
 	Ending.free = true
 	newScene()
 	local truck = prop("Truck", "TruckLights")
-	local twin = double()
-	if twin then
-		twin.Parent = scene
-	end
+	local put = actor()
 	local start = os.clock()
 	Ending.view = function(t)
 		local s = t - start
 		local at = CFrame.new(road + Vector3.new(5, math.abs(math.sin(s * 7)) * 0.05, 56 - 8 * s)) * CFrame.Angles(0, 0, math.sin(s * 3.1) * 0.008)
 		truck(at)
-		if twin then
-			twin:PivotTo(at * CFrame.new(0.6, 6.6, 11.5) * CFrame.Angles(0, math.pi * 0.93, 0))
-		end
+		put(at * CFrame.new(0.6, 6.6, 11.5) * CFrame.Angles(0, math.pi * 0.93, 0), t)
 		local eye = at.Position + Vector3.new(-4.5 - s * 0.25, 7.4 + s * 0.15, 24 + s * 1.1) -- it slowly drives away from you
 		return CFrame.lookAt(eye, at.Position + Vector3.new(-0.6, 6.4, 10)), 50
 	end
@@ -245,9 +224,10 @@ end
 -- Shows the film. Comes back when it is over and the screen is black.
 function Ending.play(way, found, all, new, camera)
 	local began = os.clock()
-	Ending.on = true
+	Ending.on, Ending.told = true, false
 	local function tell()
 		Screen.escaped(Config.Ways[way], found, all, new)
+		Ending.told = true
 	end
 	local good, problem = pcall(films[way], camera, tell)
 	if not good then -- never leave anybody in the dark
@@ -260,6 +240,7 @@ function Ending.play(way, found, all, new, camera)
 	task.wait(1)
 	Ending.on, Ending.free, Ending.view, Ending.rush = false, false, nil, 0
 	dark()
+	Wear.undress("film")
 	if scene then
 		scene:Destroy()
 		scene = nil

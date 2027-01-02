@@ -90,6 +90,13 @@ Layout.lobby = {
 	places = l.places, size = l.size, pads = {}, sign = l.sign, start = CFrame.new(l.start[1], 0, l.start[2]) * CFrame.Angles(0, math.rad(-90), 0),
 	board = CFrame.new(l.board[1], 0, l.board[2]) * CFrame.Angles(0, math.rad(l.board[3]), 0), head = { at = vector(l.head.at), scale = l.head.scale },
 }
+local function frame(p, y)
+	return CFrame.new(p[1], y, p[2]) * CFrame.Angles(0, math.rad(p[3]), 0)
+end
+Layout.lobby.shop = { at = frame(l.shop.at, 0), keeper = frame(l.shop.keeper, 0.5), counter = frame(l.shop.counter, 0), side = frame(l.shop.side, 0), dolls = {} }
+for i, p in l.shop.dolls do
+	Layout.lobby.shop.dolls[i] = frame(p, 0.7)
+end
 for i, p in l.pads do
 	Layout.lobby.pads[i] = Vector3.new(p[1], 0, p[2])
 end

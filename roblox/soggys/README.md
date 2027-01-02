@@ -42,6 +42,22 @@ If it says the models could not load: in Studio open **Game Settings > Security*
 - In the park, the night waits until the whole group has arrived.
 - The game must be **published** on Roblox for this. Then it works by itself, there is nothing to set up.
 
+## The gift shop
+
+A small shop on the parking lot. You pay with **tickets**, and you only get those by staying alive. (No Robux.)
+
+- Every hour you are still in the park: 5, 10, 15, 20 and then 30 tickets. Every way out: 40, and 100 more the first time.
+- **Costumes**: walk around as a Penguin, as Soggy or as the Lifeguard. They move just like the real ones, so your friends
+  can't be sure who is coming around the corner.
+- **Lights**: Soggy sees the red light from less far away. The searchlight shows you more, and he sees it from farther away.
+  The ice light and the swamp light are only pretty.
+- **Swim rings**: they all swim the same. You still have to take the ring from the island first.
+- You can try everything on before you buy it. Only you can see that.
+- Don't look away from the shopkeeper for too long.
+- In Studio you have 3000 tickets to try everything, and nothing gets saved.
+
+Prices and everything else are in `Shop` and `Tickets` in `src/shared/Config.luau`.
+
 ## How Soggy thinks
 
 - Your flashlight helps you see, and it helps **him** see you from much farther away.
@@ -97,23 +113,26 @@ Easy numbers (speeds, how far he sees, sounds, and the music: `Lobby` and `Chase
 
 | path | what |
 |---|---|
-| `art/soggy.py`, `art/chomps.py`, `art/penguin.py`, `art/guard.py`, `art/park.py`, `art/wave.py`, `art/river.py`, `art/under.py`, `art/lobby.py` | the 3D models, made with code (`art/kit.py` has the tools) |
+| `art/soggy.py`, `art/chomps.py`, `art/penguin.py`, `art/guard.py`, `art/park.py`, `art/wave.py`, `art/river.py`, `art/under.py`, `art/lobby.py`, `art/shop.py` | the 3D models, made with code (`art/kit.py` has the tools) |
 | `art/make_models.py` | makes `art/models.json` and `art/layout.json` (needs `pip install bpy numpy`) |
 | `art/thumbnail.png`, `art/icon.png` | the big picture and the small icon for the game's page on Roblox (made with ForgeGUI) |
 | `art/poster.py`, `art/pictures.py` | make the old posters and the title picture, and pack them for the game |
 | `art/check_sides.py` | makes sure no model is inside out |
 | `art/night.py` | draws pictures of the park, or of moments saved by `tests/pictures` |
 | `src/server/Lobby.luau`, `src/client/Lobby.luau` | the pads, and what you see in the lobby |
+| `src/server/Wallet.luau`, `src/client/Gifts.luau` | tickets and buying, and what you see in the gift shop |
+| `src/client/Wear.luau` | draws the costumes and swim rings that players wear |
+| `src/server/Saves.luau` | remembers tickets, costumes and the ways out |
 | `src/server/Travel.luau` | brings a group to its own park, and back |
 | `src/server/Night.luau` | the clock: hours, waves and sunrise |
 | `src/server/Hunter.luau`, `src/server/Croc.luau`, `src/server/Flock.luau`, `src/server/Guard.luau` | the brains of Soggy, Chomps, the Penguins and the Lifeguard |
 | `src/client/Duck.luau`, `src/client/Croc.luau`, `src/client/Flock.luau`, `src/client/Guard.luau` | their animations (`Puppet.luau` moves the pieces) |
-| `src/client/Bay.luau` | the gate, the clock on the wall, the waves and the swim rings |
+| `src/client/Bay.luau` | the gate, the clock on the wall and the waves |
 | `src/client/River.luau` | the shutters, the dark moments and the water in Penguin River |
 | `src/client/Cellar.luau` | the door, lights, key and costumes of the basement, and the garbage truck |
 | `src/client/Mood.luau` | the music, sounds and lamps |
 | `src/client/Ending.luau` | the little films when you get out |
 | `tools/build.luau` | packs everything into `SoggysSplashPark.rbxl` (`lune run tools/build`) |
-| `tests/` | plays the game in a pretend Roblox: `lune run tests/hunt`, `lune run tests/play you` (or `him`, `run`, `older`), `lune run tests/night clock` (or `swim`, `out`, `dawn`, `friends`), `lune run tests/penguins still` (or `walk`, `back`, `outside`, `scare`, `soggy`), `lune run tests/guard key` (or `door`, `ears`, `hunt`, `walls`, `up`, `staff`, `truck`, `music`), `lune run tests/lobby pads` (or `friends`, `travel`, `arrive`, `screen`, `studio`) |
+| `tests/` | plays the game in a pretend Roblox: `lune run tests/hunt`, `lune run tests/play you` (or `him`, `run`, `older`), `lune run tests/night clock` (or `swim`, `out`, `dawn`, `friends`), `lune run tests/penguins still` (or `walk`, `back`, `outside`, `scare`, `soggy`), `lune run tests/guard key` (or `door`, `ears`, `hunt`, `walls`, `up`, `staff`, `truck`, `music`), `lune run tests/lobby pads` (or `friends`, `travel`, `arrive`, `screen`, `studio`), `lune run tests/shop buy` (or `save`, `earn`, `light`, `menu`, `wear`, `studio`) |
 
 `lune` is a free program that runs Roblox code outside Roblox: https://github.com/lune-org/lune

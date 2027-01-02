@@ -1,4 +1,4 @@
--- A mascot made of pieces that turn on joints. Used by Duck (Soggy), Croc (Chomps) and Flock (the penguins).
+-- A mascot made of pieces that turn on joints. Used by Duck (Soggy), Croc (Chomps), Flock (the penguins), Guard, and for the costumes.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -10,9 +10,9 @@ Puppet.__index = Puppet
 local rad = math.rad
 
 -- who is the mascot's name. hear says how far away you can hear his sounds: { Step = 75 }
--- If there are many of them, each one has a number and gets copies of the pieces. without = { PieceName = true } leaves pieces out.
-function Puppet.new(who, meshes, hear, number, without)
-	local self = setmetatable({ joints = Layout.joints[who], order = {}, now = {}, pieces = {}, parts = {}, frames = {}, solved = {}, sounds = {} }, Puppet)
+-- If there are many of them, each one has a number and gets copies of the pieces. without = { PieceName = true } leaves pieces out. size: 0.5 makes it half as big.
+function Puppet.new(who, meshes, hear, number, without, size)
+	local self = setmetatable({ joints = Layout.joints[who], order = {}, now = {}, pieces = {}, parts = {}, frames = {}, solved = {}, sounds = {}, size = size or 1 }, Puppet)
 	-- parents first
 	local placed, count = {}, 0
 	for _ in self.joints do
@@ -35,9 +35,10 @@ function Puppet.new(who, meshes, hear, number, without)
 			local joint = data:GetAttribute("Joint")
 			if number then
 				mesh = mesh:Clone()
+				mesh.Size = data:GetAttribute("Size") * self.size
 			end
 			mesh.Parent = folder
-			table.insert(self.pieces, { part = mesh, joint = joint, offset = CFrame.new(data:GetAttribute("Center") - self.joints[joint].at) })
+			table.insert(self.pieces, { part = mesh, joint = joint, offset = CFrame.new((data:GetAttribute("Center") - self.joints[joint].at) * self.size) })
 		end
 	end
 	local heart = Instance.new("Part") -- his sounds come from here
@@ -69,11 +70,11 @@ end
 
 -- Puts all pieces in place around `base`.
 function Puppet:show(base)
-	local solved = self.solved
+	local solved, k = self.solved, self.size
 	for _, name in self.order do
 		local joint, n = self.joints[name], self.now[name]
-		local from = if joint.parent then solved[joint.parent] * CFrame.new(joint.at - self.joints[joint.parent].at) else base * CFrame.new(joint.at)
-		solved[name] = from * CFrame.new(n[4], n[5], n[6]) * CFrame.Angles(rad(n[1]), rad(n[2]), rad(n[3]))
+		local from = if joint.parent then solved[joint.parent] * CFrame.new((joint.at - self.joints[joint.parent].at) * k) else base * CFrame.new(joint.at * k)
+		solved[name] = from * CFrame.new(n[4] * k, n[5] * k, n[6] * k) * CFrame.Angles(rad(n[1]), rad(n[2]), rad(n[3]))
 	end
 	for i, piece in self.pieces do
 		self.parts[i], self.frames[i] = piece.part, solved[piece.joint] * piece.offset

@@ -126,10 +126,18 @@ method("DataStoreService", "GetDataStore", function()
 		return fake.saved[key]
 	end
 	function store:UpdateAsync(key, change)
-		fake.saved[key] = change(fake.saved[key])
+		if fake.brokenSaves then
+			error("the pretend Roblox can't save right now")
+		end
+		local new = change(fake.saved[key])
+		if new ~= nil then -- nil means: leave it as it was
+			fake.saved[key] = new
+		end
+		return new
 	end
 	return store
 end)
+method("DataModel", "BindToClose", function(_, f) fake.closing = f end)
 method("StarterGui", "SetCoreGuiEnabled", function() end)
 method("Humanoid", "ChangeState", function() end)
 method("Humanoid", "SetStateEnabled", function() end)
@@ -440,7 +448,8 @@ function fake.client()
 	spawn(function() clientRun(game:GetService("StarterPlayer"):FindFirstChild("StarterPlayerScripts"):FindFirstChild("Main")) end)
 end
 function fake.module(name) -- the same copy the server uses
-	return serverRun(game:GetService("ReplicatedStorage").Shared:FindFirstChild(name), true)
+	local script = game:GetService("ReplicatedStorage").Shared:FindFirstChild(name) or game:GetService("ServerScriptService"):FindFirstChild(name, true)
+	return serverRun(script, true)
 end
 
 -- ---------- players ----------

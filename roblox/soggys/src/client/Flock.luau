@@ -34,14 +34,16 @@ local HUNGRY = {
 	{ { Body = { -18, 0, -3 }, Head = { 20, 0, 6 }, Jaw = { -38, 0, 0 }, FlipL = { 104, 0, 4 }, FlipR = { 96, 0, -6 }, FootR = { 0, 0, 0, 0, 0, -0.6 } }, 1 },
 }
 
-local function waddle(t, seed)
-	local p = t * 11 + seed
+-- p: where they are in their step
+local function waddle(p)
 	return {
 		Body = { -7, sin(p) * 8, sin(p) * 11, 0, abs(sin(p)) * 0.14, 0 }, Head = { 6, -sin(p) * 8, -sin(p) * 9 }, Jaw = { -8 - abs(sin(p)) * 10, 0, 0 },
 		FlipL = { sin(p) * 14, 0, -30 }, FlipR = { -sin(p) * 14, 0, 30 },
 		FootL = { -12 * sin(p), 0, 0, 0, math.max(0, sin(p)) * 0.35, -0.35 * sin(p + 1.5) }, FootR = { 12 * sin(p), 0, 0, 0, math.max(0, -sin(p)) * 0.35, 0.35 * sin(p + 1.5) },
 	}
 end
+
+Flock.waddle = waddle
 
 local function scareFace(t, since, seed)
 	local open = math.min(1, since / 0.14)
@@ -58,6 +60,7 @@ local birds, plastic = {}, {}
 local plasticThere = true
 local eyes = RaycastParams.new()
 eyes.FilterType = Enum.RaycastFilterType.Include
+eyes.FilterDescendantsInstances = {} -- (in the lobby there are no walls in the way)
 
 function Flock.start(meshes)
 	eyes.FilterDescendantsInstances = { workspace:WaitForChild("Solids").Wall }
@@ -176,7 +179,7 @@ function Flock.draw(dt, t, awake, watching, scare)
 				if bird.pace > 1.5 then
 					Flock.coming = Flock.coming or (awake and far < 42)
 					bird.posedAt = nil
-					bird.puppet:ease(waddle(t, bird.seed), 1 - math.exp(-14 * dt))
+					bird.puppet:ease(waddle(t * 11 + bird.seed), 1 - math.exp(-14 * dt))
 					if t > bird.nextStep and far < 60 then -- little plastic feet
 						bird.nextStep = t + 2.6 / (bird.pace + 3)
 						local step = bird.puppet:play("Step", 1.7 + math.random() * 0.35)

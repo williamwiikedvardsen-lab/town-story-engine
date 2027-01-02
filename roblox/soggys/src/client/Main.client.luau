@@ -13,6 +13,7 @@ local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Config = require(Shared.Config)
 local Layout = require(Shared.Layout)
 local Ride = require(Shared.Ride)
+local Shop = require(Shared.Shop)
 local Screen = require(script.Parent.Screen)
 local Meshes = require(script.Parent.Meshes)
 local Mood = require(script.Parent.Mood)
@@ -26,6 +27,7 @@ local Cellar = require(script.Parent.Cellar)
 local Ending = require(script.Parent.Ending)
 local Lobby = require(script.Parent.Lobby)
 local Pictures = require(script.Parent.Pictures)
+local Wear = require(script.Parent.Wear)
 
 local me = Players.LocalPlayer
 local solids = workspace:WaitForChild("Solids")
@@ -106,6 +108,7 @@ Flock.start(meshes)
 Guard.start(meshes)
 Cellar.start(meshes, park)
 Mood.start(bulbs, words)
+Wear.start(meshes, park)
 
 -- ---------- me ----------
 local function body()
@@ -132,13 +135,24 @@ local function spot(angle, range, bright, shadows)
 	return light
 end
 local strong, wide = spot(42, 60, 7, true), spot(95, 26, 1.1, false)
+-- Which flashlight did I buy? (Roblox lights reach 60 studs at most, so a stronger one is brighter and wider.)
+local shine = 1
+local function pickLight()
+	local kind = Shop.worn(me, "Light")
+	shine = kind.bright
+	strong.Color, wide.Color = kind.color, kind.color
+	strong.Range, strong.Angle = math.min(60, 60 * kind.range), if kind.range > 1 then 54 else 42
+	wide.Range = 26 * kind.range
+end
+pickLight()
+me:GetAttributeChangedSignal("Light"):Connect(pickLight)
 local glow = Instance.new("PointLight") -- so you can see the walls of the slide
 glow.Color, glow.Range, glow.Brightness, glow.Enabled = Color3.fromRGB(190, 225, 215), 22, 1.1, false
 glow.Parent = beam
 beam.Parent = workspace
 
 local dressed = {}
-local function dress(tool, mine)
+local function dress(tool)
 	if dressed[tool] then
 		return
 	end
@@ -154,9 +168,6 @@ local function dress(tool, mine)
 			weld.Parent = copy
 			copy.Parent = tool
 		end
-	end
-	if mine then
-		handle.Light.Brightness = 0
 	end
 	tool.Destroying:Connect(function()
 		dressed[tool] = nil
@@ -363,6 +374,22 @@ Remotes.Escaped.OnClientEvent:Connect(function(way, found, all, new)
 	comeBack()
 end)
 
+-- Tickets! For every hour you are still here, and for a way out.
+local tickets = me:GetAttribute("Tickets")
+me:GetAttributeChangedSignal("Tickets"):Connect(function()
+	local now = me:GetAttribute("Tickets")
+	local more = if tickets and now then now - tickets else 0
+	tickets = now
+	if more > 0 then
+		task.wait(1.2)
+		while Ending.on and not Ending.told do -- first the film, then the tickets
+			task.wait(0.2)
+		end
+		Mood.play("Coin", 1.1)
+		Screen.earned(more)
+	end
+end)
+
 -- While you wait to come back, you look over the shoulder of somebody who is still in there.
 local watching
 local function watch()
@@ -418,6 +445,7 @@ end
 
 -- When the penguins are close, the camera slides into your own eyes. Now you can't see what is behind you.
 local own, calmAt, zoom = false, 0, 9
+local ghost -- my body, while it is invisible
 local function closeUp(dt, t, want)
 	if want then
 		calmAt = t + 3
@@ -524,7 +552,6 @@ RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, functi
 
 	Duck.draw(dt, t, scareFrame)
 	Croc.draw(dt, t, biteFrame and { frame = biteFrame, since = scare.since })
-	Bay.hideMe = scare ~= nil
 	Bay.update(dt, t, root)
 	strike()
 	local friend = watch()
@@ -566,17 +593,23 @@ RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, functi
 		camera.CFrame *= CFrame.Angles(math.noise(t * 18, 1, 0.5) * 0.05 * Cellar.shake, math.noise(t * 17, 9, 0.5) * 0.04 * Cellar.shake, 0)
 	end
 
-	if character then
-		for _, part in character:GetChildren() do
-			if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" and (scare or hidden) then
-				part.LocalTransparencyModifier = 1
-			end
+	Wear.update(dt, t, scare ~= nil or hidden ~= nil)
+	if character and (scare or hidden) then
+		Wear.ghost(character, true)
+		ghost = character
+	elseif ghost then -- there you are again
+		if ghost == character and zoom > 2 and not Wear.mine() then
+			Wear.ghost(character, false)
 		end
+		ghost = nil
 	end
 	for _, player in Players:GetPlayers() do
 		local tool = player.Character and player.Character:FindFirstChild("Flashlight")
 		if tool and not dressed[tool] then
-			task.spawn(dress, tool, player == me)
+			task.spawn(dress, tool)
+		end
+		if tool and player == me and tool:FindFirstChild("Handle") then
+			tool.Handle.Light.Brightness = 0 -- mine shines from MyBeam
 		end
 	end
 
@@ -595,7 +628,7 @@ RunService:BindToRenderStep("Park", Enum.RenderPriority.Camera.Value + 1, functi
 	if River.dark and River.inside then
 		power = 0
 	end
-	strong.Brightness, wide.Brightness = 7 * power, 1.1 * power
+	strong.Brightness, wide.Brightness = 7 * power * shine, 1.1 * power * shine
 	if scare then
 		beam.CFrame = scare.eye * CFrame.new(0.6, -0.7, 2.5)
 		strong.Brightness, wide.Brightness = 2.5, 1.6

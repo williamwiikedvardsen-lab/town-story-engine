@@ -10,9 +10,11 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Layout = require(Shared.Layout)
 local Bay = require(script.Parent.Bay)
+local Gifts = require(script.Parent.Gifts)
 local Meshes = require(script.Parent.Meshes)
 local Mood = require(script.Parent.Mood)
 local Screen = require(script.Parent.Screen)
+local Wear = require(script.Parent.Wear)
 
 local me = Players.LocalPlayer
 local models = ReplicatedStorage:WaitForChild("Models")
@@ -226,7 +228,7 @@ local function step(dt)
 	local camera = workspace.CurrentCamera
 	local humanoid = me.Character and me.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
-		humanoid.WalkSpeed = Config.Lobby.Walk
+		humanoid.WalkSpeed = if Gifts.open then 0 else Config.Lobby.Walk
 	end
 	for i, pad in pads do
 		local start = pad.part:GetAttribute("Start")
@@ -255,6 +257,8 @@ local function step(dt)
 		end
 	end
 	menuFor(me:GetAttribute("Pad"), Lobby.left or 0)
+	Wear.update(dt, t, false)
+	Gifts.update(dt, t)
 	scale.Scale = math.clamp(camera.ViewportSize.Y / 460, 0.72, 1.25)
 
 	for i, bulb in bulbs do
@@ -292,6 +296,18 @@ remote.OnClientEvent:Connect(function(why, host)
 	end
 end)
 
+-- These are for the shop. They come a little later, so you don't have to wait for them.
+local function forShop(data)
+	local found = data.Name == "Torch" or data.Name == "TorchLens"
+	for _, item in Config.Shop.Costume do
+		found = found or (item.who ~= nil and data:GetAttribute("Who") == item.who)
+	end
+	for _, item in Config.Shop.Swim do
+		found = found or data.Name == item.model
+	end
+	return found
+end
+
 -- Shows the lobby until the night begins right here. That only happens in Studio; in the real game you travel to another server.
 function Lobby.run()
 	local meshes, problem = Meshes.load(models, Screen.loading, function(data)
@@ -310,13 +326,31 @@ function Lobby.run()
 	sounds.Night:Play()
 	sounds.Lobby:Play() -- the music
 	me.CameraMaxZoomDistance = 15
+	Gifts.start(looks)
 	RunService:BindToRenderStep("Lobby", Enum.RenderPriority.Camera.Value + 1, step)
 	Screen.open(1.8)
 	Screen.hint("Step on a pad to make a game", 9)
+	local function over()
+		return me:GetAttribute("InPark") == true
+	end
+	task.spawn(function()
+		local more = Meshes.load(models, function() end, function(data)
+			return forShop(data) and not meshes[data.Name]
+		end, over)
+		if not over() then
+			for name, mesh in more do
+				meshes[name] = mesh
+			end
+			Wear.start(meshes, looks, true)
+			Gifts.fill(meshes)
+		end
+	end)
 	while not me:GetAttribute("InPark") do
 		task.wait(0.1)
 	end
 	RunService:UnbindFromRenderStep("Lobby")
+	Gifts.stop()
+	Wear.stop()
 	gui:Destroy()
 	looks:Destroy()
 	for _, sound in sounds do

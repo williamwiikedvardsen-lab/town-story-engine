@@ -95,6 +95,39 @@ return {
 	-- The ways out of the park. Players have to find them by themselves, so the game never tells.
 	Ways = { Dawn = "you made it through the night", Drain = "down the drain", Truck = "out with the garbage", Staff = "you took the staff bus" },
 
+	-- Tickets for the gift shop: for every hour you are still in the park when the bell rings, and for every way out.
+	Tickets = {
+		Hour = { 5, 10, 15, 20, 30 },
+		Way = 40,
+		NewWay = 100, -- and this much more the first time
+		Studio = 3000, -- in Studio you have this many, to try everything
+	},
+
+	-- What you can buy. The first of each kind is free.
+	Shop = {
+		-- range and bright: compared to the old one. seen: how far Soggy sees it, compared to the old one.
+		Light = {
+			{ id = "Old", name = "Old flashlight", price = 0, about = "It works. Most of the time.", color = Color3.fromRGB(255, 244, 222), range = 1, bright = 1, seen = 1 },
+			{ id = "Ice", name = "Ice light", price = 60, about = "Cold and blue, like the tunnel.", color = Color3.fromRGB(150, 205, 255), range = 1, bright = 1, seen = 1 },
+			{ id = "Swamp", name = "Swamp light", price = 60, about = "Green, like the water in the big pool.", color = Color3.fromRGB(165, 255, 140), range = 1, bright = 1, seen = 1 },
+			{ id = "Red", name = "Red light", price = 150, about = "You see less. But Soggy sees you less, too.", color = Color3.fromRGB(255, 84, 64), range = 0.8, bright = 0.9, seen = 0.62 },
+			{ id = "Search", name = "Searchlight", price = 250, about = "You see everything. Everything sees you.", color = Color3.fromRGB(255, 252, 240), range = 1.6, bright = 2, seen = 1.35 },
+		},
+		Swim = {
+			{ id = "Park", name = "Park ring", price = 0, about = "From 1998. It smells like it, too.", model = "SwimRing" },
+			{ id = "Donut", name = "Donut ring", price = 80, about = "Please don't bite it.", model = "RingDonut" },
+			{ id = "Melon", name = "Melon ring", price = 80, about = "A slice of summer.", model = "RingMelon" },
+			{ id = "Croc", name = "Baby croc ring", price = 150, about = "Don't show it to its father.", model = "RingCroc" },
+		},
+		-- who: the mascot you look like. size: compared to the real one. ring: how big the swim ring has to be to fit.
+		Costume = {
+			{ id = "Me", name = "No costume", price = 0, about = "Just you." },
+			{ id = "Penguin", name = "Penguin costume", price = 200, about = "Warm feet. Nobody looks at you for long.", who = "Penguin", size = 0.78, ring = 1.2 },
+			{ id = "Soggy", name = "Soggy costume", price = 350, about = "Your friends will run away from you.", who = "Soggy", size = 0.54, ring = 1.15 },
+			{ id = "Guard", name = "Lifeguard costume", price = 500, about = "You can see out of it. He can't.", who = "Guard", size = 0.52, ring = 1.45 },
+		},
+	},
+
 	-- The pads in the lobby.
 	Lobby = {
 		Most = 5, -- players in one game
@@ -128,6 +161,7 @@ return {
 		Cave = { "rbxassetid://9125351901", 0.5 },
 		Wade = { "rbxasset://sounds/impact_water.mp3", 0.16 },
 		Rattle = { "rbxasset://sounds/action_footsteps_plastic.mp3", 0.8 },
+		Coin = { "rbxasset://sounds/electronicpingshort.wav", 0.5 }, -- tickets!
 		Scrape = { "rbxasset://sounds/unsheath.wav", 0.5 }, -- his hook on the floor
 		Swing = { "rbxasset://sounds/swordslash.wav", 0.7 },
 		Whistle = { "rbxasset://sounds/electronicpingshort.wav", 0.8 },

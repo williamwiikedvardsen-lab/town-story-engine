@@ -10,6 +10,7 @@ local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Config = require(Shared.Config)
 local Layout = require(Shared.Layout)
 local Nav = require(Shared.Nav)
+local Shop = require(Shared.Shop)
 local Guard = require(script.Parent.Guard)
 local Hunter = require(script.Parent.Hunter)
 local Croc = require(script.Parent.Croc)
@@ -18,6 +19,7 @@ local Lobby = require(script.Parent.Lobby)
 local Night = require(script.Parent.Night)
 local Saves = require(script.Parent.Saves)
 local Travel = require(script.Parent.Travel)
+local Wallet = require(script.Parent.Wallet)
 
 local solids = workspace:WaitForChild("Solids")
 -- player -> { hidden = cabin number, safe = until when nobody hurts them, away = caught or out of the park, turn = counts up
@@ -71,6 +73,7 @@ function world.people()
 				up = v.Y,
 				hidden = s.hidden and Layout.cabins[s.hidden],
 				torch = light and light.Enabled,
+				shine = Shop.worn(player, "Light").seen, -- some flashlights can be seen from further away
 				safe = os.clock() < s.safe,
 				look = if s.hidden or os.clock() - s.lookAt > 1 then 0 else s.look, -- which penguins they see
 			})
@@ -183,9 +186,8 @@ function world.escape(player, way)
 		found += if s.save.ways[name] then 1 else 0
 	end
 	Remotes.Escaped:FireClient(player, way, found, all, new)
-	if new and s.saves then
-		task.spawn(Saves.save, player, s.save)
-	end
+	Wallet.earn(player, Config.Tickets.Way + (if new then Config.Tickets.NewWay else 0))
+	task.spawn(Wallet.flush, player, s.save)
 	goAway(player, Config.Night.EndingSeconds)
 end
 
@@ -231,6 +233,11 @@ night = Night.new({
 		elseif hour == Config.Guard.WakeHour then
 			solid("HutSolid", false)
 			Nav.cellar(true)
+		end
+		for player, s in state do
+			if not s.away and Config.Tickets.Hour[hour] then
+				Wallet.earn(player, Config.Tickets.Hour[hour])
+			end
 		end
 	end,
 	waves = function(on)
@@ -365,13 +372,19 @@ Remotes.Look.OnServerEvent:Connect(function(player, look)
 end)
 
 -- ---------- joining ----------
-local function giveTorch(character)
+local function pickLight(player, light) -- the one they bought
+	local kind, old = Shop.worn(player, "Light"), ReplicatedStorage.Flashlight.Handle.Light
+	light.Color, light.Range, light.Brightness = kind.color, math.min(60, old.Range * kind.range), old.Brightness * kind.bright
+end
+
+local function giveTorch(player, character)
 	local humanoid = character:WaitForChild("Humanoid", 10)
 	if humanoid then
 		if not character:IsDescendantOf(workspace) then
 			character.AncestryChanged:Wait()
 		end
 		local tool = ReplicatedStorage.Flashlight:Clone()
+		pickLight(player, tool.Handle.Light)
 		tool.Parent = character -- a tool inside the character is held right away
 		humanoid.WalkSpeed = Config.Player.Walk
 	end
@@ -405,6 +418,20 @@ local function joined(player)
 	player:SetAttribute("InPark", true)
 	local s = { look = 0, lookAt = 0, safe = os.clock() + Config.SafeSeconds, turn = 0, away = false, whole = not night.running, save = { ways = {}, best = 0 } }
 	state[player] = s
+	task.spawn(function()
+		local old = Saves.load(player)
+		for way in old.ways do
+			s.save.ways[way] = true
+		end
+		s.save.best = math.max(s.save.best, old.best)
+		if state[player] == s then
+			Wallet.open(player, old)
+			local _, light = torch(player)
+			if light then
+				pickLight(player, light)
+			end
+		end
+	end)
 	local function ready(character)
 		if state[player] == s then
 			if s.hidden then
@@ -414,7 +441,7 @@ local function joined(player)
 			player:SetAttribute("Ring", nil)
 			player:SetAttribute("Key", nil)
 			s.safe = os.clock() + Config.SafeSeconds
-			giveTorch(character)
+			giveTorch(player, character)
 		end
 	end
 	player.CharacterAdded:Connect(ready)
@@ -425,11 +452,6 @@ local function joined(player)
 	if night.running and s.turn == 0 then -- the night had already begun
 		startAgain(player)
 	end
-	local old, saves = Saves.load(player)
-	for way in old.ways do
-		s.save.ways[way] = true
-	end
-	s.save.best, s.saves = math.max(s.save.best, old.best), saves
 end
 
 -- In the lobby a sign shows each player how far they came.
@@ -443,6 +465,9 @@ local function visiting(player)
 	player:SetAttribute("Best", save.best)
 	player:SetAttribute("Found", found)
 	player:SetAttribute("Ways", all)
+	if player.Parent then
+		Wallet.open(player, save)
+	end
 end
 
 local function everybody(f)
@@ -457,12 +482,20 @@ if Travel.inPark() then
 	workspace.Start.Enabled = true
 	workspace.Lobby:Destroy()
 	everybody(joined)
-	Remotes.Home.OnServerEvent:Connect(Travel.home)
+	Remotes.Home.OnServerEvent:Connect(function(player)
+		Wallet.flush(player, state[player] and state[player].save) -- first save, so the lobby knows about the new tickets
+		Travel.home(player)
+	end)
 else
 	workspace:SetAttribute("Place", "Lobby")
 	everybody(visiting)
 	Lobby.open(function(group)
 		if Travel.works() then
+			for _, player in group do
+				if player.Parent then
+					Wallet.flush(player)
+				end
+			end
 			return Travel.go(group)
 		end
 		workspace.Start.Enabled = true
@@ -479,7 +512,8 @@ end
 Players.PlayerRemoving:Connect(function(player)
 	local s = state[player]
 	if not s then
-		return -- they only were in the lobby
+		Wallet.close(player) -- they only were in the lobby
+		return
 	end
 	state[player] = nil
 	if next(state) == nil then
@@ -487,10 +521,9 @@ Players.PlayerRemoving:Connect(function(player)
 	elseif everyoneAway() then
 		night:start()
 	end
-	if s.saves then
-		Saves.save(player, s.save)
-	end
+	Wallet.close(player, s.save)
 end)
+game:BindToClose(Wallet.finish)
 
 RunService.Heartbeat:Connect(function(dt)
 	dt = math.min(dt, 0.1)

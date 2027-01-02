@@ -1,7 +1,7 @@
 """Draws the finished park at night from a few places, using the same models the game uses.
 
 Run:  python art/night.py <picture folder> [view ...]
-  or, to draw real moments saved by `lune run tests/pictures`:  python art/night.py <picture folder> shots.json [moment ...]  (river.json for the penguins, under.json for the staff basement, lobby.json for the lobby)
+  or, to draw real moments saved by `lune run tests/pictures`:  python art/night.py <picture folder> shots.json [moment ...]  (river.json for the penguins, under.json for the staff basement, lobby.json for the lobby, shop.json for the gift shop, dressed.json for costumes)
 """
 import base64
 import json
@@ -173,6 +173,13 @@ def lot(s, models, layout, path):
         glow.materials.append(flat())
     for k, c in enumerate(s["people"]):
         player(c, False, ((70, 86, 120), (176, 70, 84), (88, 140, 86), (196, 150, 60))[k % 4], "me" if k == 0 else "friend%d" % k)
+    if s.get("twin"):  # you, in the menu of the shop
+        player(s["twin"], False, name="me" if s.get("beam") else "twin")
+    for g in s.get("lamps", []):
+        draw.light("POINT", g["at"], g["color"], g["power"] * 22, 0.3)
+    if s.get("beam"):
+        r, at = frame(s["beam"]["at"])
+        draw.light("SPOT", at, s["beam"]["color"], s["beam"]["power"] * 420, 0.1, at - r[:, 2] * 10, 52, 0.5)
     draw.light("SUN", (20, 60, 30), (120, 150, 210), 0.14, aim_at=(0, 0, 0))
     for x, z, turn in l["lamps"]:
         p = np.array([x, 14.6, z]) + rot(0, turn, 0) @ np.array([0, 0, -3.2])
@@ -185,8 +192,8 @@ def lot(s, models, layout, path):
     r, eye = frame(s["camera"])
     w, h = s["view"]
     fov = np.degrees(2 * np.arctan(np.tan(np.radians(s["fov"]) / 2) * w / h))
-    big = 1 if "small" in sys.argv else 2
-    draw.shoot(path, eye, eye - r[:, 2] * 10, fov, (w * big, h * big), 12, (9, 14, 26), 0.5, 0.9, up=r[:, 1])
+    big = 1 if "small" in sys.argv else 1.5
+    draw.shoot(path, eye, eye - r[:, 2] * 10, fov, (int(w * big), int(h * big)), 12, (9, 14, 26), 0.5, 0.9, up=r[:, 1])
     glass(path, s["screen"], big)
 
 
@@ -212,12 +219,13 @@ def glass(path, things, big):
         layer = Image.new("RGBA", picture.size)
         d = ImageDraw.Draw(layer)
         if t["back"][3] > 0.01:
-            d.rounded_rectangle((x, y, x + w, y + h), 11 * big if t["round"] else 0, tuple(int(255 * k) for k in t["back"]))
+            d.rounded_rectangle((x, y, x + w, y + h), int(11 * big) if t["round"] else 0, tuple(int(255 * k) for k in t["back"]))
         if t["text"] and t["ink"][3] > 0.01:
             font = ImageFont.truetype(park.FONT, max(6, int(t["big"] * big)))
             while d.textlength(t["text"], font) > w and font.size > 7:
                 font = ImageFont.truetype(park.FONT, font.size - 1)
-            d.text((x + w / 2, y + h / 2), t["text"], fill=tuple(int(255 * k) for k in t["ink"]), font=font, anchor="mm")
+            side = {"Left": ("lm", 0), "Right": ("rm", 1)}.get(t.get("side"), ("mm", 0.5))
+            d.text((x + w * side[1], y + h / 2), t["text"], fill=tuple(int(255 * k) for k in t["ink"]), font=font, anchor=side[0])
         picture = Image.alpha_composite(picture, layer)
     picture.convert("RGB").save(path)
 
@@ -248,11 +256,13 @@ def main():
                 name = p["name"]
                 m = dict(models[name], center=[0, 0, 0], size=p["size"])
                 draw.place(name + str(k), unpack(m, p.get("tint")), see_through(m["material"], p["clear"]), r, at)
+            for k, c in enumerate(s.get("people", [])):
+                player(c, False, ((176, 70, 84), (88, 140, 86), (196, 150, 60))[k % 3], "friend%d" % k)
             if s["show"]:
                 player(s["me"], s["sit"])
             if s["torch"]:
                 r, at = frame(s["beam"])
-                torch(at, at - r[:, 2] * 20, 9000 if view in ("peck", "behind", "grab") else 14000 if view in ("hunt", "stairs", "sleep", "costumes") else 15000 if view in ("scare", "bite") else 26000)
+                torch(at, at - r[:, 2] * 20, 9000 if view in ("peck", "behind", "grab") else 14000 if view in ("hunt", "stairs", "sleep", "costumes") else 7000 if view in ("twins", "party") else 15000 if view in ("scare", "bite") else 26000)
             if s["glow"]:
                 draw.light("POINT", frame(s["beam"])[1], (190, 225, 215), 1400, 0.4)
             r, eye = frame(s["camera"])

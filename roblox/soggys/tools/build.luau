@@ -115,6 +115,9 @@ prompt("KeySpot", "KeyPrompt", vector(cellar.key) - Vector3.new(0, 0, 0.8), "Tak
 prompt("ExitSpot", "ExitPrompt", Vector3.new(cellar.exit[1], cellar.floor + 4.5, cellar.exit[2] + 0.8), "Open", 3.5, 8)
 prompt("DumpSpot", "DumpPrompt", Vector3.new(cellar.dumpster[1] - 3.4, 4, cellar.dumpster[2]), "Climb in", 0.8, 9)
 workspace.DumpSpot.DumpPrompt.Enabled = false
+local gifts = layout.lobby.shop
+prompt("ShopSpot", "ShopPrompt", Vector3.new(gifts.counter[1], 3.6, gifts.counter[2]), "Look", 0.2, 11)
+workspace.ShopSpot.Parent = lobby
 
 -- cabins to hide in
 local hides = add("Folder", "Hides", workspace)
@@ -149,6 +152,14 @@ for name, l in { -- where, how far, how bright, color
 	Drinks = { Vector3.new(layout.lobby.drinks[1] - 4, 5, layout.lobby.drinks[2]), 16, 1.3, { 190, 220, 240 } }, Board = { Vector3.new(-154, 11, -27), 18, 1.5, { 255, 214, 150 } },
 } do
 	local spot = ghost(name, outside, Vector3.one, CFrame.new(l[1]))
+	add("PointLight", "Light", spot, { Range = l[2], Brightness = l[3], Color = Color3.fromRGB(l[4][1], l[4][2], l[4][3]) })
+end
+local here = CFrame.new(gifts.at[1], 0, gifts.at[2]) * CFrame.Angles(0, math.rad(gifts.at[3]), 0)
+for name, l in { -- the gift shop: where, how far, how bright, color
+	ShopLeft = { Vector3.new(-4, 7.3, -0.8), 15, 1.5, { 255, 206, 130 } }, ShopRight = { Vector3.new(4, 7.3, -0.8), 15, 1.5, { 255, 206, 130 } }, ShopFront = { Vector3.new(0, 7, -6), 17, 1.2, { 255, 206, 130 } },
+	ShopNeon = { Vector3.new(0, 12.4, -5.5), 20, 1.3, { 255, 120, 196 } }, ShopStage = { Vector3.new(-15, 8.6, -4.5), 17, 1.6, { 255, 206, 150 } },
+} do
+	local spot = ghost(name, outside, Vector3.one, here * CFrame.new(l[1]))
 	add("PointLight", "Light", spot, { Range = l[2], Brightness = l[3], Color = Color3.fromRGB(l[4][1], l[4][2], l[4][3]) })
 end
 for name, s in { SignTop = { 31, { 80, 255, 225 }, 3.2 }, SignBottom = { 22, { 255, 80, 125 }, 2 } } do
@@ -227,7 +238,7 @@ assert(#packed < 199000, "the map text is too long for one StringValue")
 add("StringValue", "Map", storage, { Value = packed })
 env.scripts("src/shared", add("Folder", "Shared", storage))
 local remotes = add("Folder", "Remotes", storage)
-for _, name in { "Torch", "Leave", "Look", "Caught", "Escaped", "Pad", "Home" } do
+for _, name in { "Torch", "Leave", "Look", "Caught", "Escaped", "Pad", "Home", "Shop" } do
 	add("RemoteEvent", name, remotes)
 end
 local folder = add("Folder", "Models", storage)

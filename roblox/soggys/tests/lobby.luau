@@ -239,7 +239,7 @@ if part == "screen" then
 		end
 		return false
 	end
-	check("only the lobby's models were loaded", #fake.meshes < 35 and #fake.meshes > 20, #fake.meshes)
+	check("only the models of the lobby and the shop were loaded", #fake.meshes < 85 and #fake.meshes > 70, #fake.meshes)
 	check("the signs say what to do", sign(1) == "STEP ON | to make a game" and not menu.Visible, sign(1))
 	check("the title is gone and you can look around", a.PlayerGui.Screen:FindFirstChildOfClass("Frame") ~= nil)
 	local head = looks.SoggyHead.CFrame

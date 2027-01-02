@@ -47,6 +47,9 @@ local note = words(gui, "", 18, 0.9)
 local strike = words(gui, "", 64, 0.3)
 strike.TextTransparency = 1
 
+local ticket = words(gui, "", 24, 0.4, PLAIN)
+ticket.TextTransparency, ticket.TextColor3, ticket.ZIndex = 1, Color3.fromRGB(255, 205, 90), 7
+
 local function fade(object, seconds, goal)
 	TweenService:Create(object, TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), goal):Play()
 end
@@ -150,6 +153,19 @@ function Screen.hour(text)
 	task.delay(3, function()
 		if strike.Text == text then
 			fade(strike, 1.6, { TextTransparency = 1 })
+		end
+	end)
+end
+
+-- You got tickets for the gift shop.
+function Screen.earned(count)
+	local mine = `+{count} tickets`
+	ticket.Text, ticket.TextTransparency, ticket.Position = mine, 1, UDim2.fromScale(0.5, 0.43)
+	fade(ticket, 0.5, { TextTransparency = 0 })
+	fade(ticket, 2.6, { Position = UDim2.fromScale(0.5, 0.39) })
+	task.delay(3, function()
+		if ticket.Text == mine then
+			fade(ticket, 1, { TextTransparency = 1 })
 		end
 	end)
 end

@@ -11,7 +11,7 @@ Hunter.__index = Hunter
 
 local EYES = Vector3.new(0, 8, 0)
 
--- world.people() gives a list of { player, at, moving, hidden, torch, safe }. world.clear(a, b) says if nothing is in the way.
+-- world.people() gives a list of { player, at, moving, hidden, torch, shine, safe }. world.clear(a, b) says if nothing is in the way.
 function Hunter.new(root, world, random)
 	local self = setmetatable({ root = root, world = world, random = random }, Hunter)
 	self:reset()
@@ -92,7 +92,7 @@ function Hunter:sees(person)
 	end
 	local gap = person.at - self.at
 	local far = gap.Magnitude
-	if far > (if person.torch then Config.SeeLight else Config.SeeDark) then
+	if far > (if person.torch then Config.SeeLight * (person.shine or 1) else Config.SeeDark) then
 		return false
 	end
 	if far > Config.Feel and self:looking():Dot(gap.Unit) < 0.1 then
